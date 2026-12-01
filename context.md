@@ -7811,3 +7811,8 @@ The Build dock is now always mounted (`display:flex!important`, end of polish.cs
 - **Not authoritative yet:** the server stores whatever passes basic validation (version 3, sane numbers, size limits). Raid results and loot are NOT validated server side; that is the multiplayer work.
 - **Tests:** `development-tests/test-server-auth.mjs` runs the full flow against a fake OpenID provider (PKCE, replayed/forged state, wrong nonce/audience/issuer/key/expiry, disabled accounts, village conflicts, CSRF, rate limit); `test-auth-ui.mjs` updated. All suites pass. Live muted 5180 with a fake provider: sign-in, first upload, conflict dialog, keep-device, sign-out. NOT tested: the Postgres store (no database available here), Google (no keys), and the real Neon AI provider (its deploy was pending).
 - **Deploy files:** `.gitignore`, `render.yaml`, `DEPLOY-RENDER.md`, `package.json` now depends on `pg`. Local git repository created with one commit (nothing pushed; no remote configured).
+
+
+## 1 December 2026 - pushed to GitHub
+
+Public repo https://github.com/strydomadam321-dotcom/clash-of-strudels (branch main). Excluded from the repo by .gitignore: music-options/ and battle-music-options/ (third-party candidate tracks and licence evidence), save-backups/, assets/source-archive/, tools/.env.local, tools/output/, node_modules/. The in-game soundtrack in assets/audio stays (CC0, see assets/audio/README.md). Next: deploy per DEPLOY-RENDER.md.
