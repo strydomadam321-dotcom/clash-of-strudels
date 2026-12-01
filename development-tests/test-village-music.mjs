@@ -5,7 +5,7 @@ globalThis.document={body:{append(){}}};
 const settings={sound:true,music:true,volume:.7};
 const sound=new Soundscape(()=>settings),track=sound.villageTrack;
 sound.tick(false);assert.equal(track.paused,true,'must wait for user gesture');
-sound.unlocked=true;sound.tick(false);assert.equal(track.paused,false);assert.match(track.src,/03-town-theme-rpg.mp3/);assert.equal(track.loop,true);
+sound.unlocked=true;sound.tick(false);assert.equal(track.paused,false);assert.match(track.src,/town-theme-rpg.mp3/);assert.equal(track.loop,true);
 await new Promise(resolve=>setImmediate(resolve));
 sound.tick(true);assert.equal(track.paused,true);assert.equal(track.volume,0);
 settings.volume=.9;sound.tick();assert.equal(track.paused,true,'volume updates must preserve battle scene');

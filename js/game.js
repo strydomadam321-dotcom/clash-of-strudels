@@ -54,7 +54,7 @@ Object.entries(BUILD_LIMITS).forEach(([k,t])=>{BUILDINGS[k].max=t[t.length-1];})
 export const COST_GROWTH={cottage:1.7,builderhut:3,goldmine:2,elixir:2,storage:2.2};
 export const HOME_COSTS={barracks:[600,6000],archerlodge:[650,6500],gianthall:[800,9000]};
 // Owner request: troops may be placed anywhere on the battlefield outside the camp fence (plus a small safety margin), and nowhere inside it.
-export const DEPLOY_PAD=.02;
+export const DEPLOY_PAD=0;
 // Owner request: players start with 1 gem and the tutorial makes them spend it on Skip all (a flat 1 gem for the whole training queue).
 export const SKIP_ALL_COST=1;
 // Owner request: the Wall build item buys ONE border around the whole village (one building, one health pool, one upgrade). Prices are per tier.

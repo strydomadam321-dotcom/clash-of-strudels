@@ -538,7 +538,7 @@ export class World {
   enemyPennant(x,y,h,seed){const c=this.ctx,s=this.zoom;this.line(x,y,x,y-h,'#6c5440',2*s);const wave=Math.sin(this.time*3+String(seed).length)*2*s;this.poly([{x,y:y-h},{x:x+16*s,y:y-h+3*s+wave},{x:x+12*s,y:y-h+10*s+wave},{x:x+16*s,y:y-h+17*s},{x,y:y-h+14*s}],'#a65243','#d9a276',.7*s);this.line(x+5*s,y-h+5*s,x+10*s,y-h+10*s,'#edc69c',1.2*s);this.line(x+10*s,y-h+5*s,x+5*s,y-h+10*s,'#edc69c',1.2*s);}
 
   // Clear placement map while troops are still in reserve: blue everywhere outside the fence (place here), red inside it (not allowed), with a bright dashed edge between them.
-  drawDeployZones(b){const w=b.wall;if(!w||b.phase==='result'||!Object.values(b.available||{}).some(n=>n>0))return;const c=this.ctx,s=this.zoom,pad=(.02+.01)*16,X0=w.rect.x0*16-pad,X1=w.rect.x1*16+pad,Y0=w.rect.y0*16-pad,Y1=w.rect.y1*16+pad,lo=.025*16,hi=.975*16;
+  drawDeployZones(b){const w=b.wall;if(!w||b.phase==='result'||!Object.values(b.available||{}).some(n=>n>0))return;const c=this.ctx,s=this.zoom,pad=0,X0=w.rect.x0*16-pad,X1=w.rect.x1*16+pad,Y0=w.rect.y0*16-pad,Y1=w.rect.y1*16+pad,lo=.025*16,hi=.975*16;
     const path=(x0,y0,x1,y1)=>{const P=[this.point(x0,y0),this.point(x1,y0),this.point(x1,y1),this.point(x0,y1)];c.moveTo(P[0].x,P[0].y);for(let i=1;i<4;i++)c.lineTo(P[i].x,P[i].y);c.closePath();};
     c.save();const pulse=.5+.5*Math.sin(this.time*2.4);
     c.beginPath();path(lo,lo,hi,hi);path(X0,Y0,X1,Y1);c.fillStyle=`rgba(40,140,255,${.34+.08*pulse})`;c.fill('evenodd');

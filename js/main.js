@@ -288,7 +288,7 @@ function startBattle(index,taking){document.body.classList.remove('build-menu-op
 function renderBattle(){
  const battle=game.battle,el=$('#battle-overlay');document.body.classList.toggle('in-battle',!!battle);document.body.classList.toggle('scouting',battle?.phase==='scout');
  $('#left-rail').hidden=!!battle;$('#right-rail').hidden=!!battle;$('.bottom-bar').hidden=!!battle;$('.world-top').hidden=!!battle;el.hidden=!battle||battle.status!=='active';
- if(!battle){const missing=game.missingStarterBuildings();html('[data-action="attack"]',`${icon(missing.length?'hammer':'swords')}<div>${missing.length?'Build your village':'To battle'}<small>${missing.length?`${STARTER_BUILDINGS.length-missing.length} / ${STARTER_BUILDINGS.length} foundations complete`:'Scout an enemy outpost'}</small></div>`);return;}
+ if(!battle){html('[data-action="attack"]',`${icon('swords')}<div>To battle<small>Scout an enemy outpost</small></div>`);return;}
  if(battle.result){if(lastResult!==battle.result){lastResult=battle.result;showResult(battle);}return;}
  if(battle.paused&&modalType!=='objective'&&performance.now()>=objectiveRevealAt)showObjective();
  const scout=battle.phase==='scout',live=battle.phase==='combat',left=Object.values(battle.available).reduce((a,b)=>a+b,0);
@@ -428,6 +428,8 @@ function adoptRemote(remote){const st=remote.state;st.accountId=authUser.id;st.s
 function villageBrief(st){return `Level ${st.level||1} · ${(st.buildings||[]).length} buildings · ${fmt(st.trophies||0)} trophies · ${fmt(st.gold||0)} gold`;}
 function showAccountConflict(remote){syncOff=true;modal('Which village do you want to keep?','YOUR ACCOUNT',`<p>This device and your account each have a village. Pick one. The other is replaced.</p><div class="settlement-stats"><div><span>This device</span><strong>${villageBrief(game.state)}</strong></div><div><span>Your account</span><strong>${villageBrief(remote.state)}</strong></div></div>`,`<button class="secondary" data-account-use="device">Keep this device's village</button><button class="primary" data-account-use="account">Use my account's village</button>`,'account-conflict');$('#modal-root').dataset.remote='1';accountRemote=remote;}
 let accountRemote=null;
+// Signing out saves the village to the account one last time, ends the session and clears this device. The progress lives on the server until the player signs back in.
+async function signOutAndWipe(){if(game.battle){toast('Finish the raid before signing out.');return;}if(!syncOff&&game.state.accountId===authUser?.id){const ok=await pushVillage(syncVersion);if(!ok){toast('Could not save your village to your account. Check your connection and try again.');return;}}try{await fetch('/api/logout',{method:'POST'});}catch{toast('Could not sign out. Check your connection and try again.');return;}game.save=()=>{};try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem('emberfall-village-v3');}catch{}location.reload();}
 async function syncVillage(){const r=await fetch('/api/village');if(r.status===401){authUser=null;return;}
   const hasVillage=!!game.state.guide&&game.state.villageNamed;
   if(r.status===404){game.state.accountId=authUser.id;if(hasVillage)await pushVillage(null);else game.save();return;}
@@ -441,7 +443,7 @@ async function refreshAccount(){
   else if(modalType==='auth')showAuth(authMode);
   render();}
 $('#modal-root').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.accountLogout!==undefined){fetch('/api/logout',{method:'POST'}).finally(()=>{authUser=null;delete game.state.accountId;delete game.state.syncedAt;game.save();closeModal();toast('Signed out.');});return;}
+  if(t.dataset.accountLogout!==undefined){signOutAndWipe();return;}
   if(modalType==='account-conflict'&&t.dataset.accountUse){const remote=accountRemote;if(t.dataset.accountUse==='account'){adoptRemote(remote);return;}syncOff=false;pushVillage(remote.updatedAt).then(ok=>{if(ok){closeModal();toast('Your village is saved to your account.');}});return;}
   if(modalType!=='auth')return;
   if(t.dataset.authProvider){if(authProviders[t.dataset.authProvider]===false){const n=$('#modal-root .auth-notice');if(n)n.textContent=AUTH_NOTICE;return;}location.href='/auth/'+t.dataset.authProvider+'/start';return;}
