@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {World} from '../js/world.js';
+const handlers={},canvas={style:{},addEventListener:(name,fn)=>handlers[name]=fn,getBoundingClientRect:()=>({left:20,top:30}),setPointerCapture(){}};
+const w=Object.create(World.prototype);let selected=0;Object.assign(w,{canvas,pan:{x:12,y:-9},pointer:{x:0,y:0},game:{state:{}},callbacks:{onSelect(){selected++;}},hit:()=>({id:'building'}),unpoint:(x,y)=>({x,y})});w.bind();
+const event=(x,y)=>({clientX:x+20,clientY:y+30,button:0,pointerId:1,preventDefault(){}});
+handlers.pointerdown(event(100,100));handlers.pointermove(event(102,100));assert(!w.dragging);assert.equal(w.pan.x,12);handlers.pointermove(event(106,108));assert(w.dragging);assert.equal(w.pan.x,18);assert.equal(w.pan.y,-1);handlers.pointerup(event(106,108));assert.equal(selected,0);handlers.pointerdown(event(110,110));handlers.pointerup(event(110,110));assert.equal(selected,1);
+const wh={},dh={};let blocked=false;globalThis.window={addEventListener:(n,f)=>wh[n]=f};globalThis.document={hidden:false,activeElement:null,querySelector:()=>blocked?{}:null,addEventListener:(n,f)=>dh[n]=f};w.bindKeyboard();
+const key=k=>({key:k,preventDefault(){}});w.pan={x:0,y:0};wh.keydown(key('w'));w.moveCamera(.5);assert.equal(w.pan.y,210);wh.keyup(key('w'));w.moveCamera(.5);assert.equal(w.pan.y,210);
+wh.keydown(key('a'));wh.keydown(key('w'));const before={...w.pan};w.moveCamera(1);assert(Math.abs(Math.hypot(w.pan.x-before.x,w.pan.y-before.y)-420)<1e-8);wh.blur();assert.equal(w.cameraKeys.size,0);
+wh.keydown(key('d'));blocked=true;w.moveCamera(1);assert.equal(w.cameraKeys.size,0);wh.keydown(key('a'));assert.equal(w.cameraKeys.size,0);blocked=false;document.activeElement={closest:()=>({})};wh.keydown(key('s'));assert.equal(w.cameraKeys.size,0);document.activeElement=null;wh.keydown(key('s'));dh.visibilitychange();assert.equal(w.cameraKeys.size,0);
+const source=readFileSync(new URL('../js/world.js',import.meta.url),'utf8');assert(!source.includes('ChimneySmoke'));assert(!source.includes('chimneySmoke'));assert(!source.includes("type==='elixir'||type==='barracks'"));
+console.log('Passed restored five-pixel drag behavior, click/drag distinction, WASD speed/diagonal/release, modal and text-entry guards, blur/visibility cleanup and static Elixir artwork.');

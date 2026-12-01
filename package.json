@@ -1,0 +1,1 @@
+{"name":"clash-of-strudels","version":"1.0.0","private":true,"description":"An original local fantasy village strategy game","scripts":{"start":"node server.cjs"},"type":"module","dependencies":{"pg":"^8.23.1"}}

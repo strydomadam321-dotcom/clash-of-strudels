@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Emberfall village raid simulation (QA)</title>
+<style>html,body{margin:0;background:#20372d;color:#e8eee5;font:14px system-ui}header{padding:10px 16px;background:#304858;display:flex;flex-wrap:wrap;gap:10px;align-items:center}h1{font-size:16px;margin:0 12px 0 0}button,select,label{padding:8px 12px;border-radius:6px;border:1px solid #14232d;background:#46606e;color:#fff;font:inherit}button{cursor:pointer;font-weight:700}#stage{position:relative;height:calc(100vh - 118px)}#stage canvas{position:absolute;inset:0;width:100%;height:100%}#units{pointer-events:none}#hud{padding:8px 16px;background:#263846;display:flex;flex-wrap:wrap;gap:6px 24px;min-height:36px}#hud b{color:#ffd98a}#log{white-space:pre-line}</style>
+<header><h1>Village raid simulation · isolated port 5180 only · silent</h1>
+<label>Wall <select id="tier"><option value="1">Timber</option><option value="2">Stone</option><option value="3">Reinforced</option><option value="4">Barbed</option></select></label>
+<label><input type="checkbox" id="def"> Defenses fire</label>
+<label>Speed <select id="speed"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+<button id="start">Start raid: 10 giants + 20 archers</button><button id="reset">Reset</button><span id="status"></span></header>
+<div id="stage"><canvas id="world"></canvas><canvas id="units"></canvas></div>
+<div id="hud"><span>Time <b id="t">0.0s</b></span><span>Wall <b id="wall">-</b></span><span>Giants <b id="g">10</b></span><span>Archers <b id="a">20</b></span><span id="log"></span></div>
+<script type="module">
+import {Game,TUTORIAL,TROOPS} from '../js/game.js';import {World} from '../js/world.js';import {raidVillage,createRaid,stepRaid} from './raid-sim-core.mjs';
+const base=document.createElement('base');base.href='/';document.head.append(base);
+const $=s=>document.querySelector(s);
+if(location.port!=='5180'){$('#status').textContent='Use http://127.0.0.1:5180/development-tests/raid-sim.html';document.querySelectorAll('button,select,input').forEach(e=>e.disabled=true);}
+else{
+  const game=new Game();game.state=game.fresh();game.state.guide='rowan';game.state.villageNamed=true;game.state.tutorial=TUTORIAL.length;game.state.settings={sound:false,music:false,ambience:false,volume:0};
+  const world=new World($('#world'),game);world.zoom=world.targetZoom=.78;
+  let raid=null,running=false;
+  const setup=()=>{raidVillage(game,{tier:Number($('#tier').value)});world.destruction?.reset();world.halfDamage?.reset();raid=createRaid(game,{giants:10,archers:20,defenses:$('#def').checked});running=false;update();};
+  const update=()=>{const wall=game.state.buildings.find(b=>b.perimeter),hp=wall?Math.round(game.health(wall)):0,max=wall?game.maxHealth(wall):0;
+    $('#t').textContent=raid.time.toFixed(1)+'s';$('#wall').textContent=wall?.ruined?'BREACHED':`${hp.toLocaleString()} / ${max.toLocaleString()}`;
+    $('#g').textContent=raid.units.filter(u=>u.type==='giant'&&!u.dead).length;$('#a').textContent=raid.units.filter(u=>u.type==='archer'&&!u.dead).length;
+    const L=raid.log,f=v=>v===null?'-':v.toFixed(1)+'s';$('#log').textContent=`first wall hit ${f(L.wallStart)} · half ${f(L.wallHalf)} · breached ${f(L.wallBreach)} · Town Hall broken ${f(L.hallFloor)}${raid.done?' · RAID OVER':''}`;};
+  $('#start').onclick=()=>{setup();running=true;};$('#reset').onclick=setup;$('#tier').onchange=setup;$('#def').onchange=setup;setup();
+  const units=$('#units'),ctx=units.getContext('2d');
+  function draw(){const dpr=Math.min(devicePixelRatio||1,2),w=units.clientWidth,h=units.clientHeight;if(units.width!==Math.round(w*dpr)){units.width=Math.round(w*dpr);units.height=Math.round(h*dpr);}
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const s=world.zoom*(world.base/35);
+    const list=[...raid.units].filter(u=>!u.dead).sort((a,b)=>(a.x+a.y)-(b.x+b.y));
+    for(const u of list){const p=world.point(u.x,u.y);
+      if(u.flash>0&&u.aim){const q=world.point(u.aim.x,u.aim.y);ctx.strokeStyle=u.type==='giant'?'rgba(255,196,110,.85)':'rgba(222,170,255,.8)';ctx.lineWidth=(u.type==='giant'?3:1.5)*s;ctx.beginPath();ctx.moveTo(p.x,p.y-14*s);ctx.lineTo(q.x,q.y-10*s);ctx.stroke();}
+      const g=u.type==='giant';ctx.fillStyle='rgba(20,30,20,.3)';ctx.beginPath();ctx.ellipse(p.x,p.y+1*s,(g?12:7)*s,(g?4.5:3)*s,0,0,7);ctx.fill();
+      ctx.fillStyle=g?'#7d6149':'#8d5fae';ctx.strokeStyle='#1c1a16';ctx.lineWidth=1.2*s;const bw=(g?13:7)*s,bh=(g?30:19)*s;ctx.beginPath();ctx.roundRect(p.x-bw,p.y-bh,bw*2,bh,3*s);ctx.fill();ctx.stroke();
+      ctx.fillStyle=g?'#d0a07a':'#e5c4a8';ctx.beginPath();ctx.arc(p.x,p.y-bh-(g?6:4)*s,(g?7:4.6)*s,0,7);ctx.fill();ctx.stroke();
+      if(u.hp<u.maxHp){const bwid=(g?24:14)*s;ctx.fillStyle='#2a2420';ctx.fillRect(p.x-bwid/2,p.y-bh-(g?20:14)*s,bwid,3*s);ctx.fillStyle='#cf5a48';ctx.fillRect(p.x-bwid/2,p.y-bh-(g?20:14)*s,bwid*Math.max(0,u.hp/u.maxHp),3*s);}}
+  }
+  let previous=performance.now();
+  function frame(now){const dt=Math.min(.05,(now-previous)/1000);previous=now;game.tick(dt);
+    if(running&&!raid.done){const speed=Number($('#speed').value),steps=speed;for(let i=0;i<steps;i++)stepRaid(game,raid,dt);update();if(raid.done)running=false;}
+    draw();requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);
+}
+</script></html>

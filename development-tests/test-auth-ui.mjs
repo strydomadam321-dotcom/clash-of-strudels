@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {authMarkup,AUTH_NOTICE,AUTH_ERRORS} from '../js/auth-ui.js';
+const landing=authMarkup('landing'),gate=authMarkup('gate'),off=authMarkup('landing','',{google:false,neon:true});
+assert(landing.includes('Clash of Strudels')&&!landing.includes('Emberfall'));
+assert(landing.includes('data-auth-guest')&&!landing.includes('data-auth-offline'),'Landing offers guest, not the temporary offline link');
+assert(gate.includes('data-auth-offline')&&!gate.includes('data-auth-guest'),'The gate has no guest option');
+for(const html of[landing,gate])assert(html.includes('data-auth-provider="google"')&&html.includes('data-auth-provider="neon"'));
+assert(!landing.includes('type="password"')&&!landing.includes('<form'),'The game never collects passwords');
+assert(/data-auth-provider="google" disabled/.test(off)&&!/data-auth-provider="neon" disabled/.test(off),'Unconfigured providers are disabled');
+assert(authMarkup('landing','<b>x</b>').includes('<b>x</b>'));
+for(const k of['cancelled','unavailable','failed','disabled','expired','busy'])assert(AUTH_ERRORS[k]);
+assert(AUTH_NOTICE.length>10);
+console.log('Passed account screens: landing with guest, gate without guest, Google and Neon AI buttons, no password form, disabled providers.');

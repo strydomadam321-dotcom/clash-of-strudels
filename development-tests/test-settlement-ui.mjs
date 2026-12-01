@@ -1,0 +1,15 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+import {Game,BUILDINGS} from '../js/game.js';
+const map=new Map();globalThis.localStorage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)};
+const game=new Game();game.state.buildings=[{id:'mine',type:'goldmine',level:1,constructingUntil:0},{id:'hall',type:'townhall',level:1,constructingUntil:0}];
+const source=fs.readFileSync(new URL('../js/main.js',import.meta.url),'utf8');
+const extract=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
+let step={action:'assign',type:'goldmine',required:1};
+const context=vm.createContext({game,BUILDINGS,tutorial:()=>step,journey:null,modalType:null,icon:n=>`[${n}]`,fmt:n=>String(n),busy:()=>false,armyNeeded:()=>1});
+const guard=vm.runInContext(`(${extract('function allowedDuringTutorial(button){',"\ndocument.addEventListener('pointerdown'")})`,context);
+assert(guard({id:'tutorial-staff',dataset:{}}));assert(guard({id:'',dataset:{assign:'mine'}}));assert(!guard({id:'',dataset:{assign:'hall'}}));
+context.modalType='bank';step={action:'bank'};assert(guard({id:'bank-deposit',dataset:{}}));assert(guard({id:'close-modal',dataset:{}}));assert(!guard({id:'',dataset:{build:'wall'}}));
+const markup=vm.runInContext(`(${extract('function staffingMarkup(b){','\nfunction renderSelection(){')})`,context);
+assert.match(markup(game.state.buildings[0]),/No workers assigned/);assert.match(markup(game.state.buildings[0]),/data-assign="mine"/);
+assert(game.assignWorker('mine').ok);assert.match(markup(game.state.buildings[0]),/Staffed and ready/);
+console.log('Passed staffing tutorial guard, bank modal guard, actual-core vacant/staffed selection rendering.');

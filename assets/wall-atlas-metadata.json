@@ -1,0 +1,2174 @@
+{
+  "timber": {
+    "file": "wall-timber.png",
+    "source": "C:\\Users\\Astry\\.codex\\generated_images\\01a22c41-0d7b-7983-945e-9e7cec8117d1\\exec-e0af0b01-41da-4d3f-bc08-df999453eda1.png",
+    "width": 948,
+    "height": 1659,
+    "columns": 4,
+    "rows": 7,
+    "alphaThreshold": 190,
+    "cells": [
+      {
+        "row": 0,
+        "col": 0,
+        "x": 0,
+        "y": 0,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          109,
+          172,
+          160,
+          229
+        ],
+        "opaqueBase": {
+          "x": 134.5,
+          "y": 229
+        },
+        "opaquePixels": 1816
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "x": 237,
+        "y": 0,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          110,
+          165,
+          137,
+          230
+        ],
+        "opaqueBase": {
+          "x": 123.5,
+          "y": 230
+        },
+        "opaquePixels": 1310
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "x": 474,
+        "y": 0,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          69,
+          161,
+          142,
+          231
+        ],
+        "opaqueBase": {
+          "x": 105.5,
+          "y": 231
+        },
+        "opaquePixels": 3859
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "x": 711,
+        "y": 0,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          74,
+          173,
+          126,
+          229
+        ],
+        "opaqueBase": {
+          "x": 100.0,
+          "y": 229
+        },
+        "opaquePixels": 1795
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "x": 0,
+        "y": 237,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          109,
+          160,
+          161,
+          217
+        ],
+        "opaqueBase": {
+          "x": 135.0,
+          "y": 217
+        },
+        "opaquePixels": 1820
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "x": 237,
+        "y": 237,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          110,
+          154,
+          137,
+          219
+        ],
+        "opaqueBase": {
+          "x": 123.5,
+          "y": 219
+        },
+        "opaquePixels": 1317
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "x": 474,
+        "y": 237,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          70,
+          152,
+          143,
+          219
+        ],
+        "opaqueBase": {
+          "x": 106.5,
+          "y": 219
+        },
+        "opaquePixels": 3807
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "x": 711,
+        "y": 237,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          74,
+          162,
+          128,
+          217
+        ],
+        "opaqueBase": {
+          "x": 101.0,
+          "y": 217
+        },
+        "opaquePixels": 1786
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "x": 0,
+        "y": 474,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          109,
+          148,
+          161,
+          205
+        ],
+        "opaqueBase": {
+          "x": 135.0,
+          "y": 205
+        },
+        "opaquePixels": 1803
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "x": 237,
+        "y": 474,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          110,
+          144,
+          140,
+          208
+        ],
+        "opaqueBase": {
+          "x": 125.0,
+          "y": 208
+        },
+        "opaquePixels": 1397
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "x": 474,
+        "y": 474,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          70,
+          140,
+          144,
+          208
+        ],
+        "opaqueBase": {
+          "x": 107.0,
+          "y": 208
+        },
+        "opaquePixels": 3798
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "x": 711,
+        "y": 474,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          74,
+          151,
+          128,
+          205
+        ],
+        "opaqueBase": {
+          "x": 101.0,
+          "y": 205
+        },
+        "opaquePixels": 1731
+      },
+      {
+        "row": 3,
+        "col": 0,
+        "x": 0,
+        "y": 711,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          109,
+          121,
+          162,
+          170
+        ],
+        "opaqueBase": {
+          "x": 135.5,
+          "y": 170
+        },
+        "opaquePixels": 1410
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "x": 237,
+        "y": 711,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          103,
+          116,
+          145,
+          169
+        ],
+        "opaqueBase": {
+          "x": 124.0,
+          "y": 169
+        },
+        "opaquePixels": 1203
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "x": 474,
+        "y": 711,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          69,
+          109,
+          144,
+          170
+        ],
+        "opaqueBase": {
+          "x": 106.5,
+          "y": 170
+        },
+        "opaquePixels": 3410
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "x": 711,
+        "y": 711,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          75,
+          124,
+          128,
+          170
+        ],
+        "opaqueBase": {
+          "x": 101.5,
+          "y": 170
+        },
+        "opaquePixels": 1298
+      },
+      {
+        "row": 4,
+        "col": 0,
+        "x": 0,
+        "y": 948,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          110,
+          80,
+          162,
+          132
+        ],
+        "opaqueBase": {
+          "x": 136.0,
+          "y": 132
+        },
+        "opaquePixels": 1422
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "x": 237,
+        "y": 948,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          103,
+          70,
+          144,
+          133
+        ],
+        "opaqueBase": {
+          "x": 123.5,
+          "y": 133
+        },
+        "opaquePixels": 1438
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "x": 474,
+        "y": 948,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          69,
+          70,
+          145,
+          135
+        ],
+        "opaqueBase": {
+          "x": 107.0,
+          "y": 135
+        },
+        "opaquePixels": 3782
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "x": 711,
+        "y": 948,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          74,
+          82,
+          129,
+          132
+        ],
+        "opaqueBase": {
+          "x": 101.5,
+          "y": 132
+        },
+        "opaquePixels": 1345
+      },
+      {
+        "row": 5,
+        "col": 0,
+        "x": 0,
+        "y": 1185,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          109,
+          41,
+          162,
+          102
+        ],
+        "opaqueBase": {
+          "x": 135.5,
+          "y": 102
+        },
+        "opaquePixels": 1699
+      },
+      {
+        "row": 5,
+        "col": 1,
+        "x": 237,
+        "y": 1185,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          102,
+          29,
+          146,
+          102
+        ],
+        "opaqueBase": {
+          "x": 124.0,
+          "y": 102
+        },
+        "opaquePixels": 1775
+      },
+      {
+        "row": 5,
+        "col": 2,
+        "x": 474,
+        "y": 1185,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          65,
+          39,
+          145,
+          102
+        ],
+        "opaqueBase": {
+          "x": 105.0,
+          "y": 102
+        },
+        "opaquePixels": 3718
+      },
+      {
+        "row": 5,
+        "col": 3,
+        "x": 711,
+        "y": 1185,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          75,
+          43,
+          130,
+          102
+        ],
+        "opaqueBase": {
+          "x": 102.5,
+          "y": 102
+        },
+        "opaquePixels": 1662
+      },
+      {
+        "row": 6,
+        "col": 0,
+        "x": 0,
+        "y": 1422,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          107,
+          27,
+          164,
+          76
+        ],
+        "opaqueBase": {
+          "x": 135.5,
+          "y": 76
+        },
+        "opaquePixels": 1877
+      },
+      {
+        "row": 6,
+        "col": 1,
+        "x": 237,
+        "y": 1422,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          100,
+          27,
+          147,
+          75
+        ],
+        "opaqueBase": {
+          "x": 123.5,
+          "y": 75
+        },
+        "opaquePixels": 1641
+      },
+      {
+        "row": 6,
+        "col": 2,
+        "x": 474,
+        "y": 1422,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          65,
+          13,
+          147,
+          77
+        ],
+        "opaqueBase": {
+          "x": 106.0,
+          "y": 77
+        },
+        "opaquePixels": 3778
+      },
+      {
+        "row": 6,
+        "col": 3,
+        "x": 711,
+        "y": 1422,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          73,
+          28,
+          131,
+          76
+        ],
+        "opaqueBase": {
+          "x": 102.0,
+          "y": 76
+        },
+        "opaquePixels": 1821
+      }
+    ]
+  },
+  "stone": {
+    "file": "wall-stone.png",
+    "source": "C:\\Users\\Astry\\.codex\\generated_images\\01a22c41-0d7b-7983-945e-9e7cec8117d1\\exec-4d8e21f7-2017-4d16-8a05-0c8ac5ed1ddf.png",
+    "width": 985,
+    "height": 1596,
+    "columns": 4,
+    "rows": 7,
+    "alphaThreshold": 190,
+    "cells": [
+      {
+        "row": 0,
+        "col": 0,
+        "x": 0,
+        "y": 0,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          106,
+          124,
+          164,
+          180
+        ],
+        "opaqueBase": {
+          "x": 135.0,
+          "y": 180
+        },
+        "opaquePixels": 2227
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "x": 246,
+        "y": 0,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          105,
+          118,
+          143,
+          183
+        ],
+        "opaqueBase": {
+          "x": 124.0,
+          "y": 183
+        },
+        "opaquePixels": 1980
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "x": 492,
+        "y": 0,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          70,
+          113,
+          150,
+          184
+        ],
+        "opaqueBase": {
+          "x": 110.0,
+          "y": 184
+        },
+        "opaquePixels": 4233
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "x": 738,
+        "y": 0,
+        "w": 247,
+        "h": 228,
+        "opaqueBounds": [
+          76,
+          125,
+          137,
+          182
+        ],
+        "opaqueBase": {
+          "x": 106.5,
+          "y": 182
+        },
+        "opaquePixels": 2317
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "x": 0,
+        "y": 228,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          106,
+          119,
+          164,
+          176
+        ],
+        "opaqueBase": {
+          "x": 135.0,
+          "y": 176
+        },
+        "opaquePixels": 2310
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "x": 246,
+        "y": 228,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          106,
+          115,
+          144,
+          180
+        ],
+        "opaqueBase": {
+          "x": 125.0,
+          "y": 180
+        },
+        "opaquePixels": 2000
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "x": 492,
+        "y": 228,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          72,
+          110,
+          152,
+          181
+        ],
+        "opaqueBase": {
+          "x": 112.0,
+          "y": 181
+        },
+        "opaquePixels": 4153
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "x": 738,
+        "y": 228,
+        "w": 247,
+        "h": 228,
+        "opaqueBounds": [
+          77,
+          122,
+          138,
+          179
+        ],
+        "opaqueBase": {
+          "x": 107.5,
+          "y": 179
+        },
+        "opaquePixels": 2329
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "x": 0,
+        "y": 456,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          104,
+          120,
+          164,
+          179
+        ],
+        "opaqueBase": {
+          "x": 134.0,
+          "y": 179
+        },
+        "opaquePixels": 2454
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "x": 246,
+        "y": 456,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          103,
+          113,
+          147,
+          181
+        ],
+        "opaqueBase": {
+          "x": 125.0,
+          "y": 181
+        },
+        "opaquePixels": 2124
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "x": 492,
+        "y": 456,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          68,
+          110,
+          154,
+          182
+        ],
+        "opaqueBase": {
+          "x": 111.0,
+          "y": 182
+        },
+        "opaquePixels": 4638
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "x": 738,
+        "y": 456,
+        "w": 247,
+        "h": 228,
+        "opaqueBounds": [
+          77,
+          121,
+          139,
+          180
+        ],
+        "opaqueBase": {
+          "x": 108.0,
+          "y": 180
+        },
+        "opaquePixels": 2445
+      },
+      {
+        "row": 3,
+        "col": 0,
+        "x": 0,
+        "y": 684,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          105,
+          125,
+          165,
+          175
+        ],
+        "opaqueBase": {
+          "x": 135.0,
+          "y": 175
+        },
+        "opaquePixels": 1889
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "x": 246,
+        "y": 684,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          100,
+          114,
+          147,
+          174
+        ],
+        "opaqueBase": {
+          "x": 123.5,
+          "y": 174
+        },
+        "opaquePixels": 2022
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "x": 492,
+        "y": 684,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          70,
+          111,
+          153,
+          180
+        ],
+        "opaqueBase": {
+          "x": 111.5,
+          "y": 180
+        },
+        "opaquePixels": 4185
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "x": 738,
+        "y": 684,
+        "w": 247,
+        "h": 228,
+        "opaqueBounds": [
+          78,
+          125,
+          140,
+          175
+        ],
+        "opaqueBase": {
+          "x": 109.0,
+          "y": 175
+        },
+        "opaquePixels": 1874
+      },
+      {
+        "row": 4,
+        "col": 0,
+        "x": 0,
+        "y": 912,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          105,
+          101,
+          167,
+          150
+        ],
+        "opaqueBase": {
+          "x": 136.0,
+          "y": 150
+        },
+        "opaquePixels": 2039
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "x": 246,
+        "y": 912,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          100,
+          95,
+          149,
+          149
+        ],
+        "opaqueBase": {
+          "x": 124.5,
+          "y": 149
+        },
+        "opaquePixels": 2012
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "x": 492,
+        "y": 912,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          68,
+          98,
+          154,
+          147
+        ],
+        "opaqueBase": {
+          "x": 111.0,
+          "y": 147
+        },
+        "opaquePixels": 3348
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "x": 738,
+        "y": 912,
+        "w": 247,
+        "h": 228,
+        "opaqueBounds": [
+          77,
+          100,
+          139,
+          149
+        ],
+        "opaqueBase": {
+          "x": 108.0,
+          "y": 149
+        },
+        "opaquePixels": 2003
+      },
+      {
+        "row": 5,
+        "col": 0,
+        "x": 0,
+        "y": 1140,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          106,
+          56,
+          165,
+          132
+        ],
+        "opaqueBase": {
+          "x": 135.5,
+          "y": 132
+        },
+        "opaquePixels": 2954
+      },
+      {
+        "row": 5,
+        "col": 1,
+        "x": 246,
+        "y": 1140,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          100,
+          51,
+          149,
+          131
+        ],
+        "opaqueBase": {
+          "x": 124.5,
+          "y": 131
+        },
+        "opaquePixels": 3101
+      },
+      {
+        "row": 5,
+        "col": 2,
+        "x": 492,
+        "y": 1140,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          61,
+          56,
+          159,
+          132
+        ],
+        "opaqueBase": {
+          "x": 110.0,
+          "y": 132
+        },
+        "opaquePixels": 5678
+      },
+      {
+        "row": 5,
+        "col": 3,
+        "x": 738,
+        "y": 1140,
+        "w": 247,
+        "h": 228,
+        "opaqueBounds": [
+          76,
+          57,
+          138,
+          132
+        ],
+        "opaqueBase": {
+          "x": 107.0,
+          "y": 132
+        },
+        "opaquePixels": 3143
+      },
+      {
+        "row": 6,
+        "col": 0,
+        "x": 0,
+        "y": 1368,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          103,
+          40,
+          169,
+          77
+        ],
+        "opaqueBase": {
+          "x": 136.0,
+          "y": 77
+        },
+        "opaquePixels": 1599
+      },
+      {
+        "row": 6,
+        "col": 1,
+        "x": 246,
+        "y": 1368,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          95,
+          40,
+          151,
+          76
+        ],
+        "opaqueBase": {
+          "x": 123.0,
+          "y": 76
+        },
+        "opaquePixels": 1530
+      },
+      {
+        "row": 6,
+        "col": 2,
+        "x": 492,
+        "y": 1368,
+        "w": 246,
+        "h": 228,
+        "opaqueBounds": [
+          59,
+          32,
+          160,
+          78
+        ],
+        "opaqueBase": {
+          "x": 109.5,
+          "y": 78
+        },
+        "opaquePixels": 3020
+      },
+      {
+        "row": 6,
+        "col": 3,
+        "x": 738,
+        "y": 1368,
+        "w": 247,
+        "h": 228,
+        "opaqueBounds": [
+          74,
+          41,
+          142,
+          78
+        ],
+        "opaqueBase": {
+          "x": 108.0,
+          "y": 78
+        },
+        "opaquePixels": 1540
+      }
+    ]
+  },
+  "reinforced": {
+    "file": "wall-reinforced.png",
+    "source": "C:\\Users\\Astry\\.codex\\generated_images\\01a22c41-0d7b-7983-945e-9e7cec8117d1\\exec-a5cb92c0-b267-4bb7-8d17-015ab47388cd.png",
+    "width": 948,
+    "height": 1659,
+    "columns": 4,
+    "rows": 7,
+    "alphaThreshold": 190,
+    "cells": [
+      {
+        "row": 0,
+        "col": 0,
+        "x": 0,
+        "y": 0,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          104,
+          152,
+          155,
+          206
+        ],
+        "opaqueBase": {
+          "x": 129.5,
+          "y": 206
+        },
+        "opaquePixels": 1705
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "x": 237,
+        "y": 0,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          102,
+          141,
+          137,
+          209
+        ],
+        "opaqueBase": {
+          "x": 119.5,
+          "y": 209
+        },
+        "opaquePixels": 1708
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "x": 474,
+        "y": 0,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          59,
+          137,
+          142,
+          211
+        ],
+        "opaqueBase": {
+          "x": 100.5,
+          "y": 211
+        },
+        "opaquePixels": 4242
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "x": 711,
+        "y": 0,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          77,
+          152,
+          133,
+          209
+        ],
+        "opaqueBase": {
+          "x": 105.0,
+          "y": 209
+        },
+        "opaquePixels": 1966
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "x": 0,
+        "y": 237,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          104,
+          140,
+          157,
+          196
+        ],
+        "opaqueBase": {
+          "x": 130.5,
+          "y": 196
+        },
+        "opaquePixels": 1802
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "x": 237,
+        "y": 237,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          103,
+          131,
+          138,
+          200
+        ],
+        "opaqueBase": {
+          "x": 120.5,
+          "y": 200
+        },
+        "opaquePixels": 1699
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "x": 474,
+        "y": 237,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          60,
+          127,
+          142,
+          199
+        ],
+        "opaqueBase": {
+          "x": 101.0,
+          "y": 199
+        },
+        "opaquePixels": 4177
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "x": 711,
+        "y": 237,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          78,
+          142,
+          134,
+          199
+        ],
+        "opaqueBase": {
+          "x": 106.0,
+          "y": 199
+        },
+        "opaquePixels": 1946
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "x": 0,
+        "y": 474,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          103,
+          132,
+          159,
+          188
+        ],
+        "opaqueBase": {
+          "x": 131.0,
+          "y": 188
+        },
+        "opaquePixels": 1858
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "x": 237,
+        "y": 474,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          102,
+          123,
+          141,
+          193
+        ],
+        "opaqueBase": {
+          "x": 121.5,
+          "y": 193
+        },
+        "opaquePixels": 1819
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "x": 474,
+        "y": 474,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          59,
+          119,
+          144,
+          193
+        ],
+        "opaqueBase": {
+          "x": 101.5,
+          "y": 193
+        },
+        "opaquePixels": 4346
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "x": 711,
+        "y": 474,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          77,
+          131,
+          138,
+          190
+        ],
+        "opaqueBase": {
+          "x": 107.5,
+          "y": 190
+        },
+        "opaquePixels": 2099
+      },
+      {
+        "row": 3,
+        "col": 0,
+        "x": 0,
+        "y": 711,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          100,
+          128,
+          161,
+          178
+        ],
+        "opaqueBase": {
+          "x": 130.5,
+          "y": 178
+        },
+        "opaquePixels": 1654
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "x": 237,
+        "y": 711,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          98,
+          116,
+          144,
+          180
+        ],
+        "opaqueBase": {
+          "x": 121.0,
+          "y": 180
+        },
+        "opaquePixels": 1814
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "x": 474,
+        "y": 711,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          57,
+          112,
+          144,
+          183
+        ],
+        "opaqueBase": {
+          "x": 100.5,
+          "y": 183
+        },
+        "opaquePixels": 4183
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "x": 711,
+        "y": 711,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          77,
+          135,
+          141,
+          179
+        ],
+        "opaqueBase": {
+          "x": 109.0,
+          "y": 179
+        },
+        "opaquePixels": 1637
+      },
+      {
+        "row": 4,
+        "col": 0,
+        "x": 0,
+        "y": 948,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          100,
+          102,
+          160,
+          157
+        ],
+        "opaqueBase": {
+          "x": 130.0,
+          "y": 157
+        },
+        "opaquePixels": 2018
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "x": 237,
+        "y": 948,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          96,
+          90,
+          145,
+          158
+        ],
+        "opaqueBase": {
+          "x": 120.5,
+          "y": 158
+        },
+        "opaquePixels": 2054
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "x": 474,
+        "y": 948,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          55,
+          91,
+          145,
+          158
+        ],
+        "opaqueBase": {
+          "x": 100.0,
+          "y": 158
+        },
+        "opaquePixels": 4337
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "x": 711,
+        "y": 948,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          78,
+          105,
+          144,
+          158
+        ],
+        "opaqueBase": {
+          "x": 111.0,
+          "y": 158
+        },
+        "opaquePixels": 2135
+      },
+      {
+        "row": 5,
+        "col": 0,
+        "x": 0,
+        "y": 1185,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          96,
+          69,
+          160,
+          135
+        ],
+        "opaqueBase": {
+          "x": 128.0,
+          "y": 135
+        },
+        "opaquePixels": 2233
+      },
+      {
+        "row": 5,
+        "col": 1,
+        "x": 237,
+        "y": 1185,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          94,
+          56,
+          149,
+          134
+        ],
+        "opaqueBase": {
+          "x": 121.5,
+          "y": 134
+        },
+        "opaquePixels": 2522
+      },
+      {
+        "row": 5,
+        "col": 2,
+        "x": 474,
+        "y": 1185,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          50,
+          54,
+          141,
+          135
+        ],
+        "opaqueBase": {
+          "x": 95.5,
+          "y": 135
+        },
+        "opaquePixels": 5212
+      },
+      {
+        "row": 5,
+        "col": 3,
+        "x": 711,
+        "y": 1185,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          77,
+          77,
+          147,
+          137
+        ],
+        "opaqueBase": {
+          "x": 112.0,
+          "y": 137
+        },
+        "opaquePixels": 2342
+      },
+      {
+        "row": 6,
+        "col": 0,
+        "x": 0,
+        "y": 1422,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          92,
+          74,
+          161,
+          126
+        ],
+        "opaqueBase": {
+          "x": 126.5,
+          "y": 126
+        },
+        "opaquePixels": 2254
+      },
+      {
+        "row": 6,
+        "col": 1,
+        "x": 237,
+        "y": 1422,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          86,
+          77,
+          146,
+          126
+        ],
+        "opaqueBase": {
+          "x": 116.0,
+          "y": 126
+        },
+        "opaquePixels": 1953
+      },
+      {
+        "row": 6,
+        "col": 2,
+        "x": 474,
+        "y": 1422,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          48,
+          67,
+          151,
+          125
+        ],
+        "opaqueBase": {
+          "x": 99.5,
+          "y": 125
+        },
+        "opaquePixels": 4332
+      },
+      {
+        "row": 6,
+        "col": 3,
+        "x": 711,
+        "y": 1422,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          76,
+          77,
+          150,
+          126
+        ],
+        "opaqueBase": {
+          "x": 113.0,
+          "y": 126
+        },
+        "opaquePixels": 2194
+      }
+    ]
+  },
+  "barbed": {
+    "file": "wall-barbed.png",
+    "source": "C:\\Users\\Astry\\.codex\\generated_images\\01a22c41-0d7b-7983-945e-9e7cec8117d1\\exec-b967160b-2235-48a4-907f-4aab4dfb2f4e.png",
+    "width": 948,
+    "height": 1659,
+    "columns": 4,
+    "rows": 7,
+    "alphaThreshold": 190,
+    "cells": [
+      {
+        "row": 0,
+        "col": 0,
+        "x": 0,
+        "y": 0,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          102,
+          139,
+          160,
+          207
+        ],
+        "opaqueBase": {
+          "x": 131.0,
+          "y": 207
+        },
+        "opaquePixels": 2323
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "x": 237,
+        "y": 0,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          101,
+          132,
+          140,
+          210
+        ],
+        "opaqueBase": {
+          "x": 120.5,
+          "y": 210
+        },
+        "opaquePixels": 2085
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "x": 474,
+        "y": 0,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          58,
+          126,
+          147,
+          212
+        ],
+        "opaqueBase": {
+          "x": 102.5,
+          "y": 212
+        },
+        "opaquePixels": 4960
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "x": 711,
+        "y": 0,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          77,
+          140,
+          137,
+          210
+        ],
+        "opaqueBase": {
+          "x": 107.0,
+          "y": 210
+        },
+        "opaquePixels": 2514
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "x": 0,
+        "y": 237,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          102,
+          130,
+          160,
+          197
+        ],
+        "opaqueBase": {
+          "x": 131.0,
+          "y": 197
+        },
+        "opaquePixels": 2311
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "x": 237,
+        "y": 237,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          103,
+          121,
+          142,
+          200
+        ],
+        "opaqueBase": {
+          "x": 122.5,
+          "y": 200
+        },
+        "opaquePixels": 2044
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "x": 474,
+        "y": 237,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          59,
+          114,
+          145,
+          201
+        ],
+        "opaqueBase": {
+          "x": 102.0,
+          "y": 201
+        },
+        "opaquePixels": 4821
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "x": 711,
+        "y": 237,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          77,
+          131,
+          137,
+          200
+        ],
+        "opaqueBase": {
+          "x": 107.0,
+          "y": 200
+        },
+        "opaquePixels": 2399
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "x": 0,
+        "y": 474,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          102,
+          125,
+          161,
+          189
+        ],
+        "opaqueBase": {
+          "x": 131.5,
+          "y": 189
+        },
+        "opaquePixels": 2216
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "x": 237,
+        "y": 474,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          102,
+          117,
+          144,
+          194
+        ],
+        "opaqueBase": {
+          "x": 123.0,
+          "y": 194
+        },
+        "opaquePixels": 2150
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "x": 474,
+        "y": 474,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          58,
+          112,
+          146,
+          194
+        ],
+        "opaqueBase": {
+          "x": 102.0,
+          "y": 194
+        },
+        "opaquePixels": 4840
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "x": 711,
+        "y": 474,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          76,
+          124,
+          139,
+          192
+        ],
+        "opaqueBase": {
+          "x": 107.5,
+          "y": 192
+        },
+        "opaquePixels": 2451
+      },
+      {
+        "row": 3,
+        "col": 0,
+        "x": 0,
+        "y": 711,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          99,
+          120,
+          165,
+          180
+        ],
+        "opaqueBase": {
+          "x": 132.0,
+          "y": 180
+        },
+        "opaquePixels": 2003
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "x": 237,
+        "y": 711,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          97,
+          111,
+          146,
+          182
+        ],
+        "opaqueBase": {
+          "x": 121.5,
+          "y": 182
+        },
+        "opaquePixels": 2098
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "x": 474,
+        "y": 711,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          56,
+          106,
+          149,
+          185
+        ],
+        "opaqueBase": {
+          "x": 102.5,
+          "y": 185
+        },
+        "opaquePixels": 4659
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "x": 711,
+        "y": 711,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          77,
+          129,
+          145,
+          181
+        ],
+        "opaqueBase": {
+          "x": 111.0,
+          "y": 181
+        },
+        "opaquePixels": 1915
+      },
+      {
+        "row": 4,
+        "col": 0,
+        "x": 0,
+        "y": 948,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          99,
+          98,
+          161,
+          159
+        ],
+        "opaqueBase": {
+          "x": 130.0,
+          "y": 159
+        },
+        "opaquePixels": 2327
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "x": 237,
+        "y": 948,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          96,
+          80,
+          146,
+          160
+        ],
+        "opaqueBase": {
+          "x": 121.0,
+          "y": 160
+        },
+        "opaquePixels": 2440
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "x": 474,
+        "y": 948,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          54,
+          84,
+          147,
+          161
+        ],
+        "opaqueBase": {
+          "x": 100.5,
+          "y": 161
+        },
+        "opaquePixels": 4910
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "x": 711,
+        "y": 948,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          77,
+          98,
+          145,
+          160
+        ],
+        "opaqueBase": {
+          "x": 111.0,
+          "y": 160
+        },
+        "opaquePixels": 2470
+      },
+      {
+        "row": 5,
+        "col": 0,
+        "x": 0,
+        "y": 1185,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          94,
+          63,
+          161,
+          138
+        ],
+        "opaqueBase": {
+          "x": 127.5,
+          "y": 138
+        },
+        "opaquePixels": 2730
+      },
+      {
+        "row": 5,
+        "col": 1,
+        "x": 237,
+        "y": 1185,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          91,
+          55,
+          152,
+          136
+        ],
+        "opaqueBase": {
+          "x": 121.5,
+          "y": 136
+        },
+        "opaquePixels": 3343
+      },
+      {
+        "row": 5,
+        "col": 2,
+        "x": 474,
+        "y": 1185,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          48,
+          54,
+          145,
+          137
+        ],
+        "opaqueBase": {
+          "x": 96.5,
+          "y": 137
+        },
+        "opaquePixels": 6127
+      },
+      {
+        "row": 5,
+        "col": 3,
+        "x": 711,
+        "y": 1185,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          76,
+          75,
+          149,
+          139
+        ],
+        "opaqueBase": {
+          "x": 112.5,
+          "y": 139
+        },
+        "opaquePixels": 2881
+      },
+      {
+        "row": 6,
+        "col": 0,
+        "x": 0,
+        "y": 1422,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          91,
+          67,
+          166,
+          127
+        ],
+        "opaqueBase": {
+          "x": 128.5,
+          "y": 127
+        },
+        "opaquePixels": 2901
+      },
+      {
+        "row": 6,
+        "col": 1,
+        "x": 237,
+        "y": 1422,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          84,
+          69,
+          151,
+          128
+        ],
+        "opaqueBase": {
+          "x": 117.5,
+          "y": 128
+        },
+        "opaquePixels": 2403
+      },
+      {
+        "row": 6,
+        "col": 2,
+        "x": 474,
+        "y": 1422,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          46,
+          58,
+          152,
+          127
+        ],
+        "opaqueBase": {
+          "x": 99.0,
+          "y": 127
+        },
+        "opaquePixels": 4920
+      },
+      {
+        "row": 6,
+        "col": 3,
+        "x": 711,
+        "y": 1422,
+        "w": 237,
+        "h": 237,
+        "opaqueBounds": [
+          75,
+          74,
+          152,
+          128
+        ],
+        "opaqueBase": {
+          "x": 113.5,
+          "y": 128
+        },
+        "opaquePixels": 2744
+      }
+    ]
+  }
+}

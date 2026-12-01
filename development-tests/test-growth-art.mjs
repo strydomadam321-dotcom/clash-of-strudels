@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';import {readPNG} from './png-reader.mjs';
+import {StructureArt} from '../js/structure-art.js';import {World} from '../js/world.js';import {HalfDamageVisuals} from '../js/half-damage.js';
+for(const name of ['archer-lodge-ui.png','cottage-level2-ui.png']){const ui=readPNG(name);assert(ui.width>300&&ui.height>300);assert(ui.width/ui.height>.7&&ui.width/ui.height<1.4,'Card export has distorted building proportions');assert(ui.data[3]<3);}
+const im=readPNG('growth-buildings.png');assert(im.width>1000&&im.height>600);assert(im.data[3]<3);
+globalThis.Image=class{};globalThis.document={createElement(){const canvas={width:0,height:0,data:null};canvas.getContext=()=>({drawImage(source){canvas.data=new Uint8ClampedArray(source.data||im.data);},getImageData(){return{data:canvas.data}},putImageData(d){canvas.data=d.data;}});return canvas;}};
+const art=new StructureArt();Object.assign(art.image,{naturalWidth:im.width,naturalHeight:im.height,data:im.data});art.image.onload();assert(art.ready,'Actual growth art upload failed');assert.equal(art.frames.length,4);
+for(let row=0;row<2;row++)for(let col=0;col<2;col++){const f=art.frames[row*2+col];assert(f.w>300&&f.h>300);assert(f.x>=col*im.width/2&&f.x+f.w<=(col+1)*im.width/2);assert(f.y>=Math.floor(row*im.height/2)&&f.y+f.h<=Math.floor((row+1)*im.height/2));}
+assert.equal(art.asset({type:'barracks'}),null);assert.equal(art.asset({type:'cottage',level:1}),null);assert(art.asset({type:'archerlodge'}));assert(art.asset({type:'cottage',level:2}));
+for(const b of [{type:'archerlodge',level:1},{type:'cottage',level:2}]){const full=art.asset(b),half=art.asset(b,true);assert.notEqual(full.frame.y,half.frame.y);assert.equal(full.frame.heightScale,half.frame.heightScale);assert(full.frame.groundWidth>200);}
+const w=Object.create(World.prototype);Object.assign(w,{base:35,zoom:1,structureArt:art});const home=w.spriteMetrics('cottage',500,300,2),frame=art.asset({type:'cottage',level:2}).frame;assert(Math.abs(home.y+frame.anchorY*home.scale*1.18-300)<1e-10);assert(home.height>150,'Second story is not visibly taller');assert(home.width<190,'Upgrade enlarged the floor footprint');
+const damaged=new HalfDamageVisuals();damaged.structureArt=art;assert.equal(damaged.asset({type:'archerlodge'}).frame.y,art.frames[2].y);assert.equal(damaged.asset({type:'cottage',level:2}).frame.y,art.frames[3].y);
+console.log('Passed real intact/damaged lodge and two-story cottage atlas cells, alpha upload, explicit variant selection, taller registered upper story and matching damage art.');

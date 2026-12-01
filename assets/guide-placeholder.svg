@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-label="Placeholder portrait for O Algo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7183"/><stop offset="1" stop-color="#2f4150"/></linearGradient>
+    <linearGradient id="cloak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b8da0"/><stop offset="1" stop-color="#46586a"/></linearGradient>
+  </defs>
+  <rect width="200" height="260" rx="14" fill="url(#bg)"/>
+  <rect x="6" y="6" width="188" height="248" rx="10" fill="none" stroke="#d9c07a" stroke-width="3" stroke-dasharray="10 7"/>
+  <path d="M40 250c0-62 24-96 60-96s60 34 60 96z" fill="url(#cloak)" stroke="#27343f" stroke-width="3"/>
+  <circle cx="100" cy="104" r="40" fill="#b9c4cd" stroke="#27343f" stroke-width="3"/>
+  <path d="M74 98q26-34 52 0" fill="none" stroke="#27343f" stroke-width="3"/>
+  <text x="100" y="116" text-anchor="middle" font-family="Georgia,serif" font-size="46" font-weight="700" fill="#27343f">?</text>
+  <rect x="26" y="214" width="148" height="28" rx="6" fill="#1d2a33" stroke="#d9c07a" stroke-width="2"/>
+  <text x="100" y="233" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#f1dfaf">PLACEHOLDER</text>
+</svg>

@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><base href="/"><title>Muted selection QA</title><style>html,body{height:100%;margin:0;background:#253e40;color:#e2edef;font:14px system-ui}body{display:flex;flex-direction:column;overflow:hidden}header{padding:10px;flex:none}button{margin:3px;padding:7px 12px;background:#465e6a;border:1px solid #8ca7b4;border-radius:5px;color:white}canvas{display:block;flex:1;min-height:0;width:100%}#status{padding:5px}</style></head><body><header><strong>Selection, ranges and alerts — isolated, muted</strong><div><button id="cannon">Select Cannon</button><button id="tower">Select Tower</button><button id="clear">Clear selection</button><button id="alerts">Show all alerts</button><button id="zoom">Change zoom</button><button id="camp">Enemy camp</button><button id="normal-output">Normal production</button><button id="full-output">Full producers</button><button id="no-workers">Missing workers</button></div><div id="status">Waiting</div></header><canvas></canvas><script type="module">
+import {Game,BUILDINGS} from '/js/game.js';import {World} from '/js/world.js';
+if(location.hostname==='127.0.0.1'&&location.port==='5180'){
+ const game=new Game();if(game.state.settings.sound===false&&game.state.settings.volume===0){
+ const world=new World(document.querySelector('canvas'),game,{onSelect:b=>{world.selected=b?.id||null;},onDeploy:(t,x,y)=>game.deploy(t,x,y)}),status=document.querySelector('#status');
+ const select=type=>{world.selected=(game.battle?.buildings||game.state.buildings).find(b=>b.type===type)?.id||null;};
+ document.querySelector('#cannon').onclick=()=>select('cannon');document.querySelector('#tower').onclick=()=>select('archertower');document.querySelector('#clear').onclick=()=>world.selected=null;
+ document.querySelector('#alerts').onclick=()=>{game.battle=null;world.returnVillage();for(const b of game.state.buildings)if(!b.perimeter)b.hp=game.maxHealth(b)*.7;};
+ document.querySelector('#zoom').onclick=()=>world.zoomBy(world.targetZoom>1.1?-.5:.25);
+ document.querySelector('#camp').onclick=()=>{game.startBattle(1);world.enterBattle();};
+ const producers=()=>game.state.buildings.filter(b=>['goldmine','elixir'].includes(b.type));
+ function producerBadges(full,staffed=true){game.battle=null;world.returnVillage();for(const b of producers()){b.hp=game.maxHealth(b);b.ruined=false;b.constructingUntil=b.upgradingUntil=0;b.queued=false;b.stored=BUILDINGS[b.type].capacity*b.level*(full?1:.5);for(const c of game.state.citizens)if(c.job===b.id)c.job=null;if(staffed)game.state.citizens.push({id:'qa-worker-'+b.id,name:'QA worker',job:b.id});}}
+ document.querySelector('#normal-output').onclick=()=>producerBadges(false);document.querySelector('#full-output').onclick=()=>producerBadges(true);document.querySelector('#no-workers').onclick=()=>producerBadges(true,false);
+
+ world.onFrame=()=>{const b=(game.battle?.buildings||game.state.buildings).find(b=>b.id===world.selected);status.textContent=`Selected: ${b?.type||world.selected||'none'} · hover: ${world.hover?.type||'none'} · zoom ${world.zoom.toFixed(2)} · ${[...world.badgeLayout().values()].filter(e=>e.resource).length} resource badges · ${[...world.badgeLayout().values()].filter(e=>e.alert).length} alerts · MUTED`;};
+ }else document.querySelector('#status').textContent='Muted seed required';
+}else document.querySelector('#status').textContent='Wrong origin';
+</script></body></html>

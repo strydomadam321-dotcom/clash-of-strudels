@@ -1,0 +1,1006 @@
+{
+  "timber": {
+    "path": "assets/wall-gates-timber.png",
+    "width": 948,
+    "height": 1659,
+    "mode": "RGBA",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "frames": [
+      {
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 948,
+        "h": 253,
+        "opaqueBounds": {
+          "x": 316,
+          "y": 19,
+          "w": 318,
+          "h": 227
+        },
+        "anchorX": 475.0,
+        "anchorY": 246,
+        "paintWidth": 318,
+        "opaquePixels": 36209,
+        "connectorGround": {
+          "left": {
+            "x": 321,
+            "y": 215.0
+          },
+          "right": {
+            "x": 628,
+            "y": 106.0
+          },
+          "anchorX": 474.5,
+          "anchorY": 160.5,
+          "span": 307,
+          "slope": -0.3550488599348534,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 1,
+        "x": 0,
+        "y": 253,
+        "w": 948,
+        "h": 242,
+        "opaqueBounds": {
+          "x": 316,
+          "y": 7,
+          "w": 318,
+          "h": 228
+        },
+        "anchorX": 475.0,
+        "anchorY": 235,
+        "paintWidth": 318,
+        "opaquePixels": 36280,
+        "connectorGround": {
+          "left": {
+            "x": 321,
+            "y": 202.0
+          },
+          "right": {
+            "x": 628,
+            "y": 94.0
+          },
+          "anchorX": 474.5,
+          "anchorY": 148.0,
+          "span": 307,
+          "slope": -0.3517915309446254,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 2,
+        "x": 0,
+        "y": 495,
+        "w": 948,
+        "h": 242,
+        "opaqueBounds": {
+          "x": 316,
+          "y": 7,
+          "w": 317,
+          "h": 228
+        },
+        "anchorX": 474.5,
+        "anchorY": 235,
+        "paintWidth": 317,
+        "opaquePixels": 36303,
+        "connectorGround": {
+          "left": {
+            "x": 321,
+            "y": 203.0
+          },
+          "right": {
+            "x": 627,
+            "y": 95.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 149.0,
+          "span": 306,
+          "slope": -0.35294117647058826,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 3,
+        "x": 0,
+        "y": 737,
+        "w": 948,
+        "h": 242,
+        "opaqueBounds": {
+          "x": 316,
+          "y": 7,
+          "w": 318,
+          "h": 228
+        },
+        "anchorX": 475.0,
+        "anchorY": 235,
+        "paintWidth": 318,
+        "opaquePixels": 33912,
+        "connectorGround": {
+          "left": {
+            "x": 321,
+            "y": 203.0
+          },
+          "right": {
+            "x": 628,
+            "y": 95.0
+          },
+          "anchorX": 474.5,
+          "anchorY": 149.0,
+          "span": 307,
+          "slope": -0.3517915309446254,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 4,
+        "x": 0,
+        "y": 979,
+        "w": 948,
+        "h": 249,
+        "opaqueBounds": {
+          "x": 316,
+          "y": 8,
+          "w": 318,
+          "h": 227
+        },
+        "anchorX": 475.0,
+        "anchorY": 235,
+        "paintWidth": 318,
+        "opaquePixels": 27514,
+        "connectorGround": {
+          "left": {
+            "x": 321,
+            "y": 203.0
+          },
+          "right": {
+            "x": 628,
+            "y": 96.0
+          },
+          "anchorX": 474.5,
+          "anchorY": 149.5,
+          "span": 307,
+          "slope": -0.3485342019543974,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 5,
+        "x": 0,
+        "y": 1228,
+        "w": 948,
+        "h": 232,
+        "opaqueBounds": {
+          "x": 316,
+          "y": 15,
+          "w": 317,
+          "h": 181
+        },
+        "anchorX": 474.5,
+        "anchorY": 196,
+        "paintWidth": 317,
+        "opaquePixels": 19845,
+        "connectorGround": {
+          "left": {
+            "x": 321,
+            "y": 175.0
+          },
+          "right": {
+            "x": 627,
+            "y": 72.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 123.5,
+          "span": 306,
+          "slope": -0.3366013071895425,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 6,
+        "x": 0,
+        "y": 1460,
+        "w": 948,
+        "h": 199,
+        "opaqueBounds": {
+          "x": 317,
+          "y": 36,
+          "w": 317,
+          "h": 136
+        },
+        "anchorX": 475.5,
+        "anchorY": 172,
+        "paintWidth": 317,
+        "opaquePixels": 14692,
+        "connectorGround": {
+          "left": {
+            "x": 322,
+            "y": 157.0
+          },
+          "right": {
+            "x": 628,
+            "y": 65.0
+          },
+          "anchorX": 475.0,
+          "anchorY": 111.0,
+          "span": 306,
+          "slope": -0.3006535947712418,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      }
+    ],
+    "connectorGround": {
+      "left": {
+        "x": 321,
+        "y": 215.0
+      },
+      "right": {
+        "x": 628,
+        "y": 106.0
+      },
+      "anchorX": 474.5,
+      "anchorY": 160.5,
+      "span": 307,
+      "slope": -0.3550488599348534,
+      "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+    }
+  },
+  "stone": {
+    "path": "assets/wall-gates-stone.png",
+    "width": 948,
+    "height": 1659,
+    "mode": "RGBA",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "frames": [
+      {
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 948,
+        "h": 257,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 58,
+          "w": 333,
+          "h": 184
+        },
+        "anchorX": 474.5,
+        "anchorY": 242,
+        "paintWidth": 333,
+        "opaquePixels": 35592,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 234.0
+          },
+          "right": {
+            "x": 635,
+            "y": 175.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 204.5,
+          "span": 322,
+          "slope": -0.18322981366459629,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 1,
+        "x": 0,
+        "y": 257,
+        "w": 948,
+        "h": 217,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 16,
+          "w": 332,
+          "h": 184
+        },
+        "anchorX": 474.0,
+        "anchorY": 200,
+        "paintWidth": 332,
+        "opaquePixels": 35651,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 193.0
+          },
+          "right": {
+            "x": 634,
+            "y": 134.0
+          },
+          "anchorX": 473.5,
+          "anchorY": 163.5,
+          "span": 321,
+          "slope": -0.1838006230529595,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 2,
+        "x": 0,
+        "y": 474,
+        "w": 948,
+        "h": 230,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 18,
+          "w": 334,
+          "h": 191
+        },
+        "anchorX": 475.0,
+        "anchorY": 209,
+        "paintWidth": 334,
+        "opaquePixels": 36969,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 200.0
+          },
+          "right": {
+            "x": 636,
+            "y": 143.0
+          },
+          "anchorX": 474.5,
+          "anchorY": 171.5,
+          "span": 323,
+          "slope": -0.17647058823529413,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 3,
+        "x": 0,
+        "y": 704,
+        "w": 948,
+        "h": 240,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 22,
+          "w": 333,
+          "h": 186
+        },
+        "anchorX": 474.5,
+        "anchorY": 208,
+        "paintWidth": 333,
+        "opaquePixels": 37514,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 196.0
+          },
+          "right": {
+            "x": 635,
+            "y": 143.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 169.5,
+          "span": 322,
+          "slope": -0.16459627329192547,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 4,
+        "x": 0,
+        "y": 944,
+        "w": 948,
+        "h": 240,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 31,
+          "w": 333,
+          "h": 159
+        },
+        "anchorX": 474.5,
+        "anchorY": 190,
+        "paintWidth": 333,
+        "opaquePixels": 26571,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 182.0
+          },
+          "right": {
+            "x": 635,
+            "y": 127.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 154.5,
+          "span": 322,
+          "slope": -0.17080745341614906,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 5,
+        "x": 0,
+        "y": 1184,
+        "w": 948,
+        "h": 231,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 50,
+          "w": 333,
+          "h": 120
+        },
+        "anchorX": 474.5,
+        "anchorY": 170,
+        "paintWidth": 333,
+        "opaquePixels": 20527,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 162.0
+          },
+          "right": {
+            "x": 635,
+            "y": 115.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 138.5,
+          "span": 322,
+          "slope": -0.14596273291925466,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 6,
+        "x": 0,
+        "y": 1415,
+        "w": 948,
+        "h": 244,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 61,
+          "w": 333,
+          "h": 102
+        },
+        "anchorX": 474.5,
+        "anchorY": 163,
+        "paintWidth": 333,
+        "opaquePixels": 17085,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 156.0
+          },
+          "right": {
+            "x": 635,
+            "y": 108.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 132.0,
+          "span": 322,
+          "slope": -0.14906832298136646,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      }
+    ],
+    "connectorGround": {
+      "left": {
+        "x": 313,
+        "y": 234.0
+      },
+      "right": {
+        "x": 635,
+        "y": 175.0
+      },
+      "anchorX": 474.0,
+      "anchorY": 204.5,
+      "span": 322,
+      "slope": -0.18322981366459629,
+      "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+    }
+  },
+  "reinforced": {
+    "path": "assets/wall-gates-reinforced.png",
+    "width": 948,
+    "height": 1659,
+    "mode": "RGBA",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "frames": [
+      {
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 948,
+        "h": 278,
+        "opaqueBounds": {
+          "x": 312,
+          "y": 62,
+          "w": 325,
+          "h": 203
+        },
+        "anchorX": 474.5,
+        "anchorY": 265,
+        "paintWidth": 325,
+        "opaquePixels": 37770,
+        "connectorGround": {
+          "left": {
+            "x": 317,
+            "y": 259.0
+          },
+          "right": {
+            "x": 631,
+            "y": 184.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 221.5,
+          "span": 314,
+          "slope": -0.23885350318471338,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 1,
+        "x": 0,
+        "y": 278,
+        "w": 948,
+        "h": 230,
+        "opaqueBounds": {
+          "x": 312,
+          "y": 13,
+          "w": 325,
+          "h": 203
+        },
+        "anchorX": 474.5,
+        "anchorY": 216,
+        "paintWidth": 325,
+        "opaquePixels": 37879,
+        "connectorGround": {
+          "left": {
+            "x": 317,
+            "y": 210.0
+          },
+          "right": {
+            "x": 631,
+            "y": 135.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 172.5,
+          "span": 314,
+          "slope": -0.23885350318471338,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 2,
+        "x": 0,
+        "y": 508,
+        "w": 948,
+        "h": 231,
+        "opaqueBounds": {
+          "x": 312,
+          "y": 14,
+          "w": 325,
+          "h": 204
+        },
+        "anchorX": 474.5,
+        "anchorY": 218,
+        "paintWidth": 325,
+        "opaquePixels": 38008,
+        "connectorGround": {
+          "left": {
+            "x": 317,
+            "y": 212.0
+          },
+          "right": {
+            "x": 631,
+            "y": 137.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 174.5,
+          "span": 314,
+          "slope": -0.23885350318471338,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 3,
+        "x": 0,
+        "y": 739,
+        "w": 948,
+        "h": 233,
+        "opaqueBounds": {
+          "x": 312,
+          "y": 13,
+          "w": 325,
+          "h": 205
+        },
+        "anchorX": 474.5,
+        "anchorY": 218,
+        "paintWidth": 325,
+        "opaquePixels": 37012,
+        "connectorGround": {
+          "left": {
+            "x": 317,
+            "y": 212.0
+          },
+          "right": {
+            "x": 631,
+            "y": 138.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 175.0,
+          "span": 314,
+          "slope": -0.2356687898089172,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 4,
+        "x": 0,
+        "y": 972,
+        "w": 948,
+        "h": 247,
+        "opaqueBounds": {
+          "x": 312,
+          "y": 16,
+          "w": 325,
+          "h": 199
+        },
+        "anchorX": 474.5,
+        "anchorY": 215,
+        "paintWidth": 325,
+        "opaquePixels": 32559,
+        "connectorGround": {
+          "left": {
+            "x": 317,
+            "y": 209.0
+          },
+          "right": {
+            "x": 631,
+            "y": 135.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 172.0,
+          "span": 314,
+          "slope": -0.2356687898089172,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 5,
+        "x": 0,
+        "y": 1219,
+        "w": 948,
+        "h": 237,
+        "opaqueBounds": {
+          "x": 312,
+          "y": 33,
+          "w": 325,
+          "h": 164
+        },
+        "anchorX": 474.5,
+        "anchorY": 197,
+        "paintWidth": 325,
+        "opaquePixels": 26674,
+        "connectorGround": {
+          "left": {
+            "x": 317,
+            "y": 190.0
+          },
+          "right": {
+            "x": 631,
+            "y": 117.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 153.5,
+          "span": 314,
+          "slope": -0.23248407643312102,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 6,
+        "x": 0,
+        "y": 1456,
+        "w": 948,
+        "h": 203,
+        "opaqueBounds": {
+          "x": 312,
+          "y": 41,
+          "w": 325,
+          "h": 135
+        },
+        "anchorX": 474.5,
+        "anchorY": 176,
+        "paintWidth": 325,
+        "opaquePixels": 23475,
+        "connectorGround": {
+          "left": {
+            "x": 317,
+            "y": 170.0
+          },
+          "right": {
+            "x": 631,
+            "y": 102.0
+          },
+          "anchorX": 474.0,
+          "anchorY": 136.0,
+          "span": 314,
+          "slope": -0.21656050955414013,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      }
+    ],
+    "connectorGround": {
+      "left": {
+        "x": 317,
+        "y": 259.0
+      },
+      "right": {
+        "x": 631,
+        "y": 184.0
+      },
+      "anchorX": 474.0,
+      "anchorY": 221.5,
+      "span": 314,
+      "slope": -0.23885350318471338,
+      "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+    }
+  },
+  "barbed": {
+    "path": "assets/wall-gates-barbed.png",
+    "width": 948,
+    "height": 1659,
+    "mode": "RGBA",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "frames": [
+      {
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 948,
+        "h": 261,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 48,
+          "w": 338,
+          "h": 200
+        },
+        "anchorX": 477.0,
+        "anchorY": 248,
+        "paintWidth": 338,
+        "opaquePixels": 35020,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 246.0
+          },
+          "right": {
+            "x": 640,
+            "y": 168.0
+          },
+          "anchorX": 476.5,
+          "anchorY": 207.0,
+          "span": 327,
+          "slope": -0.23853211009174313,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 1,
+        "x": 0,
+        "y": 261,
+        "w": 948,
+        "h": 225,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 11,
+          "w": 338,
+          "h": 199
+        },
+        "anchorX": 477.0,
+        "anchorY": 210,
+        "paintWidth": 338,
+        "opaquePixels": 34854,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 207.0
+          },
+          "right": {
+            "x": 640,
+            "y": 130.0
+          },
+          "anchorX": 476.5,
+          "anchorY": 168.5,
+          "span": 327,
+          "slope": -0.23547400611620795,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 2,
+        "x": 0,
+        "y": 486,
+        "w": 948,
+        "h": 227,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 14,
+          "w": 339,
+          "h": 200
+        },
+        "anchorX": 477.5,
+        "anchorY": 214,
+        "paintWidth": 339,
+        "opaquePixels": 35640,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 212.0
+          },
+          "right": {
+            "x": 641,
+            "y": 136.0
+          },
+          "anchorX": 477.0,
+          "anchorY": 174.0,
+          "span": 328,
+          "slope": -0.23170731707317074,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 3,
+        "x": 0,
+        "y": 713,
+        "w": 948,
+        "h": 232,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 12,
+          "w": 339,
+          "h": 205
+        },
+        "anchorX": 477.5,
+        "anchorY": 217,
+        "paintWidth": 339,
+        "opaquePixels": 36856,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 215.0
+          },
+          "right": {
+            "x": 641,
+            "y": 140.0
+          },
+          "anchorX": 477.0,
+          "anchorY": 177.5,
+          "span": 328,
+          "slope": -0.22865853658536586,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 4,
+        "x": 0,
+        "y": 945,
+        "w": 948,
+        "h": 236,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 16,
+          "w": 339,
+          "h": 188
+        },
+        "anchorX": 477.5,
+        "anchorY": 204,
+        "paintWidth": 339,
+        "opaquePixels": 30417,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 201.0
+          },
+          "right": {
+            "x": 641,
+            "y": 132.0
+          },
+          "anchorX": 477.0,
+          "anchorY": 166.5,
+          "span": 328,
+          "slope": -0.21036585365853658,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 5,
+        "x": 0,
+        "y": 1181,
+        "w": 948,
+        "h": 237,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 29,
+          "w": 338,
+          "h": 158
+        },
+        "anchorX": 477.0,
+        "anchorY": 187,
+        "paintWidth": 338,
+        "opaquePixels": 25450,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 184.0
+          },
+          "right": {
+            "x": 640,
+            "y": 118.0
+          },
+          "anchorX": 476.5,
+          "anchorY": 151.0,
+          "span": 327,
+          "slope": -0.2018348623853211,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      },
+      {
+        "row": 6,
+        "x": 0,
+        "y": 1418,
+        "w": 948,
+        "h": 241,
+        "opaqueBounds": {
+          "x": 308,
+          "y": 49,
+          "w": 338,
+          "h": 124
+        },
+        "anchorX": 477.0,
+        "anchorY": 173,
+        "paintWidth": 338,
+        "opaquePixels": 20901,
+        "connectorGround": {
+          "left": {
+            "x": 313,
+            "y": 169.0
+          },
+          "right": {
+            "x": 640,
+            "y": 112.0
+          },
+          "anchorX": 476.5,
+          "anchorY": 140.5,
+          "span": 327,
+          "slope": -0.1743119266055046,
+          "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+        }
+      }
+    ],
+    "connectorGround": {
+      "left": {
+        "x": 313,
+        "y": 246.0
+      },
+      "right": {
+        "x": 640,
+        "y": 168.0
+      },
+      "anchorX": 476.5,
+      "anchorY": 207.0,
+      "span": 327,
+      "slope": -0.23853211009174313,
+      "method": "median lowest opaque pixel at outer rail connector ends, alpha>190; coordinates relative to source rect"
+    }
+  }
+}

@@ -1,0 +1,847 @@
+[
+  {
+    "key": "timber",
+    "file": "assets/wall-gates-timber-v2.png",
+    "width": 724,
+    "height": 2172,
+    "frames": [
+      {
+        "x": 222,
+        "y": 56,
+        "w": 288,
+        "h": 233,
+        "paintWidth": 288,
+        "ground": {
+          "left": {
+            "x": 44,
+            "y": 214.0
+          },
+          "right": {
+            "x": 244,
+            "y": 177.0
+          },
+          "anchorX": 144.0,
+          "anchorY": 195.5,
+          "span": 200,
+          "slope": -0.185,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 15.0
+        }
+      },
+      {
+        "x": 222,
+        "y": 355,
+        "w": 288,
+        "h": 232,
+        "paintWidth": 288,
+        "ground": {
+          "left": {
+            "x": 44,
+            "y": 213.0
+          },
+          "right": {
+            "x": 244,
+            "y": 176.0
+          },
+          "anchorX": 144.0,
+          "anchorY": 194.5,
+          "span": 200,
+          "slope": -0.185,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 15.0
+        }
+      },
+      {
+        "x": 222,
+        "y": 657,
+        "w": 288,
+        "h": 230,
+        "paintWidth": 288,
+        "ground": {
+          "left": {
+            "x": 44,
+            "y": 211.0
+          },
+          "right": {
+            "x": 244,
+            "y": 174.0
+          },
+          "anchorX": 144.0,
+          "anchorY": 192.5,
+          "span": 200,
+          "slope": -0.185,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 15.0
+        }
+      },
+      {
+        "x": 222,
+        "y": 959,
+        "w": 288,
+        "h": 230,
+        "paintWidth": 288,
+        "ground": {
+          "left": {
+            "x": 44,
+            "y": 211.0
+          },
+          "right": {
+            "x": 244,
+            "y": 173.0
+          },
+          "anchorX": 144.0,
+          "anchorY": 192.0,
+          "span": 200,
+          "slope": -0.19,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 15.0
+        }
+      },
+      {
+        "x": 222,
+        "y": 1260,
+        "w": 288,
+        "h": 239,
+        "paintWidth": 288,
+        "ground": {
+          "left": {
+            "x": 44,
+            "y": 220.0
+          },
+          "right": {
+            "x": 244,
+            "y": 184.0
+          },
+          "anchorX": 144.0,
+          "anchorY": 202.0,
+          "span": 200,
+          "slope": -0.18,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 15.0
+        }
+      },
+      {
+        "x": 222,
+        "y": 1598,
+        "w": 288,
+        "h": 194,
+        "paintWidth": 288,
+        "ground": {
+          "left": {
+            "x": 44,
+            "y": 175.0
+          },
+          "right": {
+            "x": 244,
+            "y": 139.0
+          },
+          "anchorX": 144.0,
+          "anchorY": 157.0,
+          "span": 200,
+          "slope": -0.18,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 15.0
+        }
+      },
+      {
+        "x": 222,
+        "y": 1913,
+        "w": 288,
+        "h": 171,
+        "paintWidth": 288,
+        "ground": {
+          "left": {
+            "x": 44,
+            "y": 152.0
+          },
+          "right": {
+            "x": 244,
+            "y": 120.0
+          },
+          "anchorX": 144.0,
+          "anchorY": 136.0,
+          "span": 200,
+          "slope": -0.16,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 15.0
+        }
+      }
+    ]
+  },
+  {
+    "key": "stone",
+    "file": "assets/wall-gates-stone-v2.png",
+    "width": 724,
+    "height": 2172,
+    "frames": [
+      {
+        "x": 242,
+        "y": 87,
+        "w": 270,
+        "h": 192,
+        "paintWidth": 270,
+        "ground": {
+          "left": {
+            "x": 41,
+            "y": 169.125
+          },
+          "right": {
+            "x": 226,
+            "y": 132.125
+          },
+          "anchorX": 133.5,
+          "anchorY": 150.625,
+          "span": 185,
+          "slope": -0.2,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 13.875
+        }
+      },
+      {
+        "x": 242,
+        "y": 361,
+        "w": 270,
+        "h": 193,
+        "paintWidth": 270,
+        "ground": {
+          "left": {
+            "x": 41,
+            "y": 170.125
+          },
+          "right": {
+            "x": 226,
+            "y": 133.125
+          },
+          "anchorX": 133.5,
+          "anchorY": 151.625,
+          "span": 185,
+          "slope": -0.2,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 13.875
+        }
+      },
+      {
+        "x": 242,
+        "y": 637,
+        "w": 270,
+        "h": 193,
+        "paintWidth": 270,
+        "ground": {
+          "left": {
+            "x": 41,
+            "y": 170.125
+          },
+          "right": {
+            "x": 226,
+            "y": 133.125
+          },
+          "anchorX": 133.5,
+          "anchorY": 151.625,
+          "span": 185,
+          "slope": -0.2,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 13.875
+        }
+      },
+      {
+        "x": 242,
+        "y": 925,
+        "w": 270,
+        "h": 193,
+        "paintWidth": 270,
+        "ground": {
+          "left": {
+            "x": 41,
+            "y": 169.125
+          },
+          "right": {
+            "x": 226,
+            "y": 134.125
+          },
+          "anchorX": 133.5,
+          "anchorY": 151.625,
+          "span": 185,
+          "slope": -0.1891891891891892,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 13.875
+        }
+      },
+      {
+        "x": 242,
+        "y": 1215,
+        "w": 270,
+        "h": 197,
+        "paintWidth": 270,
+        "ground": {
+          "left": {
+            "x": 41,
+            "y": 174.125
+          },
+          "right": {
+            "x": 226,
+            "y": 141.125
+          },
+          "anchorX": 133.5,
+          "anchorY": 157.625,
+          "span": 185,
+          "slope": -0.1783783783783784,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 13.875
+        }
+      },
+      {
+        "x": 242,
+        "y": 1543,
+        "w": 270,
+        "h": 174,
+        "paintWidth": 270,
+        "ground": {
+          "left": {
+            "x": 41,
+            "y": 148.125
+          },
+          "right": {
+            "x": 226,
+            "y": 114.125
+          },
+          "anchorX": 133.5,
+          "anchorY": 131.125,
+          "span": 185,
+          "slope": -0.1837837837837838,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 13.875
+        }
+      },
+      {
+        "x": 242,
+        "y": 1893,
+        "w": 270,
+        "h": 129,
+        "paintWidth": 270,
+        "ground": {
+          "left": {
+            "x": 41,
+            "y": 105.125
+          },
+          "right": {
+            "x": 226,
+            "y": 87.125
+          },
+          "anchorX": 133.5,
+          "anchorY": 96.125,
+          "span": 185,
+          "slope": -0.0972972972972973,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 13.875
+        }
+      }
+    ]
+  },
+  {
+    "key": "reinforced",
+    "file": "assets/wall-gates-reinforced-v2.png",
+    "width": 724,
+    "height": 2172,
+    "frames": [
+      {
+        "x": 194,
+        "y": 53,
+        "w": 344,
+        "h": 247,
+        "paintWidth": 344,
+        "ground": {
+          "left": {
+            "x": 53,
+            "y": 225.225
+          },
+          "right": {
+            "x": 290,
+            "y": 181.225
+          },
+          "anchorX": 171.5,
+          "anchorY": 203.225,
+          "span": 237,
+          "slope": -0.18565400843881857,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 17.775
+        }
+      },
+      {
+        "x": 194,
+        "y": 369,
+        "w": 344,
+        "h": 247,
+        "paintWidth": 344,
+        "ground": {
+          "left": {
+            "x": 53,
+            "y": 224.225
+          },
+          "right": {
+            "x": 290,
+            "y": 181.225
+          },
+          "anchorX": 171.5,
+          "anchorY": 202.725,
+          "span": 237,
+          "slope": -0.18143459915611815,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 17.775
+        }
+      },
+      {
+        "x": 194,
+        "y": 689,
+        "w": 344,
+        "h": 247,
+        "paintWidth": 344,
+        "ground": {
+          "left": {
+            "x": 53,
+            "y": 224.225
+          },
+          "right": {
+            "x": 290,
+            "y": 181.225
+          },
+          "anchorX": 171.5,
+          "anchorY": 202.725,
+          "span": 237,
+          "slope": -0.18143459915611815,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 17.775
+        }
+      },
+      {
+        "x": 194,
+        "y": 1009,
+        "w": 344,
+        "h": 244,
+        "paintWidth": 344,
+        "ground": {
+          "left": {
+            "x": 53,
+            "y": 221.225
+          },
+          "right": {
+            "x": 290,
+            "y": 182.225
+          },
+          "anchorX": 171.5,
+          "anchorY": 201.725,
+          "span": 237,
+          "slope": -0.16455696202531644,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 17.775
+        }
+      },
+      {
+        "x": 194,
+        "y": 1322,
+        "w": 344,
+        "h": 248,
+        "paintWidth": 344,
+        "ground": {
+          "left": {
+            "x": 53,
+            "y": 225.225
+          },
+          "right": {
+            "x": 290,
+            "y": 186.225
+          },
+          "anchorX": 171.5,
+          "anchorY": 205.725,
+          "span": 237,
+          "slope": -0.16455696202531644,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 17.775
+        }
+      },
+      {
+        "x": 194,
+        "y": 1678,
+        "w": 344,
+        "h": 188,
+        "paintWidth": 344,
+        "ground": {
+          "left": {
+            "x": 53,
+            "y": 164.225
+          },
+          "right": {
+            "x": 290,
+            "y": 128.225
+          },
+          "anchorX": 171.5,
+          "anchorY": 146.225,
+          "span": 237,
+          "slope": -0.1518987341772152,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 17.775
+        }
+      },
+      {
+        "x": 194,
+        "y": 2001,
+        "w": 344,
+        "h": 135,
+        "paintWidth": 344,
+        "ground": {
+          "left": {
+            "x": 53,
+            "y": 112.225
+          },
+          "right": {
+            "x": 290,
+            "y": 95.225
+          },
+          "anchorX": 171.5,
+          "anchorY": 103.725,
+          "span": 237,
+          "slope": -0.07172995780590717,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 17.775
+        }
+      }
+    ]
+  },
+  {
+    "key": "barbed",
+    "file": "assets/wall-gates-barbed-v2.png",
+    "width": 724,
+    "height": 2172,
+    "frames": [
+      {
+        "x": 193,
+        "y": 49,
+        "w": 362,
+        "h": 258,
+        "paintWidth": 362,
+        "ground": {
+          "left": {
+            "x": 55,
+            "y": 221.325
+          },
+          "right": {
+            "x": 304,
+            "y": 165.325
+          },
+          "anchorX": 179.5,
+          "anchorY": 193.325,
+          "span": 249,
+          "slope": -0.2248995983935743,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 18.675
+        }
+      },
+      {
+        "x": 193,
+        "y": 348,
+        "w": 362,
+        "h": 265,
+        "paintWidth": 362,
+        "ground": {
+          "left": {
+            "x": 55,
+            "y": 228.325
+          },
+          "right": {
+            "x": 304,
+            "y": 171.325
+          },
+          "anchorX": 179.5,
+          "anchorY": 199.825,
+          "span": 249,
+          "slope": -0.2289156626506024,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 18.675
+        }
+      },
+      {
+        "x": 193,
+        "y": 655,
+        "w": 362,
+        "h": 264,
+        "paintWidth": 362,
+        "ground": {
+          "left": {
+            "x": 55,
+            "y": 228.325
+          },
+          "right": {
+            "x": 304,
+            "y": 171.325
+          },
+          "anchorX": 179.5,
+          "anchorY": 199.825,
+          "span": 249,
+          "slope": -0.2289156626506024,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 18.675
+        }
+      },
+      {
+        "x": 193,
+        "y": 970,
+        "w": 362,
+        "h": 257,
+        "paintWidth": 362,
+        "ground": {
+          "left": {
+            "x": 55,
+            "y": 219.325
+          },
+          "right": {
+            "x": 304,
+            "y": 165.325
+          },
+          "anchorX": 179.5,
+          "anchorY": 192.325,
+          "span": 249,
+          "slope": -0.21686746987951808,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 18.675
+        }
+      },
+      {
+        "x": 193,
+        "y": 1284,
+        "w": 362,
+        "h": 250,
+        "paintWidth": 362,
+        "ground": {
+          "left": {
+            "x": 55,
+            "y": 214.325
+          },
+          "right": {
+            "x": 304,
+            "y": 162.325
+          },
+          "anchorX": 179.5,
+          "anchorY": 188.325,
+          "span": 249,
+          "slope": -0.20883534136546184,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 18.675
+        }
+      },
+      {
+        "x": 193,
+        "y": 1623,
+        "w": 362,
+        "h": 215,
+        "paintWidth": 362,
+        "ground": {
+          "left": {
+            "x": 55,
+            "y": 177.325
+          },
+          "right": {
+            "x": 304,
+            "y": 126.325
+          },
+          "anchorX": 179.5,
+          "anchorY": 151.825,
+          "span": 249,
+          "slope": -0.20481927710843373,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 18.675
+        }
+      },
+      {
+        "x": 193,
+        "y": 1950,
+        "w": 362,
+        "h": 189,
+        "paintWidth": 362,
+        "ground": {
+          "left": {
+            "x": 55,
+            "y": 151.325
+          },
+          "right": {
+            "x": 304,
+            "y": 102.325
+          },
+          "anchorX": 179.5,
+          "anchorY": 126.825,
+          "span": 249,
+          "slope": -0.19678714859437751,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 18.675
+        }
+      }
+    ]
+  },
+  {
+    "key": "archer",
+    "file": "assets/wall-gates-archer-v2.png",
+    "width": 724,
+    "height": 2172,
+    "frames": [
+      {
+        "x": 205,
+        "y": 50,
+        "w": 335,
+        "h": 252,
+        "paintWidth": 335,
+        "ground": {
+          "left": {
+            "x": 67,
+            "y": 215.95
+          },
+          "right": {
+            "x": 281,
+            "y": 178.95
+          },
+          "anchorX": 174.0,
+          "anchorY": 197.45,
+          "span": 214,
+          "slope": -0.17289719626168223,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 16.05
+        }
+      },
+      {
+        "x": 205,
+        "y": 355,
+        "w": 335,
+        "h": 252,
+        "paintWidth": 335,
+        "ground": {
+          "left": {
+            "x": 67,
+            "y": 214.95
+          },
+          "right": {
+            "x": 281,
+            "y": 177.95
+          },
+          "anchorX": 174.0,
+          "anchorY": 196.45,
+          "span": 214,
+          "slope": -0.17289719626168223,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 16.05
+        }
+      },
+      {
+        "x": 205,
+        "y": 661,
+        "w": 335,
+        "h": 252,
+        "paintWidth": 335,
+        "ground": {
+          "left": {
+            "x": 67,
+            "y": 215.95
+          },
+          "right": {
+            "x": 281,
+            "y": 177.95
+          },
+          "anchorX": 174.0,
+          "anchorY": 196.95,
+          "span": 214,
+          "slope": -0.17757009345794392,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 16.05
+        }
+      },
+      {
+        "x": 205,
+        "y": 967,
+        "w": 335,
+        "h": 252,
+        "paintWidth": 335,
+        "ground": {
+          "left": {
+            "x": 67,
+            "y": 214.95
+          },
+          "right": {
+            "x": 281,
+            "y": 177.95
+          },
+          "anchorX": 174.0,
+          "anchorY": 196.45,
+          "span": 214,
+          "slope": -0.17289719626168223,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 16.05
+        }
+      },
+      {
+        "x": 205,
+        "y": 1275,
+        "w": 335,
+        "h": 252,
+        "paintWidth": 335,
+        "ground": {
+          "left": {
+            "x": 67,
+            "y": 215.95
+          },
+          "right": {
+            "x": 281,
+            "y": 179.95
+          },
+          "anchorX": 174.0,
+          "anchorY": 197.95,
+          "span": 214,
+          "slope": -0.16822429906542055,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 16.05
+        }
+      },
+      {
+        "x": 205,
+        "y": 1612,
+        "w": 335,
+        "h": 210,
+        "paintWidth": 335,
+        "ground": {
+          "left": {
+            "x": 67,
+            "y": 179.95
+          },
+          "right": {
+            "x": 281,
+            "y": 143.95
+          },
+          "anchorX": 174.0,
+          "anchorY": 161.95,
+          "span": 214,
+          "slope": -0.16822429906542055,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 16.05
+        }
+      },
+      {
+        "x": 205,
+        "y": 1944,
+        "w": 335,
+        "h": 170,
+        "paintWidth": 335,
+        "ground": {
+          "left": {
+            "x": 67,
+            "y": 139.95
+          },
+          "right": {
+            "x": 281,
+            "y": 110.95
+          },
+          "anchorX": 174.0,
+          "anchorY": 125.45,
+          "span": 214,
+          "slope": -0.13551401869158877,
+          "method": "Median bottom of main piers minus isometric footing half-depth; center of ground-contact footprint, not its front tip",
+          "footDepth": 16.05
+        }
+      }
+    ]
+  }
+]

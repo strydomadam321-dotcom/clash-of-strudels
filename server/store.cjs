@@ -1,0 +1,72 @@
+// Storage for accounts, sessions, OAuth requests and villages. Memory (dev/tests) or Postgres (production).
+const crypto = require('node:crypto');
+const hashToken = t => crypto.createHash('sha256').update(t).digest('hex');
+
+function memoryStore() {
+  const states = new Map(), users = new Map(), byKey = new Map(), sessions = new Map(), villages = new Map();
+  return {
+    kind: 'memory', async init() {},
+    async saveOAuthState(s) { states.set(s.state, s); },
+    async takeOAuthState(state) { const s = states.get(state); states.delete(state); return s && s.expiresAt > Date.now() ? s : null; },
+    async upsertUser({ provider, sub, username, avatar }) {
+      const key = provider + ':' + sub; let id = byKey.get(key);
+      if (!id) { id = crypto.randomUUID(); byKey.set(key, id); users.set(id, { id, provider, sub, username, avatar, createdAt: Date.now(), disabledAt: null }); }
+      else Object.assign(users.get(id), { username, avatar });
+      return { ...users.get(id) };
+    },
+    async getUser(id) { const u = users.get(id); return u ? { ...u } : null; },
+    async setDisabled(id, v) { const u = users.get(id); if (u) u.disabledAt = v ? Date.now() : null; },
+    async createSession(userId, token, expiresAt) { sessions.set(hashToken(token), { userId, expiresAt }); },
+    async getSession(token) { const s = sessions.get(hashToken(token)); return s && s.expiresAt > Date.now() ? { ...s } : null; },
+    async deleteSession(token) { sessions.delete(hashToken(token)); },
+    async deleteUserData(userId) { villages.delete(userId); for (const [k, s] of sessions) if (s.userId === userId) sessions.delete(k); },
+    async getVillage(userId) { const v = villages.get(userId); return v ? { state: v.state, updatedAt: v.updatedAt } : null; },
+    async putVillage(userId, state, base) {
+      const cur = villages.get(userId);
+      if (cur && base !== undefined && base !== null && Number(base) !== cur.updatedAt) return { conflict: true, updatedAt: cur.updatedAt };
+      if (cur && (base === undefined || base === null)) return { conflict: true, updatedAt: cur.updatedAt };
+      const updatedAt = Math.max(Date.now(), (cur?.updatedAt || 0) + 1); villages.set(userId, { state, updatedAt }); return { ok: true, updatedAt };
+    },
+    async cleanup() { const n = Date.now(); for (const [k, v] of states) if (v.expiresAt <= n) states.delete(k); for (const [k, v] of sessions) if (v.expiresAt <= n) sessions.delete(k); }
+  };
+}
+
+function postgresStore(url) {
+  const { Pool } = require('pg');
+  const pool = new Pool({ connectionString: url, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false }, max: 8 });
+  const q = (t, p) => pool.query(t, p);
+  return {
+    kind: 'postgres',
+    async init() {
+      await q(`create table if not exists cos_users(id uuid primary key default gen_random_uuid(), provider text not null, sub text not null, username text not null, avatar text, created_at timestamptz not null default now(), disabled_at timestamptz, unique(provider, sub))`);
+      await q(`create table if not exists cos_sessions(token_hash text primary key, user_id uuid not null references cos_users(id) on delete cascade, expires_at timestamptz not null)`);
+      await q(`create table if not exists cos_oauth_states(state text primary key, provider text not null, nonce text not null, verifier text not null, expires_at timestamptz not null)`);
+      await q(`create table if not exists cos_villages(user_id uuid primary key references cos_users(id) on delete cascade, state jsonb not null, updated_ms bigint not null)`);
+    },
+    async saveOAuthState(s) { await q('insert into cos_oauth_states(state,provider,nonce,verifier,expires_at) values($1,$2,$3,$4,to_timestamp($5/1000.0))', [s.state, s.provider, s.nonce, s.verifier, s.expiresAt]); },
+    async takeOAuthState(state) { const r = await q('delete from cos_oauth_states where state=$1 and expires_at>now() returning provider,nonce,verifier', [state]); return r.rows[0] ? { state, ...r.rows[0] } : null; },
+    async upsertUser({ provider, sub, username, avatar }) {
+      const r = await q(`insert into cos_users(provider,sub,username,avatar) values($1,$2,$3,$4) on conflict(provider,sub) do update set username=excluded.username, avatar=excluded.avatar returning id,provider,sub,username,avatar,disabled_at`, [provider, sub, username, avatar]);
+      const u = r.rows[0]; return { id: u.id, provider: u.provider, sub: u.sub, username: u.username, avatar: u.avatar, disabledAt: u.disabled_at };
+    },
+    async getUser(id) { const r = await q('select id,provider,sub,username,avatar,disabled_at from cos_users where id=$1', [id]); const u = r.rows[0]; return u ? { id: u.id, provider: u.provider, sub: u.sub, username: u.username, avatar: u.avatar, disabledAt: u.disabled_at } : null; },
+    async setDisabled(id, v) { await q('update cos_users set disabled_at=$2 where id=$1', [id, v ? new Date() : null]); },
+    async createSession(userId, token, expiresAt) { await q('insert into cos_sessions(token_hash,user_id,expires_at) values($1,$2,to_timestamp($3/1000.0))', [hashToken(token), userId, expiresAt]); },
+    async getSession(token) { const r = await q('select user_id from cos_sessions where token_hash=$1 and expires_at>now()', [hashToken(token)]); return r.rows[0] ? { userId: r.rows[0].user_id } : null; },
+    async deleteSession(token) { await q('delete from cos_sessions where token_hash=$1', [hashToken(token)]); },
+    async deleteUserData(userId) { await q('delete from cos_users where id=$1', [userId]); },
+    async getVillage(userId) { const r = await q('select state,updated_ms from cos_villages where user_id=$1', [userId]); return r.rows[0] ? { state: r.rows[0].state, updatedAt: Number(r.rows[0].updated_ms) } : null; },
+    async putVillage(userId, state, base) {
+      const c = await pool.connect();
+      try {
+        await c.query('begin'); const cur = (await c.query('select updated_ms from cos_villages where user_id=$1 for update', [userId])).rows[0];
+        if (cur && (base === undefined || base === null || Number(base) !== Number(cur.updated_ms))) { await c.query('rollback'); return { conflict: true, updatedAt: Number(cur.updated_ms) }; }
+        const updatedAt = Math.max(Date.now(), Number(cur?.updated_ms || 0) + 1);
+        await c.query('insert into cos_villages(user_id,state,updated_ms) values($1,$2,$3) on conflict(user_id) do update set state=excluded.state, updated_ms=excluded.updated_ms', [userId, JSON.stringify(state), updatedAt]);
+        await c.query('commit'); return { ok: true, updatedAt };
+      } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); }
+    },
+    async cleanup() { await q('delete from cos_oauth_states where expires_at<=now()'); await q('delete from cos_sessions where expires_at<=now()'); }
+  };
+}
+module.exports = { memoryStore, postgresStore, hashToken };

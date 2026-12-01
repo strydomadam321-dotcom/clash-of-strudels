@@ -1,0 +1,26 @@
+# Render Blueprint for Clash of Strudels. Secrets are marked sync:false: you type them into the Render dashboard, never into this file.
+services:
+  - type: web
+    name: clash-of-strudels
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: node server.cjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_URL
+        value: https://clash-of-strudels.freestudyresources.org
+      - key: NEON_ISSUER
+        value: https://freestudyresources.org
+      - key: NEON_CLIENT_ID
+        value: clash-of-strudels
+      - key: NEON_CLIENT_SECRET
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false

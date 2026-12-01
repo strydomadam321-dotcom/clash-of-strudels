@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {Soundscape} from '../js/audio.js';
+globalThis.Audio=class{constructor(src){this.src=src;this.paused=true;this.volume=0;}setAttribute(){}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}};
+globalThis.document={body:{append(){}}};
+const settings={sound:true,music:true,volume:.7};
+const sound=new Soundscape(()=>settings),track=sound.villageTrack;
+sound.tick(false);assert.equal(track.paused,true,'must wait for user gesture');
+sound.unlocked=true;sound.tick(false);assert.equal(track.paused,false);assert.match(track.src,/03-town-theme-rpg.mp3/);assert.equal(track.loop,true);
+await new Promise(resolve=>setImmediate(resolve));
+sound.tick(true);assert.equal(track.paused,true);assert.equal(track.volume,0);
+settings.volume=.9;sound.tick();assert.equal(track.paused,true,'volume updates must preserve battle scene');
+sound.tick(false);assert.equal(track.paused,false,'returning home resumes village soundtrack');
+settings.music=false;sound.tick(false);assert.equal(track.paused,true);
+settings.music=true;settings.sound=false;sound.tick(false);assert.equal(track.paused,true);
+console.log('Passed: Town Theme user-gesture gating, village loop, departure pause, battle volume changes, home resume and mute controls.');

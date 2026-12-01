@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+tools/.env.local
+tools/output/
+save-backups/
+assets/source-archive/
+*.log
+.claude/
+Start Emberfall.cmd
+music-options/
+battle-music-options/

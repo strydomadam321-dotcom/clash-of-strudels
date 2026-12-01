@@ -1,0 +1,13 @@
+# Cottage and Builders' Hut artwork
+
+Generated with the built-in imagegen tool on 29 November 2026. Final project asset: `assets/settlement-buildings.png`, 1774×887, two equal 887-pixel cells: cottage left, Builders' Hut right. World frame extraction uses actual opaque bounds and ground contact; CSS build cards use the same two-cell atlas. Existing original building atlas remains unchanged.
+
+Final generation prompt:
+
+> Production game sprite atlas, exactly TWO separate fantasy isometric buildings side by side in two equal square cells of a wide horizontal 2:1 canvas. Transparent background. LEFT cell: a cozy medieval villager cottage, warm terracotta roof, stone lower walls, timber framing, little flower pot, welcoming front door facing lower right. RIGHT cell: builders' hut workshop, teal slate roof, timber shed stone foundation, hammer sign, neatly stacked planks, workbench and tools. Original high-quality polished painted 3D fantasy strategy game assets, crisp detailed grounded architecture, matching warm sunlit medieval mobile village game aesthetic. Same isometric view 30 degree ground diamond, same scale and baseline in both cells, each building wholly contained with generous transparent margin, each has a small irregular natural meadow grass and stone foundation (no large square block). Building occupies about 75% of each cell. No labels or text, no people, no scene or background, no cast floating shadows. Must clearly read cottage vs carpenter builders hut at small scale.
+
+The first generation contained a noisy translucent backdrop. A built-in imagegen edit produced the clean final alpha asset with this prompt:
+
+> Remove ALL background from this sprite atlas completely to true zero alpha transparent pixels. Keep exactly the same two buildings, their architecture and grass foundations, original size, placement, equal square cells and original colors unchanged. Remove the gray/white haze, noisy semi-transparent backdrop, center vertical divider, surrounding shadows and any rectangular cell background. Every pixel outside the two isolated grass/building silhouettes must have zero opacity, not gray or translucent white. Crisp natural antialiased edges. This is a production transparent sprite cutout atlas, not a picture on a white backdrop.
+
+Final alpha range 0–255, corner pixel transparent. No blanket alpha threshold is applied to the final building paint. Lower green turf receives the established runtime terrain blending. Source generation outputs are retained under the Codex generated-images directory; the game references only its bundled project asset.

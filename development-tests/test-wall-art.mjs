@@ -1,0 +1,30 @@
+import {ARCHER_WALL_CELLS} from '../js/wall-archer-frames.js';
+import {Game} from '../js/game.js';
+import {Soundscape} from '../js/audio.js';
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import zlib from 'node:zlib';
+import {WALL_ART_FILES,WallArt,wallDamageRow,wallCrumblePose,WALL_PIECE_STAGGER} from '../js/wall-art.js';
+import {readPNG} from './png-reader.mjs';
+for(const name of WALL_ART_FILES){const im=readPNG(name);assert.equal(im.data[3],0,`${name}: opaque backdrop`);for(let row=0;row<7;row++)for(let col=0;col<4;col++){const rect=name==='wall-archer.png'?ARCHER_WALL_CELLS[row*4+col]:null,left=rect?.x??Math.floor(col*im.width/4),right=rect?left+rect.w:Math.floor((col+1)*im.width/4),top=rect?.y??Math.floor(row*im.height/7),bottom=rect?top+rect.h:Math.floor((row+1)*im.height/7);let paint=0;for(let y=top;y<bottom;y++)for(let x=left;x<right;x++)if(im.data[(y*im.width+x)*4+3]>100)paint++;assert(paint>120,`${name}: empty cell ${row},${col}`);if(row===0&&col===2){let x0=right,x1=left,y0=bottom,y1=top;for(let y=top;y<bottom;y++)for(let x=left;x<right;x++)if(im.data[(y*im.width+x)*4+3]>190){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}const mx=Math.round((x0+x1)/2),my=Math.round(y0+(y1-y0)*.65);let solid=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(im.data[((my+dy)*im.width+mx+dx)*4+3]>160)solid++;assert(solid>=15,`${name}: gate leaves look open/transparent at centre`);}}}
+assert.equal(wallDamageRow(1),0);assert.equal(wallDamageRow(.75001),0);assert.equal(wallDamageRow(.75),1);assert.equal(wallDamageRow(.50001),1);assert.equal(wallDamageRow(.5),2);assert.equal(wallDamageRow(.25001),2);assert.equal(wallDamageRow(.25),3);assert.equal(wallDamageRow(.00001),3);assert.equal(wallDamageRow(0),4);
+assert.equal(wallCrumblePose(0).row,4);assert.equal(wallCrumblePose(.249).row,4);assert.equal(wallCrumblePose(.25).row,5);assert.equal(wallCrumblePose(.55).row,6);assert.equal(wallCrumblePose(.9).alpha,1);assert(wallCrumblePose(2).alpha<1);assert.equal(wallCrumblePose(4.31).done,true);
+globalThis.Image=class{};const art=new WallArt(),wall={perimeter:{},hp:100,maxHp:100},world={time:0};assert.deepEqual(art.layers(world,wall,0),[[0,1]]);wall.hp=50;art.observe(wall,.5,0,true);world.time=.25;const blend=art.layers(world,wall,0);assert(blend.some(p=>p[0]===0&&p[1]>.4));assert(blend.some(p=>p[0]===2&&p[1]>.4));art.observe(wall,.49,.25,true);assert.equal(art.records.get(wall).changed,0,'Repeat hits restart fade');world.time=1;wall.hp=0;art.observe(wall,0,1,true);world.time=1.1;assert.equal(art.layers(world,wall,0)[0][0],4);assert.equal(art.layers(world,wall,10)[0][0],2,'Pieces should ripple');art.observe(wall,0,1.2,true);assert.equal(art.records.get(wall).collapseAt,1);world.time=10;assert.deepEqual(art.layers(world,wall,0),[]);const loaded={hp:50,maxHp:100,perimeter:{}};assert.deepEqual(art.layers(world,loaded,0),[[2,1]]);loaded.hp=100;art.observe(loaded,1,10,true);world.time=10.51;assert.deepEqual(art.layers(world,loaded,0),[[0,1]]);
+const png=readPNG('wall-card.png');assert.equal(png.width,1024);assert.equal(png.height,1024);assert.equal(png.data[3],0);
+// The renderer has one gate column and no open-state branch; source art is
+// inspected alongside all28cells, including solid closed leaves in every row.
+assert.equal(WALL_PIECE_STAGGER,.022);assert.match(fs.readFileSync(new URL('../js/wall-art.js',import.meta.url),'utf8'),/col===2\?sheet.gateWidth/);
+console.log('Passed all5×28 painted cells and alpha, damage thresholds/fades, one-shot staggered crumble/fade, loaded/repair states, closed gate selection and transparent card.');
+
+const saves=new Map();globalThis.localStorage={getItem:k=>saves.get(k)||null,setItem:(k,v)=>saves.set(k,v)};const game=new Game(),border={id:'sound-wall',type:'wall',level:1,hp:5,perimeter:{gate:{side:'north',ratio:.5}},x:-1,y:-1};game.state.buildings=[border];let breaks=0;game.onEvent(e=>{if(e.type==='destroyed')breaks++;});game.damageBuilding(border.id,10);game.damageBuilding(border.id,10);assert.equal(breaks,1,'Wall break must dispatch only once, independent of rendered pieces');
+const silent=Object.create(Soundscape.prototype);let sounds=0;silent.ctx={};silent.tone=()=>sounds++;silent.noise=()=>sounds++;silent.settings=()=>({sound:false,volume:1});silent.play('destroy');silent.settings=()=>({sound:true,volume:0});silent.play('destroy');assert.equal(sounds,0,'Muted or zero-volume crumble produced audio');
+
+// Archer rails must tile on the exact projected baseline instead of stacking end caps.
+{
+ const png=readPNG('wall-archer.png');globalThis.document={createElement:()=>({getContext:()=>({drawImage(){},getImageData:()=>({data:new Uint8ClampedArray(png.data)}),putImageData(){}})})};
+ const sheet={image:{naturalWidth:png.width,naturalHeight:png.height},cells:ARCHER_WALL_CELLS,frames:[]};art.prepare(sheet);sheet.ready=true;art.sheets[4]=sheet;
+ for(let row=0;row<7;row++)for(const col of [0,3]){const f=sheet.frames[row*4+col];assert(f.railJoin);assert(f.w<200,'Decorative end caps were left on each rail');assert.equal(f.paintWidth,f.w);assert(Number.isFinite(f.baseSlope));assert.equal(f.anchorY,ARCHER_WALL_CELLS[row*4+col].groundY);}
+ const transforms=[],ctx={save(){},restore(){},translate(){},scale(){},transform(...v){transforms.push(v);},drawImage(){},globalAlpha:1};const scene={time:0,base:35,zoom:1,ctx};const fence={hp:100,maxHp:100};
+ art.paint(scene,fence,5,0,{x:0,y:0},false,1,0);const f=sheet.frames[0],matrix=transforms.at(-1);assert(Math.abs(f.baseSlope+matrix[1]+.5)<1e-12,'Footing does not match the isometric edge');
+ let posts=0;const tiles=Object.create(WallArt.prototype);tiles.ready=()=>true;tiles.contact=()=>{};tiles.paint=(world,w,tier,col)=>{if(col===1)posts++;};const world={base:35,zoom:1,wallCornerArt:{ready:true},point:(x,y)=>({x,y})};
+ for(let i=0;i<16;i++)tiles.village(world,{}, {sd:'north',i},{tier:5,n:16,side:'south',at:8,t:.1,alpha:1});assert.equal(posts,3,'Tall linking posts still repeat at every tile');
+ console.log('Passed continuous cropped rails, measured footing slope, actual production shear and sparse support posts.');
+}
