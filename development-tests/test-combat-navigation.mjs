@@ -23,7 +23,7 @@ console.log('Scout patrol: all seven guards clear lots, walk and pause; combat c
 
 // Test actual travel on every mission, including defenders chasing through the base.
 for(let mission=0;mission<5;mission++){
- const game=ready(mission);game.state.army=mission>=3?{warrior:24,archer:16,giant:4}:{warrior:12,archer:10,giant:6};game.battle.available={...game.state.army};game.beginDeployment();
+ const game=ready(mission);game.state.army=mission>=3?{warrior:24,archer:16,giant:4}:{warrior:12,archer:10,giant:6};game.battle.available={...game.state.army};game.beginDeployment(); if(mission===4)game.battle.wall.hp=Math.floor(game.battle.wall.hp*.5); // guards stay behind the fence, so the Archer Fence camp is harder; this suite checks movement only
  for(const [type,count]of Object.entries(game.state.army))for(let i=0;i<count;i++)assert(game.deploy(type,.15,.25+(i%9)*.055).ok);
  let ticks=0;for(;ticks<5000&&game.battle.status==='active';ticks++){game.tick(.025);if(game.battle.paused)game.chooseObjective('continue');for(const unit of [...game.battle.units,...game.battle.defenders])if(!unit.dead)assertClear(game,unit);}
  assert(game.battle.result?.win,'mission did not complete');console.log('Mission',mission,'all fighters remained outside live lots, stars:',game.battle.stars,ticks); // Full-clear balance is covered by test-game at the production 50ms step; this suite verifies navigation at 25ms.

@@ -560,7 +560,7 @@ export class World {
 
     
 
-    for(const [x,y] of [[3.1,3],[12.9,3],[3.1,12.7],[12.9,12.7]]){const p=this.point(x,y);this.enemyPennant(p.x,p.y,42*s,`${x}${y}`);}
+    const wr=b.wall?.rect,pen=.5,corners=wr?[[wr.x0*16+pen,wr.y0*16+pen],[wr.x1*16-pen,wr.y0*16+pen],[wr.x0*16+pen,wr.y1*16-pen],[wr.x1*16-pen,wr.y1*16-pen]]:[[3.1,3],[12.9,3],[3.1,12.7],[12.9,12.7]];for(const [x,y] of corners){const p=this.point(x,y);this.enemyPennant(p.x,p.y,42*s,`${x}${y}`);}
 
   }
 
