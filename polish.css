@@ -31,3 +31,7 @@
 .build-dock{display:flex!important;opacity:0;visibility:hidden;pointer-events:none;translate:0 18px;scale:.96;transition:opacity .2s ease-in,translate .22s ease-in,scale .22s ease-in,visibility 0s linear .22s}
 .build-menu-open .build-dock{opacity:1;visibility:visible;pointer-events:auto;translate:0 0;scale:1;transition:opacity .22s ease-out,translate .28s cubic-bezier(.2,.9,.3,1.15),scale .28s cubic-bezier(.2,.9,.3,1.15),visibility 0s}
 @media(prefers-reduced-motion:reduce){.build-dock,.build-menu-open .build-dock{transition:none}}
+
+/* Train stays clickable when elixir or space is short (the click explains why) but looks greyed out. */
+button.soft-off{opacity:.46;filter:grayscale(.4);cursor:not-allowed}
+button.soft-off:hover{background:inherit}
