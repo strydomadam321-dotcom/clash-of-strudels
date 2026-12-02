@@ -38,10 +38,23 @@ Written 3 December 2026 after a full playthrough. Nothing here is generated or w
 
 Keep each under about 400 KB.
 
-## 5. Optional, from ART-NEEDED.md: a picture for the existing Giant Lodge
+## 5. The Giant Lodge's own picture (owner confirmed, 3 December 2026)
 
-The Giant Lodge is already in the game and works. It is drawn with the Warrior Barracks picture plus a colour tint (`ART_ALIAS` and `ROLE_FILTER` in `js/world.js`). This item is only its own picture (intact and half-health, same footprint), not a new building.
+The Giant Lodge is already in the game and works. It is drawn with the Warrior Barracks picture plus a colour tint. Give it its own picture. This is not a new building: same name, 2x2 footprint, price and rules.
+
+`assets/giant-lodge.png`, transparent, exactly 2 columns by 1 row: intact on the left, the same lodge about half damaged on the right. References: `assets/buildings.png`, `assets/growth-buildings.png`, and the Giant in `assets/combat`.
+
+Prompt to start from:
+
+> Production game sprite sheet matching the reference art style, not editing the references. Exactly 2 columns by 1 row on a true transparent canvas, no text, grid or frames. Camera locked 2:1 isometric, warm light from the upper left, hand-painted fantasy village building. A Giant Lodge: a squat, heavy hall of large rough stone blocks and thick dark timber beams, one oversized arched double door with iron bands, a steep weathered roof in warm earth tones (never blue), a stone bench or giant-sized barrel and a huge wooden club by the door, small tidy footing. Left: fully intact. Right: the exact same building about 50 percent damaged, cracked stone, missing roof tiles and broken beams, still standing and recognisable, with the same scale, footprint and ground anchor. Each building fits wholly inside its own half with wide empty gutters. No characters, no cast shadows, no background.
+
+Wiring:
+
+- Add the pair to `js/structure-art.js` (`gianthall`), and route `HALF_DAMAGE_ART.gianthall` in `js/half-damage.js` to it, the same way as the Archer Lodge.
+- Remove the tint: `ROLE_FILTER` and the `gianthall` entry of `ART_ALIAS` in `js/world.js`, the two `gianthall` filters in `js/half-damage.js`, and `.role-gianthall` in `clash-ui.css`.
+- Export `assets/giant-lodge-ui.png` from the intact half for the Build and building cards, and add both files to `villageLoadingAssets` in `js/loading.js`.
+- Extend `development-tests/test-growth-art.mjs`, run every test, and check the lodge, its card and half damage on a muted test save.
 
 ## Leave as they are
 
-Gold, elixir and gem icons, logo, avatar shields, raid chains, guide portraits, buildings and walls, and the small utility symbols (settings, zoom, recentre, help, close, plus, minus, tick, arrow, clock, volume).
+Gold, elixir and gem icons, logo, avatar shields, raid chains, guide portraits, all other buildings and walls, and the small utility symbols (settings, zoom, recentre, help, close, plus, minus, tick, arrow, clock, volume).
