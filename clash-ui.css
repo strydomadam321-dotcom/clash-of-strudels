@@ -156,7 +156,7 @@ h1,h2,h3,h4,.panel-heading h2,.modal-header h2,.tutorial-copy h3,.guide-name,.gu
 /* Small guide portraits (tutorial card, naming screen): the generated art is nearly square and full body, so fill the tall box and crop to the character instead of shrinking it */
 .tutorial-card>.guide-art.rowan,.tutorial-card>.guide-art.strudel,.naming-guide>.guide-art.rowan,.naming-guide>.guide-art.strudel{background-size:cover;background-position:50% 22%}
 
-.building-card[data-build="wall"] .building-art{background-image:url("assets/wall-card.png");background-size:contain;background-position:center;background-repeat:no-repeat}
+.building-art.wall-card-art,.building-card[data-build="wall"] .building-art{background-image:url("assets/wall-card.png");background-size:contain;background-position:center;background-repeat:no-repeat}
 
 /* Quiet resource amounts and a plain, non-executing in-game terminal. */
 .resource-info strong{font-family:'Nunito Sans',sans-serif;font-weight:600;letter-spacing:0;text-shadow:none;-webkit-text-stroke:0}
@@ -199,3 +199,15 @@ h1,h2,h3,h4,.panel-heading h2,.modal-header h2,.tutorial-copy h3,.guide-name,.gu
 
 /* Match the other guides' waist-up portrait scale while retaining the full-body PNG. */
 .guide-art.welix{background-size:auto 175%;background-position:center top}.guide-art-stage>.guide-art.welix{background-size:auto 180%;background-position:center top}
+
+/* Village goal progress bars (they are spans, so they need a block size to show as bars). */
+.quest .progress{display:block;height:6px;margin-top:6px;overflow:hidden}.quest .progress>i{display:block;height:100%}
+
+/* Phones: keep the profile badge (an older rule hid it), put the settings gear beside it, and keep the bottom tabs clear of the corner buttons. */
+@media(max-width:760px){.topbar .profile{display:flex}.in-battle .topbar .profile{display:none}body:not(.in-battle) .topbar #settings{left:194px;right:auto;top:18px}}
+@media(max-width:420px){.nav-tabs{width:174px;min-width:0;gap:2px;padding:4px}.nav-tabs button{flex:1 1 0;min-width:0;padding:4px 1px;font-size:10px}.attack-button:not(.raid-button) small{display:none}}
+@media(max-width:420px){.topbar .profile{width:140px;max-width:140px}.topbar .profile>span{min-width:0;overflow:hidden}.topbar .profile .village-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body:not(.in-battle) .topbar #settings{left:158px}}
+/* Phones: the Build menu needs the room the Raid button sits in. */
+@media(max-width:760px){body.build-menu-open .dock-raid{visibility:hidden}}
+/* Phones: the building card covers the lower screen, so Raid steps aside and Collect all moves up under the resources while it is open. */
+@media(max-width:760px){body:has(#selected-panel:not([hidden])) .dock-raid{visibility:hidden}body.build-menu-open #collect,body:has(#selected-panel:not([hidden])) #collect{position:fixed;top:128px;right:10px;bottom:auto;left:auto}}

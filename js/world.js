@@ -163,7 +163,7 @@ export class World {
     const cx=this.borderContext(b),{n,side,at,h,constructing,upgrading,progress,ruined,health}=cx,g=this.game,s=this.zoom,gx=side==='west'?0:side==='east'?n:at,gy=side==='north'?0:side==='south'?n:at,q=this.point(gx,gy);
     if(constructing||upgrading){const w=44*s,y=(this.wallArt?.gateTop(this,cx.tier,q)??q.y-h*1.6)-16*s;this.rounded(q.x-w/2,y,w,6*s,2*s,'#2a2420','#6b5a48');this.rounded(q.x-w/2+1,y+1,(w-2)*progress,4*s,1*s,'#e0b45a');}
     else if(!ruined&&(health<1||this.hover?.id===b.id||this.selected===b.id))this.drawHealthBar(q.x,(this.wallArt?.gateTop(this,cx.tier,q)??q.y-h*1.6)-16*s,health);
-    if(this.hover?.id===b.id&&!this.placing)this.label(`${this.buildingName(b)} · ${Math.round(g.health(b))} / ${g.maxHealth(b)} HP`,q.x,q.y+26*s);
+    if(this.hover?.id===b.id&&!this.placing)this.label(`${this.buildingName(b)} · ${Math.round(g.health(b)).toLocaleString()} / ${g.maxHealth(b).toLocaleString()} HP`,q.x,q.y+26*s);
   }
   drawBorderAll(b,ghost=false,valid=true){const cx=this.borderContext(b,ghost,valid);for(const pc of this.borderPieces(b))this.drawBorderPiece(b,pc,cx);}
   // Enemy camp wall (battle only): one object around the camp core, drawn as depth-sorted rail pieces like the player's border, with a decorative closed gate.
@@ -418,7 +418,7 @@ export class World {
 
   }
 
-  buildingName(b){return b.type==='wall'&&this.game.wallTier?`${this.game.wallTier(b).name.replace(' Wall','')} ${b.gate?'Gate':'Wall'}`:NAMES[b.type]||b.type;}
+  buildingName(b){if(b.type!=='wall'||!this.game.wallTier)return NAMES[b.type]||b.type;const name=this.game.wallTier(b).name;return b.gate?`${name.replace(' Wall','')} Gate`:name;}
   drawHealthBar(x,y,ratio){const s=this.zoom,w=38*s;ratio=clamp(ratio,0,1);this.rounded(x-w/2,y,w,6*s,2*s,'#2a2420','#6b5a48');this.rounded(x-w/2+1,y+1,Math.max(0,(w-2)*ratio),4*s,1*s,ratio>.6?'#8fbf5a':ratio>.3?'#d6a548':'#cf5a48');}
   prism(x0,y0,x1,y1,h,col,z0=0,band=null){const P=(x,y,z=0)=>{const p=this.point(x,y);return{x:p.x,y:p.y-z};};const B=P(x1,y0,z0),C=P(x1,y1,z0),D=P(x0,y1,z0),Bt=P(x1,y0,z0+h),Ct=P(x1,y1,z0+h),Dt=P(x0,y1,z0+h),At=P(x0,y0,z0+h),line='#2b241a',lw=Math.max(.6,this.zoom*.9);this.poly([B,C,Ct,Bt],col.r,line,lw);this.poly([C,D,Dt,Ct],col.l,line,lw);if(band&&h>4){const lo=h*.3,hi=h*.46,Q=(x,y,z)=>P(x,y,z0+z);this.poly([Q(x1,y0,lo),Q(x1,y1,lo),Q(x1,y1,hi),Q(x1,y0,hi)],band);this.poly([Q(x1,y1,lo),Q(x0,y1,lo),Q(x0,y1,hi),Q(x1,y1,hi)],band);}this.poly([At,Bt,Ct,Dt],col.top,line,lw);}
   // Asset loading fallback only; completed damage never loops falling bricks.
@@ -456,7 +456,7 @@ export class World {
     c.restore();
     if((constructing||upgrading||queuedWall||b.upgradeQueued)){const w=34*s,y=p.y-h*1.14-14*s;this.rounded(p.x-w/2,y,w,6*s,2*s,'#2a2420','#6b5a48');if(constructing||upgrading)this.rounded(p.x-w/2+1,y+1,(w-2)*progress,4*s,1*s,'#e0b45a');else this.rounded(p.x-w/2+1,y+1,6*s,4*s,1*s,'#8e97a0');}
     if((ratio<1||this.hover?.id===b.id||this.selected===b.id)&&!constructing)this.drawHealthBar(p.x,p.y-h*1.14-12*s,ratio);
-    if(this.hover?.id===b.id&&!this.placing)this.label(`${this.buildingName(b)} · ${Math.round(g.health(b))} / ${g.maxHealth(b)} HP`,p.x,p.y+25*s);
+    if(this.hover?.id===b.id&&!this.placing)this.label(`${this.buildingName(b)} · ${Math.round(g.health(b)).toLocaleString()} / ${g.maxHealth(b).toLocaleString()} HP`,p.x,p.y+25*s);
   }
   buildingAlert(b){
     if(b.demolishing)return null;

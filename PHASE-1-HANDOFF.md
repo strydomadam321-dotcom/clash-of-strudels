@@ -791,3 +791,12 @@ UI_ART_FILES/interfaceArtAssets in js/ui-art.js feeds villageLoadingAssets; opti
 All58 automated suites passed; final affected art/UI/loader/auth/PvP checks passed again. Live muted5180 reviewed village/army buttons, training, expedition, travel, real deployment/retreat/defeat, guide/naming/auth, final To battle glyph and narrow goals. Save-free development-tests/ui-art-preview.html reviewed all icons, SVG fallback, Giant Lodge pair, title and victory; result bodies had no internal overflow at both test sizes, and viewport was restored. No console errors. Focused art QA only, not a new complete tutorial/PvP playthrough. Owner5173 process/origins untouched; QA5180 restarted for JPEG handling.
 
 Exact successful and superseded prompts, source paths, export dimensions/budgets, implementation and QA are in UI-ART.md. All originals, rejected people/chain variants, owner screenshot, reproducible exporters/manifests and32px/128px reviews are locally archived in assets/source-archive/2026-12-03-ui-art/ (existing Git-ignore policy). SHA256SUMS.txt covers new/changed production assets, code, tests/preview and docs; secrets and save backups remain unread/excluded. Finished work is committed/pushed to main per the standing owner rule; actual push result is reported in the task response.
+
+
+## 3 December 2026 - playthrough bug fixes
+
+- A goal reward that does not fit in storage is no longer lost: the claim is refused with a message and can be claimed later. Collect all now says when storage is full instead of "filling up".
+- Left-panel goal progress bars draw at full width; the Timber Wall card shows the timber wall picture; wall hover labels use thousands separators and the right name; two campaign and help sentences corrected.
+- Phones (760px and under): the profile badge shows again with Settings beside it (it was under the Citizens card); bottom tabs no longer overlap To battle or Build; Raid players steps aside while the Build menu or a building card is open; Collect all stays visible and moves under the resources then.
+- Checked on a progressed muted QA save, not a fresh tutorial replay. New test: development-tests/test-storage-full.mjs.
+- Open questions for the owner (not changed): practice camps consume every deployed troop although the Town Hall pop-up says survivors return; shield timer and Raid active badge are hidden on phones; higher wall tiers' card picture is still stone; full military homes still show a price for a third.

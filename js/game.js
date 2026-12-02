@@ -433,6 +433,8 @@ export class Game {
       if(actual>0){this.gain(resource,actual);b.stored-=actual;total+=actual;this.state.stats[resource==='gold'?'collectedGold':'collectedElixir']+=actual;this.event('collect',{building:b,amount:actual,resource});}
     });
     if(total){this.state.stats.collected+=total;const step=TUTORIAL[this.state.tutorial];if(step?.action==='collect'&&this.state.stats[step.resource==='gold'?'collectedGold':'collectedElixir']>=step.target)this.progress('collect');this.save();this.notify();return this.result(true,`Collected ${total.toLocaleString()} resources!`,{amount:total});}
+    const full=['gold','elixir'].filter(resource=>this.state[resource]>=this.capacity()&&list.some(b=>!b.constructingUntil&&!b.ruined&&BUILDINGS[b.type].production&&(b.type==='goldmine'?'gold':'elixir')===resource&&Math.floor(b.stored||0)>0));
+    if(full.length)return this.result(false,`Your ${full.join(' and ')} storage is full. Spend some or build a Treasury to collect more.`);
     return this.result(false,'Your collectors are filling up. Check back shortly.');
   }
 
@@ -461,7 +463,7 @@ export class Game {
   questProgress(q){return q.stat==='hall'?this.townHallLevel()-1:this.state.stats[q.stat]||0;}
   getQuests(){return QUESTS.map(q=>({...q,progress:Math.min(q.target,this.questProgress(q)),claimed:this.state.quests.includes(q.id)}));}
   tutorialGoals(){if(TUTORIAL[this.state.tutorial]?.action==='goals'){this.progress('goals');this.save();this.notify();}return this.result(true,'');}
-  claimQuest(id){const q=QUESTS.find(q=>q.id===id);if(!q||this.state.quests.includes(id)||this.questProgress(q)<q.target)return this.result(false,'Complete this quest first.');this.state.quests.push(id);this.gain(q.resource,q.reward);this.addXP(75);this.save();this.notify();return this.result(true,`Quest complete! +${q.reward} ${q.resource}.`);}
+  claimQuest(id){const q=QUESTS.find(q=>q.id===id);if(!q||this.state.quests.includes(id)||this.questProgress(q)<q.target)return this.result(false,'Complete this goal first.');if(q.resource!=='gems'&&this.state[q.resource]+q.reward>this.capacity())return this.result(false,`Your ${q.resource} storage is too full for this reward. Spend some, then claim it.`);this.state.quests.push(id);this.gain(q.resource,q.reward);this.addXP(75);this.save();this.notify();return this.result(true,`Goal complete! +${q.reward} ${q.resource}.`);}
   // Campaign camp memory: a won camp is broken (cannot be raided until rebuilt) and its stores are drained, then regrow linearly.
   campState(index){const c=this.state.camps?.[index]||{},refill=c.drainedAt?Math.max(0,Math.min(1,(Date.now()-c.drainedAt)/(LOOT_REFILL_SECONDS*1000))):1;return{broken:!!c.broken,loot:refill,refillIn:refill>=1?0:Math.ceil(LOOT_REFILL_SECONDS*(1-refill))};}
   resetCamp(index){index=Number(index);if(!CAMPAIGN[index])return this.result(false,'Unknown camp.');if(this.battle?.status==='active')return this.result(false,'Finish the current battle first.');const c=this.state.camps?.[index];if(!c?.broken)return this.result(false,'This camp is already standing.');c.broken=false;this.save();this.event('campReset',{index});this.notify();return this.result(true,`${CAMPAIGN[index].name} has been rebuilt by its defenders. Its stores are still recovering.`);}
