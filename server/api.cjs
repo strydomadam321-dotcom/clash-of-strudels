@@ -2,19 +2,11 @@
 const crypto = require('node:crypto');
 const { OidcError, rand } = require('./oidc.cjs');
 const { createRaids } = require('./raids.cjs');
+const { validateVillage } = require('./village.cjs');
 
 const SESSION_MS = 30 * 24 * 3600 * 1000, STATE_MS = 10 * 60 * 1000, MAX_BODY = 600 * 1024;
 const ERRORS = new Set(['cancelled', 'unavailable', 'failed', 'disabled', 'expired', 'busy']);
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>"'`]/g, '').trim().slice(0, n);
-
-function validateVillage(state) {
-  if (!state || typeof state !== 'object' || Array.isArray(state)) return null;
-  if (state.version !== 3) return null;
-  for (const k of ['gold', 'elixir', 'gems', 'trophies', 'bankGold']) if (state[k] !== undefined && !(Number.isFinite(state[k]) && state[k] >= 0 && state[k] <= 1e9)) return null;
-  if (!Array.isArray(state.buildings) || state.buildings.length > 400) return null;
-  if (state.citizens !== undefined && (!Array.isArray(state.citizens) || state.citizens.length > 300)) return null;
-  const copy = JSON.parse(JSON.stringify(state)); delete copy.account; return copy;
-}
 
 function createApi({ store, providers, publicUrl, trustProxy = false, now = () => Date.now() }) {
   const origin = new URL(publicUrl).origin, secure = origin.startsWith('https://');
@@ -104,6 +96,8 @@ function createApi({ store, providers, publicUrl, trustProxy = false, now = () =
           if (await raids.attacking(u.id)) { json(res, 409, { error: 'raiding' }); return true; }
           const stored = await store.getVillage(u.id);
           if (stored && (state.raidSeq || 0) < (stored.state.raidSeq || 0)) { json(res, 409, { error: 'raided', updatedAt: stored.updatedAt }); return true; }
+          // The list of raids already applied belongs to the server, whatever the browser sends.
+          if (stored?.state.raidsSettled) state.raidsSettled = stored.state.raidsSettled; else delete state.raidsSettled;
           const r = await store.putVillage(u.id, state, data.baseUpdatedAt);
           if (r.conflict) json(res, 409, { error: 'conflict', updatedAt: r.updatedAt }); else json(res, 200, { updatedAt: r.updatedAt });
           return true;

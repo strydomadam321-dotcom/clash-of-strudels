@@ -834,3 +834,16 @@ LodgeArt shares paired-image preparation; StructureArt routes the new Archer pai
 All61 automated suites pass, including new test-open-lodges.mjs for actual image padding/coverage, loader preparation, World routing/anchors, damage art, loading and cards. Muted disposable5180 reviewed both intact/damaged pairs, actual village beside the Barracks/Hut, build cards and Archer Lodge selection, with no console errors. No full campaign replay; owner origins/save/server untouched. Pre-existing main.js/index.html/clash-ui.css edits were left byte-identical and were committed independently by another session.
 
 OPEN-LODGES-ART.md preserves exact initial/corrective ImageGen prompts, source paths, export method and validation. Originals, prior art, superseded people sheet, exporter/manifest and review are locally archived under assets/source-archive/2026-12-03-open-lodges/ (existing Git-ignore policy). SHA256SUMS.txt updates only this task's deliverables. Commit/push outcome is reported in the task response; secrets/save backups remain unread and excluded.
+
+
+## 3 December 2026 - code review fixes: crashes, raid safety, account villages, art caching
+
+- Server: a malformed web address no longer stops it. server/village.cjs now checks saved villages (known buildings, whole-number levels, no markup in any text). Raid code skips malformed stored villages, drops a raid it cannot replay, and settles each village only once (raidsSettled).
+- Raids: soldiers away attacking are not copied as home defenders; loot is limited to what the defender still has when the raid ends; "Call it off" can no longer be overtaken by the countdown; a browser applies a raid result only on top of the copy it was made from, otherwise it loads the account copy.
+- Villages (owner decision): a signed-in village belongs to the account, a guest village to the device. A linked device takes the account copy when they differ; a guest signing in to an account that already has a village is still asked which to keep. Only one tab plays (js/play-lock.js); a tab or device that lost the village shows a cover and saves nothing.
+- Mines and settlers count time spent in a background tab (up to one hour). A win is kept if the page closes on the Town Hall loot choice (state.pendingWin).
+- Tutorial: suggested build spots compare building pictures, so a new lodge no longer lands over the Warrior Barracks or under the village badge. The hidden Build menu no longer counts as covering the ground.
+- Art caching: files are served with an ETag and no-cache, so the browser keeps them and downloads only changed files.
+- New test: development-tests/test-village-checks.mjs. All 62 suites pass. Muted local QA (port 5182, stand-in sign-in): lodge placement and keeper highlight, two tabs, sign-in upload, change on another device, repeat-visit caching.
+- Not checked: the new village checks against real stored villages (the database refuses outside connections). Owner chose to leave: full military homes still show a price; higher wall tiers' card shows stone.
+- Not fixed: a save that fails to load is replaced by a new village; sign-in is not bound to the browser that started it; one error in the game loop freezes the game; only sign-in is rate limited.

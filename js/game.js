@@ -143,10 +143,37 @@ export class Game {
   constructor(){
     this.listeners=[];this.eventListeners=[];this.battle=null;this.saveElapsed=0;
     this.state=this.load()||this.fresh();
-    const elapsed=Math.min(3600,Math.max(0,(Date.now()-(this.state.savedAt||Date.now()))/1000));
-    const growthElapsed=this.state.buildings.filter(b=>b.type==='cottage').reduce((best,b)=>Math.max(best,b.constructingUntil?Math.max(0,(Date.now()-Math.max(Date.now()-elapsed*1000,b.constructingUntil))/1000):elapsed),0);
-    this.completeTimers();this.produce(elapsed);this.growPopulation(growthElapsed);this.reconcileTutorial();this.save();
+    const away=(Date.now()-(this.state.savedAt||Date.now()))/1000;
+    this.recoverWin();this.catchUp(away);this.reconcileTutorial();this.save();
   }
+  // Time that passed while nothing was ticking: the game was closed, or its tab was in the background.
+  catchUp(seconds){
+    const elapsed=Math.min(3600,Math.max(0,seconds||0));
+    const growthElapsed=this.state.buildings.filter(b=>b.type==='cottage').reduce((best,b)=>Math.max(best,b.constructingUntil?Math.max(0,(Date.now()-Math.max(Date.now()-elapsed*1000,b.constructingUntil))/1000):elapsed),0);
+    this.completeTimers();this.produce(elapsed);this.growPopulation(growthElapsed);
+  }
+  // A page closed after the enemy Town Hall broke: the raid ends there, with what ending it then would have paid.
+  recoverWin(){
+    const r=this.state.pendingWin;delete this.state.pendingWin;this.recovered=null;
+    if(!r||!CAMPAIGN[r.index]||![r.gold,r.elixir,r.trophies,r.stars].every(Number.isFinite))return;
+    this.awardPractice(r);this.state.tutorialLost=false;this.progress('battle');this.recovered=r;
+  }
+  practiceReward(b,stars=b.stars){
+    const win=!!b.objective,spoils=win?this.objectiveSpoils():null,structures=b.buildings.filter(v=>v.dead||v.broken).length,lf=b.lootFraction??1;
+    // An unanswered choice counts as taking the loot and leaving.
+    const cashedOut=!!b.cashedOut||win&&!b.objective.choice;
+    return{index:b.enemy.id,win,stars,cashedOut,structures,
+      gold:cashedOut?spoils.leave.gold:structures*Math.round(b.enemy.gold*lf*STRUCTURE_REWARD),
+      elixir:cashedOut?spoils.leave.elixir:structures*Math.round(b.enemy.elixir*lf*STRUCTURE_REWARD),
+      trophies:win?Math.round(b.enemy.trophies*stars/3):0};
+  }
+  awardPractice(r){
+    this.gain('gold',r.gold);this.gain('elixir',r.elixir);this.state.trophies+=r.trophies;
+    if(!r.win)return;
+    (this.state.camps||(this.state.camps={}))[r.index]={broken:true,drainedAt:Date.now()};this.state.stats.wins++;this.state.completed[r.index]=Math.max(this.state.completed[r.index]||0,r.stars);this.addXP(100+r.stars*30);
+  }
+  // Stars the raid is worth right now.
+  starsNow(b){if(!b.objective)return 0;const down=b.buildings.filter(v=>v.dead||v.broken).length;return 1+(Math.round(down/b.buildings.length*100)>=50?1:0)+(down===b.buildings.length&&b.defenders.every(v=>v.dead)?1:0);}
   fresh(){return {epoch:WORLD_EPOCH,avatar:randomAvatar(),version:3,tutorialVersion:8,settlementVersion:3,camps:{},jobQueue:[],citizens:Array.from({length:10},(_,i)=>({id:`founder-${i}`,name:CITIZEN_NAMES[i],job:null})),bankGold:0,arrivalProgress:0,guide:null,name:'Ashwood Village',villageNamed:false,gold:0,elixir:0,gems:0,trophies:0,level:1,xp:0,buildings:[],army:{warrior:0,archer:0,giant:0},queue:[],tutorial:0,supplies:{village:false,army:false},quests:[],completed:{},raidVisits:{},stats:{collected:0,collectedGold:0,collectedElixir:0,built:0,trained:0,wins:0,upgraded:0},settings:{sound:true},savedAt:Date.now()};}
   load(){try{
     // The empty-settlement campaign is a separate save. Older villages stay intact in their own keys.
@@ -165,6 +192,7 @@ export class Game {
     s.buildings.forEach(b=>{if(b.type==='townhall')b.populationLevel=Math.max(b.level||1,Number(b.populationLevel)||1);});
     // A page reload during a practice raid ends it: soldiers who were still standing come home.
     if(s.afield){for(const type of Object.keys(TROOPS))s.army[type]=(s.army[type]||0)+Math.max(0,Math.min(999,Math.floor(Number(s.afield[type])||0)));delete s.afield;}
+    delete s.away; // Soldiers who had not been placed yet never left the army.
     return s;
   }catch{return null;}}
 
@@ -285,8 +313,9 @@ export class Game {
   bankDeposit(n){if(!Number.isSafeInteger(n)||n<=0)return this.result(false,'Enter a positive whole number of gold.');if(!this.bankCapacity())return this.result(false,'Finish the Town Hall to open your Bank.');if(this.battle?.status==='active')return this.result(false,'Finish your expedition before moving bank savings.');if(n>this.state.gold)return this.result(false,'There is not enough gold in your wallet.');if(n+this.state.bankGold>this.bankCapacity())return this.result(false,'The Bank has insufficient space. Upgrade the Town Hall to expand it.');this.state.gold-=n;this.state.bankGold+=n;this.reconcileTutorial();this.save();this.notify();this.event('bank',{amount:n});return this.result(true,`${n.toLocaleString()} gold moved into protected savings.`);}
   bankWithdraw(n){if(!Number.isSafeInteger(n)||n<=0)return this.result(false,'Enter a positive whole number of gold.');if(!this.bankCapacity())return this.result(false,'Finish the Town Hall to open your Bank.');if(this.battle?.status==='active')return this.result(false,'Finish your expedition before moving bank savings.');if(n>this.state.bankGold)return this.result(false,'There is not enough gold in the Bank.');if(this.state.gold+n>this.capacity())return this.result(false,'Your wallet has insufficient space.');this.state.bankGold-=n;this.state.gold+=n;this.save();this.notify();this.event('bank',{amount:-n});return this.result(true,`${n.toLocaleString()} gold withdrawn to your wallet.`);}
 
-  // A battle is not saved, so remember who is still out at a practice camp; load() marches them home after a reload.
-  save(){const b=this.battle;if(b&&!b.pvp&&!b.spectator){if(b.status==='active')this.state.afield=b.units.reduce((n,u)=>{if(!u.dead)n[u.type]=(n[u.type]||0)+1;return n;},{});else delete this.state.afield;}this.state.savedAt=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(this.state));}catch{}}
+  // A battle is not saved, so remember who is still out at a practice camp and what a win there has earned;
+  // load() marches them home and pays it after a reload. `away` are those still waiting to be placed.
+  save(){const b=this.battle;if(b&&!b.pvp&&!b.spectator){if(b.status==='active'){this.state.afield=b.units.reduce((n,u)=>{if(!u.dead)n[u.type]=(n[u.type]||0)+1;return n;},{});this.state.away={...b.available};if(b.objective)this.state.pendingWin=this.practiceReward(b,this.starsNow(b));else delete this.state.pendingWin;}else{delete this.state.afield;delete this.state.away;delete this.state.pendingWin;}}this.state.savedAt=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(this.state));}catch{}}
   onChange(fn){this.listeners.push(fn);return()=>this.listeners=this.listeners.filter(f=>f!==fn);}
   onEvent(fn){this.eventListeners.push(fn);return()=>this.eventListeners=this.eventListeners.filter(f=>f!==fn);}
   notify(){this.listeners.forEach(fn=>fn(this.state));}
@@ -570,7 +599,7 @@ export class Game {
   // Owner rule for player raids: whatever sat in a Gold Mine or Elixir Well is stolen when that building is destroyed.
   minedLoot(){const out={gold:0,elixir:0};for(const v of this.battle?.buildings||[])if(v.dead&&v.stored>0)out[v.type==='goldmine'?'gold':'elixir']+=Math.floor(v.stored);return out;}
   chooseObjective(choice){const b=this.battle;if(!b||b.status!=='active'||!b.objective||!b.paused)return this.result(false,'There is no decision to make.');if(b.objective.choice)return this.result(false,'You have already chosen.');if(choice==='leave'){if(b.pvp)b.log.push(['c','leave',b.step]);b.objective.choice='leave';b.cashedOut=true;b.paused=false;this.event('objectiveChoice',{choice});this.finishBattle();return this.result(true,'You take the loot and leave.');}if(choice==='continue'&&this.campCleared())return this.result(false,'Nothing is left to destroy. Take the loot.');
-    if(choice==='continue'){if(b.pvp){b.log.push(['c','continue',b.step]);this.event('pvpAction',{log:b.log});}b.objective.choice='continue';b.forfeited=true;b.paused=false;this.event('objectiveChoice',{choice});this.notify();return this.result(true,'The assault continues. The main payout is forfeit.');}return this.result(false,'Choose to leave with the loot or continue the assault.');}
+    if(choice==='continue'){if(b.pvp){b.log.push(['c','continue',b.step]);this.event('pvpAction',{log:b.log});}b.objective.choice='continue';b.forfeited=true;b.paused=false;if(!b.pvp)this.save();this.event('objectiveChoice',{choice});this.notify();return this.result(true,'The assault continues. The main payout is forfeit.');}return this.result(false,'Choose to leave with the loot or continue the assault.');}
   // Exposed villagers run for the Town Hall after a staggered delay; those who reach it are safe for the rest of the raid.
   tickCivilians(dt){const b=this.battle,hall=b.buildings.find(v=>v.type==='townhall');if(!b.civilians||!hall)return;
     b.civilians.forEach((c,i)=>{if(c.dead||c.state==='sheltered')return;
@@ -675,9 +704,10 @@ export class Game {
       target.broken=true;target.brokenAt=b.elapsed;b.objective={at:b.elapsed,choice:null,hallId:target.id};b.paused=true;
       for(let i=0;i<4;i++)b.effects.push({x:target.x+(i-1.5)*.012,y:target.y+(i%2?.01:-.01),kind:'explosion',life:1.1,maxLife:1.1,color:'#dcc08a'});
       this.event('objective',{building:target,spoils:this.objectiveSpoils()});
+      if(!b.pvp)this.save();
     }
     else if(target.hp<=0){target.dead=true;target.diedAt=b.elapsed;
-      if(building){target.destroyedAt=b.elapsed;b.effects.push({x:at.x,y:at.y,kind:'explosion',life:1.1,maxLife:1.1,color:'#dcc08a'});this.event('destroy',{building:target});}
+      if(building){target.destroyedAt=b.elapsed;b.effects.push({x:at.x,y:at.y,kind:'explosion',life:1.1,maxLife:1.1,color:'#dcc08a'});this.event('destroy',{building:target});if(b.objective&&!b.pvp)this.save();}
       else if(guard){b.effects.push({x:target.x,y:target.y,kind:'defenderDown',life:.65,maxLife:.65,color:'#a6c46e'});this.event('defenderKilled',{defender:target});}
       else if(civilian){target.moving=false;target.vx=target.vy=0;b.effects.push({x:target.x,y:target.y,kind:'defenderDown',life:.65,maxLife:.65,color:'#d7a36e'});this.event('civilianKilled',{civilian:target});}
       // A fallen soldier is written down at once, so a reload cannot bring them back.
@@ -689,12 +719,11 @@ export class Game {
     // Local default if the choice is abandoned: take the loot and leave (never silently continue). A server must define a finite timeout.
     if(b.objective&&!b.objective.choice){b.objective.choice='leave';b.cashedOut=true;b.paused=false;}
     if(b.pvp)return this.finishPvp();
-    const win=!!b.objective,spoils=win?this.objectiveSpoils():null,structures=b.buildings.filter(v=>v.dead||v.broken).length,lf=b.lootFraction??1,per=Math.round(b.enemy.gold*lf*STRUCTURE_REWARD),perE=Math.round(b.enemy.elixir*lf*STRUCTURE_REWARD);
-    const gold=b.cashedOut?spoils.leave.gold:structures*per,elixir=b.cashedOut?spoils.leave.elixir:structures*perE,trophies=win?Math.round(b.enemy.trophies*b.stars/3):0;
+    const reward=this.practiceReward(b),{win,gold,elixir,trophies,structures}=reward;
     if(!win&&b.deployed>0&&TUTORIAL[this.state.tutorial]?.action==='battle')this.state.tutorialLost=true;else if(win)this.state.tutorialLost=false;
     // Soldiers still standing march home, whether the raid was won, lost or called off. Only the fallen are gone.
     for(const u of b.units)if(!u.dead)this.state.army[u.type]=(this.state.army[u.type]||0)+1;
-    this.gain('gold',gold);this.gain('elixir',elixir);this.state.trophies+=trophies;if(win){(this.state.camps||(this.state.camps={}))[b.enemy.id]={broken:true,drainedAt:Date.now()};this.state.stats.wins++;this.state.completed[b.enemy.id]=Math.max(this.state.completed[b.enemy.id]||0,b.stars);this.addXP(100+b.stars*30);}
+    this.awardPractice(reward);
     b.status='finished';b.phase='result';b.paused=false;b.result={win,gold,elixir,trophies,stars:b.stars,destruction:b.destruction,objective:win,choice:b.objective?.choice||null,cashedOut:!!b.cashedOut,forfeited:!!b.forfeited,structures,survivors:b.units.filter(u=>!u.dead).length,civilians:this.civilianStats(),lootFraction:b.lootFraction??1,wallBroken:!!b.wall?.dead};if(win)this.progress('battle');this.save();this.event('battleEnd',{result:b.result});this.notify();}
   finishPvp(){const b=this.battle,win=!!b.objective,mined=this.minedLoot(),structures=b.buildings.filter(v=>v.dead||v.broken).length;
     const share=resource=>b.cashedOut?Math.round(b.enemy[resource]*LOOT_SHARE):structures*Math.round(b.enemy[resource]*STRUCTURE_REWARD),wallet={gold:Math.min(b.enemy.gold,share('gold')),elixir:Math.min(b.enemy.elixir,share('elixir'))};

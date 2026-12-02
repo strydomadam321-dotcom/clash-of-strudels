@@ -42,7 +42,7 @@ function guardPosts(rect,buildings,count){
 // Turn a stored village into a battlefield. One battle unit is 16 village tiles.
 export function buildRaid(defender,seed){
   const view=villageView(defender),size=view.villageSize(),M=PVP.margin,unit=16,at=tiles=>(tiles+M)/unit;
-  const buildings=defender.buildings.filter(b=>b.type!=='wall'&&BUILDINGS[b.type]&&standing(b)).map((b,i)=>{
+  const buildings=defender.buildings.filter(b=>b.type!=='wall'&&Object.hasOwn(BUILDINGS,b.type)&&standing(b)).map((b,i)=>{
     const half=(BUILDINGS[b.type].size||2)/2,max=view.maxHealth(b),hp=Math.max(b.type==='townhall'?PVP.hallFloorStart:1,Math.round(view.health(b)));
     return{id:`enemy-${i}`,refId:b.id,type:b.type,faction:'enemy',level:b.level||1,x:at(b.x+half),y:at(b.y+half),hp,startHp:hp,maxHp:Math.max(max,hp),cooldown:1,dead:false,
       armed:view.buildingOperational(b),damageScale:1+.25*((b.level||1)-1),stored:BUILDINGS[b.type].production?Math.floor(b.stored||0):0};
@@ -124,6 +124,18 @@ export function replayRaid({attacker,defender,taking,seed,actions}){
   if(!b.deployed)return null;
   if(b.status==='active')view.finishBattle();
   return b.result;
+}
+
+// Only what the defender still has can be taken: they may have spent, banked or collected while the battle ran.
+export function limitLoot(result,state){
+  const out={...result,wallet:{...result.wallet},mined:{...result.mined}},buildings=Array.isArray(state?.buildings)?state.buildings:[];
+  for(const [resource,type] of [['gold','goldmine'],['elixir','elixir']]){
+    out.wallet[resource]=Math.min(result.wallet[resource],Math.max(0,Math.floor(state?.[resource]||0)));
+    const held=buildings.filter(b=>b.type===type&&result.destroyed.includes(b.id)).reduce((n,b)=>n+Math.max(0,Math.floor(b.stored||0)),0);
+    out.mined[resource]=Math.min(result.mined[resource],held);
+    out[resource]=out.wallet[resource]+out.mined[resource];
+  }
+  return out;
 }
 
 const add=(state,key,n,cap)=>{state[key]=Math.max(state[key]||0,Math.min(cap,(state[key]||0)+n));};
