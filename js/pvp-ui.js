@@ -1,6 +1,7 @@
 // Screens for raiding other players: the village list, the 30 second warning on both sides, watching an attack on
 // your own village, shield and wait timers, and the results.
 import {TROOPS,CAMPAIGN,GIANT_WALL_BOOST} from './game.js';
+import {troopIcon} from './icons.js';
 import {PVP,startRaid,raidUnlocked,applyToDefender,returnSurvivors,applyActions,watchRaid} from './pvp.js';
 
 const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -54,7 +55,7 @@ export function createPvp(deps){
   function renderTarget(){
     if(!target)return;
     const plan=game.planExpedition(taking);
-    const rows=Object.entries(TROOPS).map(([k,t])=>`<div class="pvp-troop" data-ui-key="pvp-${k}"><span>${t.name}</span><button class="secondary" data-pvp="less" data-troop="${k}" aria-label="Take one fewer ${t.name}">−</button><strong>${taking[k]} / ${game.state.army[k]||0}</strong><button class="secondary" data-pvp="more" data-troop="${k}" aria-label="Take one more ${t.name}">+</button></div>`).join('');
+    const rows=Object.entries(TROOPS).map(([k,t])=>`<div class="pvp-troop" data-ui-key="pvp-${k}"><span>${troopIcon(k)}${t.name}</span><button class="secondary" data-pvp="less" data-troop="${k}" aria-label="Take one fewer ${t.name}">−</button><strong>${taking[k]} / ${game.state.army[k]||0}</strong><button class="secondary" data-pvp="more" data-troop="${k}" aria-label="Take one more ${t.name}">+</button></div>`).join('');
     modal(escape(target.name),'PLAYER RAID',`<div class="pvp-target"><img class="profile-avatar" src="${face(target.avatar)}" alt=""><div><h3>Town Hall level ${target.townHall}</h3><p>${icon('gold')} ${count(target.loot.gold)} gold · ${icon('elixir')} ${count(target.loot.elixir)} elixir in their wallet</p></div></div><p class="help-text">Break their Town Hall, then take 75% or keep destroying. Gold and elixir inside a mine or well you destroy is yours too. Their banked gold is safe. They get a ${PVP.countdown} second warning. Soldiers who fall are gone. <b>Bring Giants: they hit walls ${GIANT_WALL_BOOST} times harder.</b></p><div class="pvp-army">${rows}</div><p class="help-text">${plan.ok?`${plan.takingSpace} / ${game.expeditionCapacity()} troop spaces marching.`:plan.errors[0]}</p>`,
       `<button class="secondary" data-pvp="refresh">Back to villages</button><button class="primary" data-pvp="start" ${plan.ok?'':'disabled'}>${icon('swords')} Raid them</button>`,'pvp-pick');
   }
@@ -96,7 +97,7 @@ export function createPvp(deps){
     if(again){again=false;actions();}
   }
 
-  function resultMarkup(r){return `<div class="result"><h3>${r.win?'Their Town Hall broke.':'Their village held.'}</h3><div class="stats-grid"><div class="stat"><span>Destruction</span><strong>${r.destruction}%</strong></div><div class="stat"><span>Gold taken</span><strong>${icon('gold')} ${count(r.gold)}</strong></div><div class="stat"><span>Elixir taken</span><strong>${icon('elixir')} ${count(r.elixir)}</strong></div><div class="stat"><span>Soldiers lost</span><strong>${Object.values(r.lost).reduce((a,b)=>a+b,0)}</strong></div></div></div>`;}
+  function resultMarkup(r){return `<div class="result" data-outcome="${r.win?'victory':'defeat'}"><h3>${r.win?'Their Town Hall broke.':'Their village held.'}</h3><div class="stats-grid"><div class="stat"><span>Destruction</span><strong>${r.destruction}%</strong></div><div class="stat"><span>Gold taken</span><strong>${icon('gold')} ${count(r.gold)}</strong></div><div class="stat"><span>Elixir taken</span><strong>${icon('elixir')} ${count(r.elixir)}</strong></div><div class="stat"><span>Soldiers lost</span><strong>${Object.values(r.lost).reduce((a,b)=>a+b,0)}</strong></div></div></div>`;}
   async function finished(){
     const battle=game.battle;if(!raid||!battle?.pvp)return;
     const id=raid.id,actionLog=battle.log.slice();raid=null;

@@ -58,3 +58,6 @@ Wiring:
 ## Leave as they are
 
 Gold, elixir and gem icons, logo, avatar shields, raid chains, guide portraits, all other buildings and walls, and the small utility symbols (settings, zoom, recentre, help, close, plus, minus, tick, arrow, clock, volume).
+
+
+Implementation checkpoint — 3 December 2026: completed and wired; see UI-ART.md. Owner changed troop portraits to object emblems (swords, bow, shield), not people. The earlier not-generated/not-wired statement is historical.

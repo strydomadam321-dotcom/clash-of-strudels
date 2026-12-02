@@ -1,3 +1,4 @@
+import {paintedIcon} from './ui-art.js';
 const paths={
  castle:'<path d="M4 20V9h4v4h8V9h4v11M3 9V4h3v3h3V4h3v3h3V4h3v3h3V4h1v5M9 20v-4a3 3 0 0 1 6 0v4M2 21h20"/>',
  gold:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v5c0 4 16 4 16 0V6M4 11v5c0 4 16 4 16 0v-5M8 10v3m8-3v3M8 15v3m8-3v3"/>',
@@ -24,6 +25,14 @@ const paths={
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
  person:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/>'
 };
-export function icon(name,cls=''){return `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.spark}</svg>`;}
-export const troopIcon=type=>icon({warrior:'swords',archer:'bow',giant:'shield'}[type]);
-export function stars(n=0){return Array.from({length:3},(_,i)=>icon('star',i<n?'earned':'unearned')).join('');}
+const buttonArt={battle:0,raid:1,build:2,collect:3,village:4,army:5,campaign:6,goals:7};
+const fallbackName={battle:'swords',raid:'trophy',build:'hammer',collect:'gold',village:'castle',army:'swords',campaign:'flag',goals:'flag',citizens:'person',builders:'hammer'};
+function lineIcon(name,cls=''){return `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.spark}</svg>`;}
+export function icon(name,cls=''){
+ const line=lineIcon(fallbackName[name]||name,cls);
+ if(name in buttonArt)return paintedIcon('buttons',buttonArt[name],line,cls);
+ if(name==='citizens'||name==='builders')return paintedIcon('panels',name==='citizens'?0:1,line,cls);
+ return line;
+}
+export const troopIcon=type=>paintedIcon('troops',Math.max(0,['warrior','archer','giant'].indexOf(type)),lineIcon({warrior:'swords',archer:'bow',giant:'shield'}[type]));
+export function stars(n=0){return Array.from({length:3},(_,i)=>paintedIcon('panels',i<n?2:3,lineIcon('star',i<n?'earned':'unearned'),i<n?'earned':'unearned')).join('');}

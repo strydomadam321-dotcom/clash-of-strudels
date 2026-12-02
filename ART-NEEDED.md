@@ -28,3 +28,8 @@ Current automated result: 37 suites passing. Root is still completing full manua
 
 
 Latest 1 December update: Archer Fence now has successful generated full-wall and integrated corner sprite sets, including half-health and wall collapse frames. Procedural crossbow fallback removed. See ARCHER-FENCE-REPLACEMENT-ART.md; older fallback-needed notes are superseded.
+
+
+## Completed 3 December 2026 — Giant Lodge
+
+The unique Giant Lodge is now generated and wired, including matching half-health geometry, fixed ground registration, UI card export, loading readiness and existing timber debris. This supersedes the older still-needed Giant Lodge section. See UI-ART.md for exact prompts and validation. Other buildings/walls and the removed atmosphere effects were preserved.

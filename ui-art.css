@@ -1,0 +1,36 @@
+/* Painted icons keep their original SVG beneath them until their atlas loads. */
+.icon-art{display:inline-block;position:relative;width:24px;height:24px;flex:none;vertical-align:middle;line-height:0}
+.icon-art>.icon{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0!important}
+.icon-paint{position:absolute;inset:0;background-position:var(--art-x) var(--art-y);background-repeat:no-repeat;opacity:0;pointer-events:none}
+.art-troops>.icon-paint{background-image:url(assets/troop-portraits.png);background-size:300% 100%}
+.art-buttons>.icon-paint{background-image:url(assets/button-icons.png);background-size:400% 200%}
+.art-panels>.icon-paint{background-image:url(assets/panel-icons.png);background-size:400% 100%}
+.ui-troops-ready .art-troops>.icon,.ui-buttons-ready .art-buttons>.icon,.ui-panels-ready .art-panels>.icon{opacity:0}
+.ui-troops-ready .art-troops>.icon-paint,.ui-buttons-ready .art-buttons>.icon-paint,.ui-panels-ready .art-panels>.icon-paint{opacity:1}
+.unit-face>.icon-art,.troop-icon>.icon-art{width:100%;height:100%;display:block}
+.attack-button>span>.icon-art,.attack-button>.icon-art,.hud-build-button>.icon-art{width:38px;height:38px}
+.nav-tabs .icon-art{width:26px;height:26px}
+.collect-button>.icon-art{width:26px;height:26px}
+.stars>.icon-art{width:26px;height:26px;filter:none}
+.result-stars>.icon-art{width:68px;height:68px}
+.builder-icon>.icon-art{width:32px;height:32px}
+.panel-heading h2>.icon-art{width:27px;height:27px;margin-right:5px}
+.left-rail .panel-heading{gap:5px}
+.left-rail .panel-heading h2{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:15px}
+.left-rail .panel-heading h2>.icon-art{width:23px;height:23px;margin:0}
+.left-rail .panel-heading h2:after{display:none}
+.modal:has(.result){width:min(850px,calc(100vw - 32px))}
+.result .stats-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.result-stars{margin-bottom:18px}
+#population-overview>.icon-art{width:31px;height:31px}
+.pvp-troop>span:first-child{display:flex;align-items:center;gap:6px}
+.pvp-troop .icon-art{width:34px;height:34px}
+.building-art.giant-lodge-art{background-image:url(assets/giant-lodge-ui.png)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;filter:none!important}
+.ui-title-ready #loading-screen,.ui-title-ready .auth-backdrop{background:linear-gradient(#10232c66,#10232caa),url(assets/bg-title.jpg) center/cover no-repeat}
+.ui-title-ready .loading-horizon{display:none}
+.ui-guide-ready .guide-backdrop:not(.auth-backdrop),.ui-guide-ready .modal-backdrop[data-scene="guide"]{background:linear-gradient(#162b3266,#142b36b3),url(assets/bg-guide.jpg) center/cover no-repeat}
+.ui-journey-ready .journey-overlay{background:linear-gradient(#142d3d88,#10222ed9),url(assets/bg-journey.jpg) center/cover no-repeat}
+.ui-victory-ready .modal-backdrop[data-scene="victory"],.ui-victory-ready .modal-backdrop:has(.result[data-outcome="victory"]){background:linear-gradient(#152a354d,#142b3699),url(assets/bg-victory.jpg) center/cover no-repeat}
+.ui-defeat-ready .modal-backdrop[data-scene="defeat"],.ui-defeat-ready .modal-backdrop:has(.result[data-outcome="defeat"]){background:linear-gradient(#232a3659,#192633aa),url(assets/bg-defeat.jpg) center/cover no-repeat}
+@media(max-width:760px){.attack-button>span>.icon-art,.attack-button>.icon-art,.hud-build-button>.icon-art{width:30px;height:30px}.nav-tabs .icon-art{width:23px;height:23px}.collect-button>.icon-art{width:22px;height:22px}.result-stars>.icon-art{width:55px;height:55px}}
+@media(max-width:760px){.left-rail .panel-heading h2{font-size:13px;gap:3px}.left-rail .panel-heading h2>.icon-art{width:17px;height:17px}.result .stats-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}
