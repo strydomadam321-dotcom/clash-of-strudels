@@ -7,7 +7,7 @@ export const BUILDINGS = {
   barracks:{name:'Warrior Barracks',description:'Houses and trains Warriors. Each home shelters 12 Warriors and cannot be upgraded. Needs an assigned attendant.',cost:600,resource:'gold',size:2,max:2,hp:900,time:12,icon:'swords',role:'warrior'},
   archerlodge:{name:'Archer Lodge',description:'Houses and trains Archers. Each home shelters 8 Archers and cannot be upgraded. Needs an assigned attendant.',cost:650,resource:'gold',size:2,max:2,hp:800,time:12,icon:'bow',role:'archer'},
   gianthall:{name:'Giant Lodge',description:'Houses and trains Giants. Each home shelters two Giants and cannot be upgraded. Needs an assigned attendant.',cost:800,resource:'gold',size:2,max:2,hp:1100,time:14,icon:'shield',role:'giant'},
-  cannon:{name:'Cannon',description:'A powerful defense against ground attacks.',cost:450,resource:'gold',size:2,max:4,hp:1000,time:10,damage:24,range:.22,icon:'target'},
+  cannon:{name:'Cannon',description:'A powerful defence against ground attacks.',cost:450,resource:'gold',size:2,max:4,hp:1000,time:10,damage:24,range:.22,icon:'target'},
   archertower:{name:'Archer Tower',description:'Watch over your village with long-range arrows.',cost:650,resource:'gold',size:2,max:3,hp:800,time:12,damage:18,range:.3,icon:'tower'},
   storage:{name:'Treasury',description:'Increases storage capacity.',cost:500,resource:'gold',size:2,max:3,hp:1000,time:10,icon:'chest'},
   wall:{name:'Wall',description:'Enclose your village in one linked border with a closed gate. Upgrade or repair its shared wall health.',cost:50,resource:'gold',size:1,max:1,hp:300,time:4,icon:'wall'}
@@ -15,7 +15,7 @@ export const BUILDINGS = {
 export const TROOPS = {
   warrior:{name:'Warrior',description:'A fearless sword fighter. Fast, dependable, and ready for the front line.',cost:60,time:3,hp:180,damage:32,speed:.095,range:.045,icon:'swords',color:'#f4b15b',space:1},
   archer:{name:'Archer',description:'A nimble sharpshooter who strikes from a safe distance.',cost:80,time:4,hp:100,damage:26,speed:.085,range:.18,icon:'bow',color:'#d890ee',space:1},
-  giant:{name:'Giant',description:'A mighty defender-breaker with exceptional health. Targets defenses first and smashes the walls of other players.',cost:180,time:7,hp:650,damage:48,speed:.052,range:.055,icon:'shield',color:'#80bdc4',space:3}
+  giant:{name:'Giant',description:'A mighty defender-breaker with exceptional health. Targets defences first and smashes the walls of other players.',cost:180,time:7,hp:650,damage:48,speed:.052,range:.055,icon:'shield',color:'#80bdc4',space:3}
 };
 // Owner decision: Giants are the wall breakers of player raids, where walls fight at full strength.
 export const GIANT_WALL_BOOST=35;
@@ -27,7 +27,7 @@ export const CAMPAIGN = [
   {id:0,name:'Goblin Outpost',region:'Whispering Woods',description:'A small goblin camp at the edge of the forest.',difficulty:'Easy',gold:750,elixir:500,trophies:15,power:1},
   {id:1,name:'Thornwood Camp',region:'Whispering Woods',description:'Bandit raiders and goblin scouts hold the woodland road. Bring a few archers.',difficulty:'Easy',gold:1100,elixir:750,trophies:20,power:1.25},
   {id:2,name:'Ironridge Fort',region:'The Northern Reach',description:'Orc enforcers and hired bandits guard a rich mountain treasury. Giants will lead the way.',difficulty:'Medium',gold:1800,elixir:1200,trophies:30,power:1.6},
-  {id:3,name:'Crimson Keep',region:'The Northern Reach',description:'An undead legion and its hired allies hold a stronghold with overlapping defenses.',difficulty:'Hard',gold:2800,elixir:1900,trophies:45,power:2},
+  {id:3,name:'Crimson Keep',region:'The Northern Reach',description:'An undead legion and its hired allies hold a stronghold with overlapping defences.',difficulty:'Hard',gold:2800,elixir:1900,trophies:45,power:2},
   {id:4,name:'The Ashen Citadel',region:'Dragonfall Peaks',description:'Orcs, restless skeletons, and frontier raiders have united. The final camp. Bring everything.',difficulty:'Epic',gold:4500,elixir:3000,trophies:75,power:2.5}
 ];
 export const STARTER_BUILDINGS=['townhall','cottage','builderhut','goldmine','elixir','storage','barracks','archerlodge','gianthall','cannon','archertower','wall'];
@@ -103,7 +103,7 @@ export const TUTORIAL = [
   {title:'Assign an archery master',text:'Assign one civilian to the Archer Lodge. Without an attendant it cannot recruit archers.',action:'assign',type:'archerlodge',required:1,target:'staff'},
   {title:'Build the Giant Lodge',text:'Build the Giant Lodge. Giants take three spaces each, so this hall shelters fewer, mightier soldiers.',action:'build',type:'gianthall',target:'build'},
   {title:'Assign a giant keeper',text:'Assign one civilian to the Giant Lodge so it can train giants.',action:'assign',type:'gianthall',required:1,target:'staff'},
-  {title:'A strong first defense',text:'Build a Cannon. It needs an operator just like a mine needs a worker.',action:'build',type:'cannon',target:'build'},
+  {title:'A strong first defence',text:'Build a Cannon. It needs an operator just like a mine needs a worker.',action:'build',type:'cannon',target:'build'},
   {title:'Crew your cannon',text:'Assign one citizen to operate the Cannon. A red alert identifies any unstaffed working building.',action:'assign',type:'cannon',required:1,target:'staff'},
   {title:'Build an Archer Tower',text:'Construct an Archer Tower to add long-range protection.',action:'build',type:'archertower',target:'build'},
   {title:'Assign the watchkeeper',text:'Assign one citizen to the Archer Tower. Your village overview shows workers, available citizens and housing.',action:'assign',type:'archertower',required:1,target:'staff'},
@@ -237,7 +237,7 @@ export class Game {
     const roster=this.defenseRoster(staying),warnings=[];
     if(roster.space===0)warnings.push('No soldiers will stay home. Your village will be undefended.');
     else if(roster.space<this.homeDefenseCapacity()/4)warnings.push('Very few soldiers will stay home to defend.');
-    if(roster.overflow>0)warnings.push(`${roster.overflow} space of staying soldiers exceeds your ${roster.capacity}-space home defense and will stand off duty.`);
+    if(roster.overflow>0)warnings.push(`${roster.overflow} space of staying soldiers exceeds your ${roster.capacity}-space home defence and will stand off duty.`);
     return{ok:!errors.length,errors,warnings,taking:out,staying,available:clone(army),takingSpace,capacity,defense:roster};
   }
   // Home defenders fill the defense cap in role order. Defenders who die stay dead (owner decision).
@@ -686,7 +686,9 @@ export class Game {
     if(b.pvp)return this.finishPvp();
     const win=!!b.objective,spoils=win?this.objectiveSpoils():null,structures=b.buildings.filter(v=>v.dead||v.broken).length,lf=b.lootFraction??1,per=Math.round(b.enemy.gold*lf*STRUCTURE_REWARD),perE=Math.round(b.enemy.elixir*lf*STRUCTURE_REWARD);
     const gold=b.cashedOut?spoils.leave.gold:structures*per,elixir=b.cashedOut?spoils.leave.elixir:structures*perE,trophies=win?Math.round(b.enemy.trophies*b.stars/3):0;
-    if(!win&&TUTORIAL[this.state.tutorial]?.action==='battle')this.state.tutorialLost=true;else if(win)this.state.tutorialLost=false;
+    if(!win&&b.deployed>0&&TUTORIAL[this.state.tutorial]?.action==='battle')this.state.tutorialLost=true;else if(win)this.state.tutorialLost=false;
+    // Soldiers still standing march home, whether the raid was won, lost or called off. Only the fallen are gone.
+    for(const u of b.units)if(!u.dead)this.state.army[u.type]=(this.state.army[u.type]||0)+1;
     this.gain('gold',gold);this.gain('elixir',elixir);this.state.trophies+=trophies;if(win){(this.state.camps||(this.state.camps={}))[b.enemy.id]={broken:true,drainedAt:Date.now()};this.state.stats.wins++;this.state.completed[b.enemy.id]=Math.max(this.state.completed[b.enemy.id]||0,b.stars);this.addXP(100+b.stars*30);}
     b.status='finished';b.phase='result';b.paused=false;b.result={win,gold,elixir,trophies,stars:b.stars,destruction:b.destruction,objective:win,choice:b.objective?.choice||null,cashedOut:!!b.cashedOut,forfeited:!!b.forfeited,structures,survivors:b.units.filter(u=>!u.dead).length,civilians:this.civilianStats(),lootFraction:b.lootFraction??1,wallBroken:!!b.wall?.dead};if(win)this.progress('battle');this.save();this.event('battleEnd',{result:b.result});this.notify();}
   finishPvp(){const b=this.battle,win=!!b.objective,mined=this.minedLoot(),structures=b.buildings.filter(v=>v.dead||v.broken).length;

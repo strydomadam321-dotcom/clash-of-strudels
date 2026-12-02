@@ -200,6 +200,9 @@ h1,h2,h3,h4,.panel-heading h2,.modal-header h2,.tutorial-copy h3,.guide-name,.gu
 /* Match the other guides' waist-up portrait scale while retaining the full-body PNG. */
 .guide-art.welix{background-size:auto 175%;background-position:center top}.guide-art-stage>.guide-art.welix{background-size:auto 180%;background-position:center top}
 
+/* Guide advice after a lost practice raid. */
+.loss-advice{display:flex;gap:14px;align-items:center}.loss-advice .guide-art{display:block;flex:0 0 auto;width:74px;height:112px;border:3px solid #243641;border-radius:8px;background-color:#2b4f48;background-repeat:no-repeat}.loss-advice .guide-art:not(.welix){background-size:cover;background-position:top center}.loss-advice .help-text{margin:0}
+
 /* Village goal progress bars (they are spans, so they need a block size to show as bars). */
 .quest .progress{display:block;height:6px;margin-top:6px;overflow:hidden}.quest .progress>i{display:block;height:100%}
 

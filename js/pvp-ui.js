@@ -149,6 +149,7 @@ export function createPvp(deps){
     if(current.view&&game.battle===current.view.battle){game.battle=null;game.notify();deps.leaveBattle();}
     poll();
   }
+  function underAttack(){return !!warned;}
   function watchMarkup(b){
     const name=escape(watch?.attacker||b.enemy.name),waitingTroops=Object.values(b.available).reduce((a,n)=>a+n,0);
     return `<div class="battle-hud"><button class="secondary" data-pvp="leave-watch">${icon('castle')} Back to village</button>${raidBadge('Your village')}<div class="battle-stats"><span>${icon('clock')} ${b.phase==='combat'?`${Math.ceil(b.timeLeft)}s`:'Clock paused'}</span><strong>${b.destruction}%</strong><span class="stars">${deps.stars(b.stars)}</span></div></div><div class="pvp-watch-note">Watching live · ${name} has ${waitingTroops} troops still to place</div>`;
@@ -225,5 +226,5 @@ export function createPvp(deps){
   setInterval(poll,2000);
   setInterval(tick,250);
   setInterval(actions,700);
-  return{open,click,actions,finished,abandon,poll,watchMarkup};
+  return{open,click,actions,finished,abandon,poll,watchMarkup,underAttack};
 }

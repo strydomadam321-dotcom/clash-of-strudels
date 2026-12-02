@@ -800,3 +800,13 @@ Exact successful and superseded prompts, source paths, export dimensions/budgets
 - Phones (760px and under): the profile badge shows again with Settings beside it (it was under the Citizens card); bottom tabs no longer overlap To battle or Build; Raid players steps aside while the Build menu or a building card is open; Collect all stays visible and moves under the resources then.
 - Checked on a progressed muted QA save, not a fresh tutorial replay. New test: development-tests/test-storage-full.mjs.
 - Open questions for the owner (not changed): practice camps consume every deployed troop although the Town Hall pop-up says survivors return; shield timer and Raid active badge are hidden on phones; higher wall tiers' card picture is still stone; full military homes still show a price for a third.
+
+
+## 3 December 2026 - practice survivors, loss advice, raid lock on camps, Defence spelling
+
+- Owner decision: soldiers still standing come home from practice camps (win, loss, retreat or time out). Only the fallen are gone. Replaces the older "deployed troops are consumed" behaviour and wording.
+- After a lost practice raid with at least one soldier placed, the guide shows an advice pop-up naming the army homes still buyable. It highlights and locks nothing. During the tutorial the existing guide card covers this; scouting and leaving no longer counts there.
+- Practice camps cannot be entered while another player's raid warning or raid is running (client check, pvpUI.underAttack).
+- User-facing spelling is "defence"; code identifiers keep "defense".
+- Not changed: a page reload during a practice raid still loses the soldiers already placed; attacking another player is not blocked while under raid.
+- New test: development-tests/test-practice-survivors.mjs.
