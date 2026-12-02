@@ -17,6 +17,7 @@ const click=id=>listeners.get('click')({target:{closest:()=>({id,dataset:{}})}})
 click('settings');assert.match(writes.get('#modal-root'),/id="open-terminal"/);assert.doesNotMatch(writes.get('#modal-root'),/Export|JSON|export-save/);
 assert.match(writes.get('#modal-root'),/id="account-login"/);assert.doesNotMatch(writes.get('#modal-root'),/account-logout|Reset progress|reset-game/);
 ctx.authUser={name:'Tester'};click('settings');assert.match(writes.get('#modal-root'),/id="account-logout"/);assert.doesNotMatch(writes.get('#modal-root'),/account-login/);ctx.authUser=null;click('settings');
+assert.match(writes.get('#modal-root'),/id="open-neon">Go to Neon AI/);ctx.window={open:(...args)=>{ctx.opened=args;}};click('open-neon');assert.deepEqual([...ctx.opened],['https://freestudyresources.org/','_blank','noopener']);
 click('open-terminal');assert.equal(ctx.modalType,'terminal');assert.match(writes.get('#modal-root'),/textarea id="terminal-input" aria-label="Terminal input"/);assert(focused>0);
 const input=node('#terminal-input');input.value='process.exit()\n<script>alert(1)</script>\nrm -rf /';const before=saved;
 vm.runInContext(section("document.addEventListener('input',e=>{if(e.target.id==='master-volume'",'\n'),ctx);

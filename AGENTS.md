@@ -511,3 +511,9 @@ All ten were reviewed side by side at512px and48px. Actual Profile picker on mut
 ## 2 December 2026 - chosen icon on the top-left badge
 
 renderBadge() in js/main.js puts the selected profile icon on the top-left village badge (plain shield until art loads); updates when cycling in the Profile menu.
+
+
+## 2 December 2026 - support link and more terminal commands
+
+- Settings, bottom right: Support row with Go to Neon AI (https://freestudyresources.org/, new tab) for support and bug tickets.
+- Terminal: `$sudo give|remove gold|elixir|gems <amount>`; remove stops at zero.

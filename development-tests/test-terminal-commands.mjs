@@ -7,9 +7,13 @@ for(const text of ['hello','rm -rf /','process.exit()',''])assert.equal(g.comman
 assert(g.command('$sudo give gold 5k').ok);assert.equal(g.state.gold,5000);
 assert(g.command('sudo give elixr 2M').ok);assert.equal(g.state.elixir,2000000);
 assert(g.command('$sudo give gold 1.5k').ok);assert.equal(g.state.gold,6500);
-for(const bad of ['$sudo give gems 5','$sudo give gold -5','$sudo give gold lots','$sudo give gold','$sudo reboot'])assert.equal(g.command(bad).ok,false,bad);
+for(const bad of ['$sudo give wood 5','$sudo remove gold -5','$sudo remove gold','$sudo remove trophies 5','$sudo give gold -5','$sudo give gold lots','$sudo give gold','$sudo reboot'])assert.equal(g.command(bad).ok,false,bad);
 assert(g.command('$sudo give gold 50b').ok);assert.equal(g.state.gold,MAX_RESOURCE);
 g.gain('gold',100);g.gain('elixir',100);assert.equal(g.state.gold,MAX_RESOURCE,'Later income must not trim a gifted wallet');assert.equal(g.state.elixir,2000000);
+assert(g.command('$sudo give gems 25').ok);assert.equal(g.state.gems,25);
+assert(g.command('$sudo remove gems 10').ok);assert.equal(g.state.gems,15);
+assert(g.command('$sudo remove gems 1k').ok);assert.equal(g.state.gems,0,'Never below zero');assert(g.command('$sudo remove gems 1').ok);assert.equal(g.state.gems,0);
+assert(g.command('$sudo remove gold 500m').ok);assert.equal(g.state.gold,MAX_RESOURCE-500e6);assert(g.command('sudo remove elixr 99b').ok);assert.equal(g.state.elixir,0);
 for(const guide of ['rowan','strudel','welix']){saves.clear();g=new Game();g.chooseGuide(guide);g.setVillageName('Skipper');let events=0;g.onEvent(()=>events++);
   const r=g.command('$sudo skip-tutorial');assert(r.ok,r.message);assert.equal(g.state.tutorial,TUTORIAL.length);assert.deepEqual(g.missingStarterBuildings(),[]);
   assert(g.settlementReady());for(const [t,n] of Object.entries(STARTER_ARMY))assert(g.state.army[t]>=n);assert(events<=1,'No burst of build events');

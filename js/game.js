@@ -336,14 +336,16 @@ export class Game {
     const parts=String(line).trim().replace(/^\$\s*/,'').split(/\s+/);if(parts[0].toLowerCase()!=='sudo')return null;
     const verb=(parts[1]||'').toLowerCase();
     if(verb==='skip-tutorial'&&parts.length===2)return this.finishTutorial();
-    if(verb==='give'){
-      const resource={gold:'gold',elixir:'elixir',elixr:'elixir'}[(parts[2]||'').toLowerCase()],m=/^(\d+(?:\.\d+)?)([kmb])?$/i.exec((parts[3]||'').replace(/,/g,''));
+    if(verb==='give'||verb==='remove'){
+      const resource={gold:'gold',elixir:'elixir',elixr:'elixir',gem:'gems',gems:'gems'}[(parts[2]||'').toLowerCase()],m=/^(\d+(?:\.\d+)?)([kmb])?$/i.exec((parts[3]||'').replace(/,/g,''));
       const amount=m?Math.floor(Number(m[1])*({k:1e3,m:1e6,b:1e9}[(m[2]||'').toLowerCase()]||1)):0;
-      if(!resource||amount<1||parts.length!==4)return this.result(false,'Usage: $sudo give gold|elixir amount (for example 500, 5k, 2m)');
-      const before=this.state[resource];this.state[resource]=Math.max(before,Math.min(MAX_RESOURCE,before+amount));this.save();this.notify();
-      const added=this.state[resource]-before;return this.result(true,added?`Added ${added.toLocaleString('en-US')} ${resource}.`:`You already hold the most ${resource} possible.`);
+      if(!resource||amount<1||parts.length!==4)return this.result(false,`Usage: $sudo ${verb} gold|elixir|gems amount (for example 500, 5k, 2m)`);
+      const before=this.state[resource]||0;this.state[resource]=verb==='give'?Math.max(before,Math.min(MAX_RESOURCE,before+amount)):Math.max(0,before-amount);this.save();this.notify();
+      const change=Math.abs(this.state[resource]-before);
+      if(!change)return this.result(true,verb==='give'?`You already hold the most ${resource} possible.`:`You have no ${resource} to remove.`);
+      return this.result(true,`${verb==='give'?'Added':'Removed'} ${change.toLocaleString('en-US')} ${resource}.`);
     }
-    return this.result(false,'Unknown command. Try $sudo give gold 5k or $sudo skip-tutorial');
+    return this.result(false,'Unknown command. Try $sudo give gold 5k, $sudo remove gems 10 or $sudo skip-tutorial');
   }
   // Skipping hands over what the tutorial would have left you with: the starter buildings, staff, a small army and some savings.
   finishTutorial(){
