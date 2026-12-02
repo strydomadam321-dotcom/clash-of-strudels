@@ -651,3 +651,8 @@ Loading and sign-in screens use assets/logo-180.png. state.avatar (1..10, random
 Built-in ImageGen produced one transparent sheet per the owner's single-sheet instruction. Exported assets/avatars/avatar-01.png through avatar-10.png in the requested order. Each512×512 RGBA icon has transparent margins, a matching gold/slate shield, common424×471 bounds and upper-left lighting. AVATAR-ART.md saves the exact prompt, references, emblem order and export details. The unmodified sheet, reproducible splitter, manifest and512px/48px review sheets are locally archived in assets/source-archive/2026-12-02-avatars/ (Git-ignored by existing policy).
 
 All ten were reviewed side by side at512px and48px. Actual Profile picker on muted disposable127.0.0.1:5180 cycled1→10→1 with no console errors. All53 automated suites passed; image dimensions, alpha margins/interiors and uniqueness were checked. No game code, owner saves or other art changed. SHA256SUMS.txt includes the final icons and updated documentation. Only these assets/docs/checksums are staged for commit/push; secrets and saves remain excluded. Push outcome is reported separately in the task response.
+
+
+## 2 December 2026 - chosen icon on the top-left badge
+
+renderBadge() in js/main.js puts the selected profile icon on the top-left village badge (plain shield until art loads); updates when cycling in the Profile menu.

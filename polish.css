@@ -42,3 +42,8 @@ button.soft-off:hover{background:inherit}
 .avatar-step{width:40px;height:40px;padding:0;display:grid;place-items:center}
 .avatar-step .icon{width:18px;height:18px}
 .avatar-step[data-avatar-step="-1"] .icon{transform:rotate(180deg)}
+
+/* Chosen profile icon on the top-left badge */
+.profile .avatar.has-art{background:none;border:0;box-shadow:none;border-radius:0;width:44px;height:46px;display:grid;place-items:center}
+.profile .avatar.has-art img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+@media (max-width:760px){.profile .avatar.has-art{width:34px;height:36px}}

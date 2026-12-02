@@ -432,7 +432,9 @@ let accountRemote=null;
 function avatarSrc(n){return `assets/avatars/avatar-${String(n).padStart(2,'0')}.png`;}
 function readyAvatars(){return avatarArt.map((img,i)=>img.complete&&img.naturalWidth?i+1:0).filter(Boolean);}
 function profileCrest(){const ready=readyAvatars();if(!ready.length)return `<div class="profile-crest">${icon('castle')}</div>`;const n=ready.includes(game.state.avatar)?game.state.avatar:ready[0],arrow=(step,label)=>ready.length>1?`<button class="secondary avatar-step" data-avatar-step="${step}" aria-label="${label}">${icon('chevron')}</button>`:'';return `<div class="avatar-picker">${arrow(-1,'Previous icon')}<img class="profile-avatar" src="${avatarSrc(n)}" alt="Profile icon ${n}">${arrow(1,'Next icon')}</div>`;}
-function stepAvatar(step){const ready=readyAvatars();if(!ready.length)return;const i=Math.max(0,ready.indexOf(game.state.avatar));game.state.avatar=ready[(i+step+ready.length)%ready.length];game.save();showProfile();}
+// The top-left village badge wears the chosen profile icon; the plain shield stays until the art has loaded.
+function renderBadge(){const el=$('.profile .avatar'),ready=readyAvatars();if(!el||!ready.length)return;const n=ready.includes(game.state.avatar)?game.state.avatar:ready[0];el.classList.add('has-art');el.innerHTML=`<img src="${avatarSrc(n)}" alt="">`;}
+function stepAvatar(step){const ready=readyAvatars();if(!ready.length)return;const i=Math.max(0,ready.indexOf(game.state.avatar));game.state.avatar=ready[(i+step+ready.length)%ready.length];game.save();renderBadge();showProfile();}
 function showProfile(){modal(villageName(),'PROFILE',`<div class="profile-summary">${profileCrest()}<h3>Level ${game.state.level}</h3><p>${authUser?`Signed in as ${escapeText(authUser.name)}`:'Playing as a guest'}</p>${authUser?'<button class="secondary" id="account-logout" data-account-logout>Log out</button>':''}</div><div class="stats-grid">${[['Trophies',game.state.trophies],['Buildings',game.state.buildings.length],['Experience',game.state.xp]].map(([k,v])=>`<div class="stat"><span>${k}</span><strong>${fmt(v)}</strong></div>`).join('')}</div>`,'','profile');}
 // Signing out saves the village to the account one last time, ends the session and clears this device. The progress lives on the server until the player signs back in.
 async function signOutAndWipe(){if(game.battle){toast('Finish the raid before logging out.',false);return;}if(game.state.guide&&game.state.villageNamed){if(syncOff||game.state.accountId!==authUser?.id){toast('This village is not saved to your account yet. Reload the page, then log out.',false);return;}if(!await pushVillage(syncVersion)){toast('Could not save your village to your account. Check your connection and try again.',false);return;}}try{await fetch('/api/logout',{method:'POST'});}catch{toast('Could not log out. Check your connection and try again.',false);return;}game.save=()=>{};try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem('emberfall-village-v3');}catch{}location.reload();}
@@ -465,7 +467,7 @@ setInterval(()=>{if(bootReady&&!gateDismissed&&authGateDue())showAuth('gate');},
 setInterval(()=>{if(authUser&&!syncOff&&bootReady&&!game.battle&&game.state.accountId===authUser.id)pushVillage(syncVersion);},45000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&authUser&&!syncOff&&bootReady&&!game.battle&&game.state.accountId===authUser.id)pushVillage(syncVersion);});
 refreshAccount();
-const avatarArt=Array.from({length:AVATAR_COUNT},(_,i)=>{const img=new Image();img.onload=()=>{if(modalType==='profile')showProfile();};img.src=avatarSrc(i+1);return img;});
+const avatarArt=Array.from({length:AVATAR_COUNT},(_,i)=>{const img=new Image();img.onload=()=>{renderBadge();if(modalType==='profile')showProfile();};img.src=avatarSrc(i+1);return img;});
 
 const compactVillage=matchMedia('(max-width:760px)');
 $('.left-rail').classList.add('collapsed');
