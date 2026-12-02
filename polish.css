@@ -106,3 +106,4 @@ button.quest-count{border:0;cursor:pointer;font:inherit;color:inherit}
 #raid-warning button{pointer-events:auto}
 #raid-warning button[hidden]{display:none}
 .pvp-watch-note{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:11px 18px;border-radius:10px;background:#26343fee;border:3px solid #17222b;color:#e8f1f6;font-weight:800;font-size:12px;text-align:center;max-width:92vw}
+.pvp-actions{display:grid;gap:8px;width:100%}

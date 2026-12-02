@@ -579,3 +579,10 @@ All55 automated suites passed. Live muted disposable5180 verified locked art and
 
 - Owner request: every raid shield and wait (6 h shield, 24 h same-attacker, 10 min cancel) was cleared once at server start (cos_meta key clear-waits-2026-12-02). Finished raids are marked data.waitsCleared and stay in the defence log; later raids set waits as before.
 - To clear again, add a new marker key in server/store.cjs.
+
+
+## 2 December 2026 - raid logs button
+
+- The village list no longer shows the raid log inline. A green Raid logs button sits above Refresh list (same size) and opens the past raids, with Back to villages.
+- Reported: extra cottages not adding beds. Not reproduced (10/14 to 10/18 on screen, a settler arrived after two minutes; 22 beds with three cottages in the engine, kept after reload). No code change.
+- The tutorial assigns exactly 10 citizens (2 builders and 8 workplaces), the same as the founders.

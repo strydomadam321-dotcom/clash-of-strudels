@@ -21,7 +21,8 @@ export function createPvp(deps){
   const count=n=>fmt(Math.floor(n));
   const face=n=>`assets/avatars/avatar-${pad(Number(n)||1)}.png`;
   const timeLeft=until=>`<b data-until="${Math.round(until)}">${clockText(until-Date.now())}</b>`;
-  const historyMarkup=()=>log.length?`<h3 class="pvp-heading">Raid log</h3><div class="pvp-log">${log.map(e=>`<div class="pvp-log-row"><strong>${e.attack?'You raided':'Raided by'} ${escape(e.other)}</strong><span>${e.win?'Town Hall broken':'Held'} · ${e.destruction}% · ${e.attack?'+':'−'}${count(e.gold)} gold, ${e.attack?'+':'−'}${count(e.elixir)} elixir</span></div>`).join('')}</div>`:'';
+  const historyMarkup=()=>log.length?`<div class="pvp-log">${log.map(e=>`<div class="pvp-log-row"><strong>${e.attack?'You raided':'Raided by'} ${escape(e.other)}</strong><span>${e.win?'Town Hall broken':'Held'} · ${e.destruction}% · ${e.attack?'+':'−'}${count(e.gold)} gold, ${e.attack?'+':'−'}${count(e.elixir)} elixir</span></div>`).join('')}</div>`:'<p class="help-text">No raids yet.</p>';
+  const renderLogs=()=>modal('Raid logs','PLAYER RAIDS',historyMarkup(),'<button class="secondary full" data-pvp="back">Back to villages</button>','pvp-logs');
   const plain=(title,text,footer='')=>modal(title,'PLAYER RAIDS',`<p class="help-text">${text}</p>`,footer,'pvp');
 
   function autoFill(){taking={warrior:0,archer:0,giant:0};let room=game.expeditionCapacity();for(const k of['giant','warrior','archer']){const n=Math.min(game.state.army[k]||0,Math.floor(room/TROOPS[k].space));taking[k]=n;room-=n*TROOPS[k].space;}}
@@ -46,7 +47,7 @@ export function createPvp(deps){
   const villageRow=v=>`<div class="pvp-village${v.status==='ready'?'':' unavailable'}" data-ui-key="village-${v.id}"><img src="${face(v.avatar)}" alt=""><div><h3>${escape(v.name)}</h3><p>Town Hall ${v.townHall} · ${icon('gold')} ${count(v.loot.gold)} · ${icon('elixir')} ${count(v.loot.elixir)}</p>${v.status==='ready'?'':`<small>${REASON[v.status]||'Unavailable'} ${v.until?timeLeft(v.until):''}</small>`}</div>${v.status==='ready'?`<button class="primary" data-pvp="pick" data-id="${v.id}" ${canAttack?'':'disabled'}>${icon('swords')} Raid</button>`:''}</div>`;
   function renderList(){
     const ready=list.filter(v=>v.status==='ready'),other=list.filter(v=>v.status!=='ready');
-    modal('Raid other players','PLAYER RAIDS',`${shieldUntil>Date.now()?`<p class="pvp-shield-line">${icon('shield')} Your village is shielded for ${timeLeft(shieldUntil)}</p>`:''}${canAttack?'':'<p class="help-text">Rebuild your ruined starter buildings before you can raid.</p>'}<h3 class="pvp-heading">Ready to raid (${ready.length})</h3><div class="pvp-scroll">${ready.map(villageRow).join('')||'<p class="help-text">No village is open to you right now.</p>'}</div><h3 class="pvp-heading">Unavailable (${other.length})</h3><div class="pvp-scroll">${other.map(villageRow).join('')||'<p class="help-text">Nobody is waiting.</p>'}</div>${historyMarkup()}`,'<button class="secondary full" data-pvp="refresh">Refresh list</button>','pvp-list');
+    modal('Raid other players','PLAYER RAIDS',`${shieldUntil>Date.now()?`<p class="pvp-shield-line">${icon('shield')} Your village is shielded for ${timeLeft(shieldUntil)}</p>`:''}${canAttack?'':'<p class="help-text">Rebuild your ruined starter buildings before you can raid.</p>'}<h3 class="pvp-heading">Ready to raid (${ready.length})</h3><div class="pvp-scroll">${ready.map(villageRow).join('')||'<p class="help-text">No village is open to you right now.</p>'}</div><h3 class="pvp-heading">Unavailable (${other.length})</h3><div class="pvp-scroll">${other.map(villageRow).join('')||'<p class="help-text">Nobody is waiting.</p>'}</div>`,'<div class="pvp-actions"><button class="primary full" data-pvp="logs">Raid logs</button><button class="secondary full" data-pvp="refresh">Refresh list</button></div>','pvp-list');
   }
   function renderTarget(){
     if(!target)return;
@@ -204,6 +205,8 @@ export function createPvp(deps){
     const what=button.dataset.pvp;
     if(what==='open')return open();
     if(what==='refresh')return loadList();
+    if(what==='logs')return renderLogs();
+    if(what==='back')return renderList();
     if(what==='pick'){target=list.find(v=>v.id===button.dataset.id);autoFill();return renderTarget();}
     if(what==='start')return start();
     if(what==='cancel')return abandon();
