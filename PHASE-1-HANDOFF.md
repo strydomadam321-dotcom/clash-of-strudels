@@ -758,3 +758,9 @@ All55 automated suites passed. Live muted disposable5180 verified locked art and
 - The break times above used only one cannon and one tower. With 5 cannons and 4 towers (level 5) in corners and on edges, the 24/16/4 army breaks Timber 5 s, Stone 11 s, Reinforced 19 s, but NOT Barbed (24% left) or Archer Fence (39% left), so 'every tier can fall' is wrong for a well defended village. 14/10/2 no longer breaks Reinforced.
 - Same village, 24/16/4: x50 breaks Barbed 18 s (raid still lost), Fence holds 15%; x70 breaks Barbed 14 s and Fence 17 s (Fence raid still lost). Owner decided on 2 December to keep 35.
 - Method: nine landing plans, whole army at once, best plan counted.
+
+
+## 2 December 2026 - village badge and raid button colours
+
+- The village's top badge now turns red and says Raid active while someone is attacking you (30 s warning until the raid ends); it was fixed 'Peaceful' text before. Checked live with a fake sign-in rival: warning, live view, back in the village, green again afterwards.
+- 'Raid players' is red so it is not mistaken for the gold 'To battle' button.

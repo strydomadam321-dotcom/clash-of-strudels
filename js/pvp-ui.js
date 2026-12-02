@@ -164,6 +164,9 @@ export function createPvp(deps){
     if(!warned||watch?.view)showBanner('');
     else if(warned.status==='countdown'){const left=Math.ceil((warned.until-now)/1000);showBanner(left>0?`You are about to be raided by ${warned.attacker}. Prepare! ${left}s`:`${warned.attacker} is arriving...`,false);}
     else showBanner(`${warned.attacker} is raiding your village right now.`,!game.battle&&!raid);
+    // The village's own badge turns red for as long as someone is attacking, from the warning to the end.
+    const home=document.querySelector('.world-top .village-badge');
+    if(home){home.classList.toggle('under-raid',!!warned);const state=home.querySelector('.badge'),word=warned?'Raid active':'Peaceful';if(state.textContent!==word)state.textContent=word;}
     const chip=document.querySelector('#shield-chip');
     if(chip){chip.hidden=!(shieldUntil>now&&deps.user());const label=chip.querySelector('b'),text=clockText(shieldUntil-now);if(!chip.hidden&&label.textContent!==text)label.textContent=text;}
     let expired=false;

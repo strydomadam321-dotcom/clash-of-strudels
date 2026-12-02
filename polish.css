@@ -112,3 +112,7 @@ button.quest-count{border:0;cursor:pointer;font:inherit;color:inherit}
 .village-badge.raid-badge .live-dot{background:#ff5a45;box-shadow:0 0 0 3px #ff5a4540}
 .village-badge.raid-badge .badge{background:#a8352b;border-color:#4f1a15;color:#ffdcd6}
 @media (max-width:620px){.village-badge.raid-badge{left:auto;right:0;transform:none}}
+.village-badge.under-raid .live-dot{background:#ff5a45;box-shadow:0 0 0 3px #ff5a4540}
+.village-badge.under-raid .badge{background:#a8352b;border-color:#4f1a15;color:#ffdcd6}
+/* Raiding players is red, so it is not mistaken for the gold practice-battle button beside it */
+.attack-button.raid-button{border-color:#4a1512!important;background:linear-gradient(#f08a72 0 8%,#cf4a3a 9% 48%,#b03429 49% 88%,#8d251d 89%)!important;box-shadow:inset 0 2px #ffb7a4,inset 0 -5px #82211a,0 5px #33120f,0 8px 13px #132b2b55!important;text-shadow:0 2px 0 #5c1712,-1px 0 #5c1712,1px 0 #5c1712}
