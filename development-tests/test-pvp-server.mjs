@@ -35,6 +35,11 @@ try{
   const live=Object.assign(Object.create(Game.prototype),{state:clone(attackerState),battle:null,listeners:[],eventListeners:[],save(){},notify(){},event(){}});
   assert(startRaid(live,r.defender,r.taking,r.seed).ok);live.beginDeployment();let k=0;for(const [type,n] of Object.entries(r.taking))for(let i=0;i<n;i++){assert(live.deploy(type,.09,.2+(k++%12)*.07).ok);}
   while(live.battle.status==='active'){if(live.battle.paused)live.chooseObjective('leave');else live.stepPvp();}
+  // The defender can follow the attack live; nobody else can.
+  assert.equal((await a.call('/api/pvp/actions',{raidId,actions:live.battle.log,step:live.battle.step})).status,200);
+  let w=await b.call('/api/pvp/watch',{raidId});assert.equal(w.status,'active');assert.equal(w.step,live.battle.step);assert.equal(w.actions.length,live.battle.log.length);assert.equal(w.defender.name,'Bob Hollow');assert(w.seed&&w.taking);
+  assert.equal((await b.call('/api/pvp/watch',{raidId,have:true})).defender,undefined);assert.equal((await a.call('/api/pvp/watch',{raidId})).status,404);
+  assert.equal((await a.call('/api/pvp/list',{})).villages.find(v=>v.id===b.id).status,'busy');
   // While the attack runs, the attacker cannot save over the village that is about to be settled.
   let mine=await a.village();let put=await a.call('/api/village',{state:mine.state,baseUpdatedAt:mine.updatedAt},'PUT');assert.equal(put.error,'raiding');
   assert.equal((await a.call('/api/pvp/actions',{raidId,actions:live.battle.log})).status,200);
@@ -47,6 +52,10 @@ try{
   s=await b.call('/api/pvp/status');assert.equal(s.incoming,null);assert.equal(s.news.length,1);assert.equal(s.news[0].raidSeq,1);assert.equal(s.log[0].attack,false);
   const current=await b.village();put=await b.call('/api/village',{state:before.b,baseUpdatedAt:current.updatedAt},'PUT');assert.equal(put.error,'raided');
   await b.call('/api/pvp/seen',{ids:[s.news[0].id]});assert.equal((await b.call('/api/pvp/status')).news.length,0);
+  // Both timers are listed with the time left.
+  let row=(await a.call('/api/pvp/list',{})).villages.find(v=>v.id===b.id);assert.equal(row.status,'cooldown');assert(row.seconds>23*3600&&row.seconds<=24*3600);
+  const shield=(await b.call('/api/pvp/status')).shield;assert(shield>5.9*3600&&shield<=6*3600);assert.equal((await b.call('/api/pvp/list',{})).shield,shield);
+  assert.equal((await a.call('/api/pvp/actions',{raidId,actions:[],step:0})).status,409,'A settled raid takes no more inputs');
   // Shield, then the 24-hour wait for the same attacker.
   assert.equal((await a.call('/api/pvp/find',{})).target,null);assert.equal((await a.call('/api/pvp/start',{defenderId:b.id,taking:{warrior:1}})).error,'shielded');
   clock+=PVP.shieldMs+1000;assert.equal((await a.call('/api/pvp/start',{defenderId:b.id,taking:{warrior:1}})).error,'cooldown');

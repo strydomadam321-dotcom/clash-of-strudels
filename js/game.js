@@ -224,7 +224,7 @@ export class Game {
   homeDefenseCapacity(){return 20+4*(this.townHallLevel()-1);}
   spaceOf(counts){return Object.entries(counts).reduce((n,[k,v])=>n+(TROOPS[k]?(v||0)*TROOPS[k].space:0),0);}
   // Troops currently away on an active expedition are unavailable to defend home.
-  awayTroops(){const b=this.battle;return b&&b.status==='active'?clone(b.available):{warrior:0,archer:0,giant:0};}
+  awayTroops(){const b=this.battle;return b&&b.status==='active'&&!b.spectator?clone(b.available):{warrior:0,archer:0,giant:0};}
   planExpedition(taking){
     const army=this.state.army,out={},errors=[];
     for(const k of Object.keys(TROOPS)){const n=Math.floor(Number(taking?.[k]??0));if(!Number.isFinite(n)||n<0){errors.push('Troop counts must be whole numbers.');out[k]=0;continue;}if(n>(army[k]||0))errors.push(`You only have ${army[k]||0} ${TROOPS[k].name}${(army[k]||0)===1?'':'s'} ready.`);out[k]=Math.min(n,army[k]||0);}
@@ -476,11 +476,11 @@ export class Game {
     this.battle={enemy,buildings,wall,defenders,civilians,defendersRemaining:defenders.length,patrolTime:0,phase:'scout',units:[],projectiles:[],effects:[],available:clone(plan.taking),departed:clone(plan.taking),lootFraction:camp.loot,homeStaying:clone(plan.staying),timeLeft:120,elapsed:0,destruction:0,stars:0,status:'active',result:null,deployed:0,hadDeployment:false};for(const guard of defenders){const p=this.nearestCombatGround(guard.x,guard.y,this.fighterRadius(guard));guard.x=guard.homeX=p.x;guard.y=guard.homeY=p.y;}
     for(const civ of civilians){const p=this.nearestCombatGround(civ.x,civ.y,this.fighterRadius(civ));civ.x=civ.homeX=p.x;civ.y=civ.homeY=p.y;}this.save();this.event('battleStart',{battle:this.battle});this.notify();return this.result(true,'Scout the outpost, then begin deployment when you are ready.');}
   beginDeployment(){const b=this.battle;if(!b||b.status!=='active'||b.phase!=='scout')return this.result(false,'Scout an active outpost first.');b.phase='deploy';this.event('battlePhase',{phase:'deploy'});this.notify();return this.result(true,'Choose your troops and deploy in the outer grass.');}
-  deploy(type,x,y){const b=this.battle,d=TROOPS[type];if(!b||b.status!=='active'||!d)return this.result(false,'No active battle.');if(b.phase==='scout')return this.result(false,'Begin deployment after scouting the enemy village.');if(!b.available[type])return this.result(false,`No ${d.name}s left to deploy.`);if(b.pvp){x=Math.round(x*1e4)/1e4;y=Math.round(y*1e4)/1e4;}if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>this.fieldSize()||y<0||y>this.fieldSize())return this.result(false,'Choose a deployment point inside the battlefield.');if(!this.deploymentValid(type,x,y))return this.result(false,'Deploy troops on clear outer grass, beyond the enemy base.');b.available[type]--;this.state.army[type]--;if(b.phase!=='combat'){b.phase='combat';b.alarmAt=b.elapsed;this.event('battlePhase',{phase:'combat'});this.event('alarm',{civilians:b.civilians.length});}b.units.push({id:b.pvp?`unit-${b.deployed}`:uid(),type,faction:'friendly',x,y,vx:0,vy:0,hp:d.hp,maxHp:d.hp,cooldown:(b.rng?b.rng():Math.random())*.3,target:null,dead:false});if(b.pvp){b.log.push(['d',type,x,y,b.step]);}b.deployed++;b.hadDeployment=true;this.save();this.event('deploy',{type,x,y});if(b.pvp)this.event('pvpAction',{log:b.log});this.notify();return this.result(true,`${d.name} deployed.`);}
+  deploy(type,x,y){const b=this.battle,d=TROOPS[type];if(!b||b.status!=='active'||!d)return this.result(false,'No active battle.');if(b.phase==='scout')return this.result(false,'Begin deployment after scouting the enemy village.');if(!b.available[type])return this.result(false,`No ${d.name}s left to deploy.`);if(b.pvp){x=Math.round(x*1e4)/1e4;y=Math.round(y*1e4)/1e4;}if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>this.fieldSize()||y<0||y>this.fieldSize())return this.result(false,'Choose a deployment point inside the battlefield.');if(!this.deploymentValid(type,x,y))return this.result(false,'Deploy troops on clear outer grass, beyond the enemy base.');const spot=this.openSpot(type,x,y);if(!spot)return this.result(false,'It is too crowded there. Spread your troops out.');x=spot.x;y=spot.y;b.available[type]--;this.state.army[type]--;if(b.phase!=='combat'){b.phase='combat';b.alarmAt=b.elapsed;this.event('battlePhase',{phase:'combat'});this.event('alarm',{civilians:b.civilians.length});}b.units.push({id:b.pvp?`unit-${b.deployed}`:uid(),type,faction:'friendly',x,y,vx:0,vy:0,hp:d.hp,maxHp:d.hp,cooldown:(b.rng?b.rng():Math.random())*.3,target:null,dead:false});if(b.pvp){b.log.push(['d',type,x,y,b.step]);}b.deployed++;b.hadDeployment=true;this.save();this.event('deploy',{type,x,y});if(b.pvp)this.event('pvpAction',{log:b.log});this.notify();return this.result(true,`${d.name} deployed.`);}
   // Player raids run in fixed steps so the server can replay them exactly.
   tickPvp(dt){const b=this.battle;b.acc=(b.acc||0)+dt;while(b.acc>=PVP_STEP-1e-9){if(b.status!=='active'||b.phase!=='combat'||b.paused){b.acc=0;break;}b.acc-=PVP_STEP;this.stepPvp();}}
   stepPvp(){const b=this.battle;this.tickBattle(PVP_STEP);b.step++;}
-  tick(dt=.016){dt=Math.min(2,Math.max(0,dt));this.produce(dt);this.growPopulation(dt);this.completeTimers();if(this.battle?.status==='active'){if(this.battle.pvp)this.tickPvp(dt);else this.tickBattle(dt);}this.saveElapsed+=dt;if(this.saveElapsed>5){this.saveElapsed=0;this.save();this.notify();}}
+  tick(dt=.016){dt=Math.min(2,Math.max(0,dt));this.produce(dt);this.growPopulation(dt);this.completeTimers();if(this.battle?.status==='active'){if(this.battle.pvp){if(!this.battle.spectator)this.tickPvp(dt);}else this.tickBattle(dt);}this.saveElapsed+=dt;if(this.saveElapsed>5){this.saveElapsed=0;this.save();this.notify();}}
   tickBattle(dt){
     const b=this.battle;
     if(b.phase!=='combat'){
@@ -518,10 +518,12 @@ export class Game {
       if(distance>reach||u.type!=='archer'&&!this.combatAttackClear(u,target))this.moveFighter(u,dx,dy,d.speed,units,dt,index,reach,target);
       else{this.moveFighter(u,0,0,0,units,dt,index);if(u.cooldown<=0){u.cooldown=.85;this.combatStrike(u,target,d.damage,u.type==='archer'?'arrow':'melee','friendly');}}
     });
+    this.spreadOut(b.units.filter(u=>!u.dead),dt);
     this.wallBlocking=false;
-    const guards=b.defenders.filter(u=>!u.dead);
+    const guards=b.defenders.filter(u=>!u.dead),attackers=b.units.filter(v=>!v.dead);
+    this.assignGuards(guards,attackers);
     guards.forEach((u,index)=>{
-      const targets=b.units.filter(v=>!v.dead),target=this.nearestFighter(u,targets);u.cooldown-=dt;
+      const targets=b.units.filter(v=>!v.dead),target=targets.find(v=>v.id===u.assigned)||this.nearestFighter(u,targets);u.cooldown-=dt;
       if(!target){u.target=null;u.vx=0;u.vy=0;u.moving=false;return;}u.target=target.id;
       const dx=target.x-u.x,dy=target.y-u.y,distance=Math.hypot(dx,dy);u.heading=Math.atan2(dy,dx);
       // A melee guard standing behind its own wall can hit an attacker pressed against the other side of it: the reach spans the wall band and both bodies.
@@ -529,6 +531,7 @@ export class Game {
       if(distance>guardReach||u.type!=='slinger'&&!this.combatAttackClear(u,target,true))this.moveFighter(u,dx,dy,u.speed,guards,dt,index,guardReach,target);
       else{this.moveFighter(u,0,0,0,guards,dt,index);if(u.cooldown<=0){u.cooldown=u.type==='slinger'?1.25:1.05;this.combatStrike(u,target,u.damage,u.type==='slinger'?'stone':'melee','enemy');}}
     });
+    this.spreadOut(guards.filter(u=>!u.dead),dt);
     this.keepGuardsInside(guards);
     this.tickWallDefenses(dt);
     b.buildings.filter(v=>!v.dead&&BUILDINGS[v.type].damage&&v.armed!==false).forEach(t=>{
@@ -568,6 +571,17 @@ export class Game {
       c.face=c.vx<-.001?-1:c.vx>.001?1:c.face;c.facing=c.vy<-.001?'back':c.vy>.001?'front':c.facing;c.travel=(c.travel||0)+Math.hypot(c.vx,c.vy)*dt*6;});
     b.civilianStats=this.civilianStats();}
   civilianStats(){const list=this.battle?.civilians||[];return{total:list.length,sheltered:list.filter(c=>c.state==='sheltered'&&!c.dead).length,lost:list.filter(c=>c.dead).length,exposed:list.filter(c=>!c.dead&&c.state!=='sheltered').length};}
+  // Bodies keep a little space between them, so a group never piles into a single picture.
+  personalSpace(a,c){return(this.fighterRadius(a)+this.fighterRadius(c))*1.35;}
+  nudge(u,dx,dy){const r=this.fighterRadius(u),x=u.x+dx,y=u.y+dy;if(this.combatSegmentFree(u,{x,y},r)){u.x=x;u.y=y;}else if(this.combatSegmentFree(u,{x,y:u.y},r))u.x=x;else if(this.combatSegmentFree(u,{x:u.x,y},r))u.y=y;}
+  spreadOut(list,dt){const ease=Math.min(1,dt*8);for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],c=list[j],min=this.personalSpace(a,c);let dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>=min)continue;const gap=(min-d)/2*ease;if(d<1e-6){const angle=i*2.399+j;dx=Math.cos(angle);dy=Math.sin(angle);d=1;}this.nudge(a,-dx/d*gap,-dy/d*gap);this.nudge(c,dx/d*gap,dy/d*gap);}}
+  // The nearest free patch to where the player pointed.
+  openSpot(type,x,y){const me={type},crowded=(px,py)=>this.battle.units.some(u=>!u.dead&&Math.hypot(u.x-px,u.y-py)<this.personalSpace(me,u)-1e-9);if(!crowded(x,y))return{x,y};for(let ring=1;ring<=8;ring++){const steps=8*ring;for(let k=0;k<steps;k++){const angle=k/steps*Math.PI*2,px=Math.round((x+Math.cos(angle)*ring*.012)*1e4)/1e4,py=Math.round((y+Math.sin(angle)*ring*.012)*1e4)/1e4;if(this.deploymentValid(type,px,py)&&!crowded(px,py))return{x:px,y:py};}}return null;}
+  // Defenders share themselves out by the size of each threat (a Giant counts three), nearest first, and move over when
+  // a new threat appears somewhere else, so one decoy cannot pull the whole garrison.
+  assignGuards(guards,attackers){if(!attackers.length){for(const g of guards)g.assigned=null;return;}const total=attackers.reduce((n,a)=>n+TROOPS[a.type].space,0),room=new Map(attackers.map(a=>[a.id,Math.max(1,Math.ceil(guards.length*TROOPS[a.type].space/total-1e-9))]));
+    const pairs=[];guards.forEach((g,i)=>attackers.forEach((a,j)=>pairs.push({g,a,i,j,d:Math.hypot(a.x-g.x,a.y-g.y)*(g.assigned===a.id?.8:1)})));pairs.sort((p,q)=>p.d-q.d||p.i-q.i||p.j-q.j);
+    const placed=new Set();for(const p of pairs){if(placed.has(p.g)||!room.get(p.a.id))continue;p.g.assigned=p.a.id;room.set(p.a.id,room.get(p.a.id)-1);placed.add(p.g);}for(const g of guards)if(!placed.has(g))g.assigned=null;}
   campCleared(){const b=this.battle;return!!b&&b.buildings.every(v=>v.dead||v.broken)&&b.defenders.every(v=>v.dead);}
   nearestFighter(source,candidates){return candidates.reduce((best,v)=>!best||Math.hypot(v.x-source.x,v.y-source.y)<Math.hypot(best.x-source.x,best.y-source.y)?v:best,null);}
   fighterRadius(u){return u.type==='giant'?.012:.008;}

@@ -39,7 +39,7 @@ function createRaids({ store, now = () => Date.now() }) {
       const attacker = await settleVillage(fresh.attackerId, s => applyToAttacker(s, result));
       const defender = await settleVillage(fresh.defenderId, s => applyToDefender(s, result));
       fresh.status = 'done';
-      fresh.data = { attackerName: fresh.data.attackerName, defenderName: fresh.data.defenderName, result, attackerSettled: attacker, defenderSettled: defender, seen: false };
+      fresh.data = { attackerName: fresh.data.attackerName, defenderName: fresh.data.defenderName, result, attackerSettled: attacker, defenderSettled: defender, seen: false, actions: used, step: fresh.data.step || 0 };
       await store.saveRaid(fresh); return fresh;
     })().finally(() => settling.delete(raid.id));
     settling.set(raid.id, job); return job;
@@ -67,6 +67,29 @@ function createRaids({ store, now = () => Date.now() }) {
     return null;
   }
 
+  const shieldLeft = (history, userId, rules) => Math.max(0, ...history.filter(r => r.defenderId === userId && r.status === 'done').map(r => Math.ceil((r.endedAt + rules.shieldMs - now()) / 1000)));
+
+  // Every other village with what is stopping a raid on it, and for how long.
+  async function directory(pvp, userId, mine) {
+    const { PVP } = pvp, history = await store.recentRaids(now() - Math.max(PVP.shieldMs, PVP.cooldownMs) - ACTIVE_LIMIT_MS), list = [];
+    for (const v of await store.listVillages()) {
+      if (v.userId === userId || !v.state.villageNamed) continue;
+      const waits = [];
+      if (!pvp.canBeRaided(v.state)) waits.push(['learning', 0]);
+      else if (!pvp.similarTownHall(mine.state, v.state)) waits.push(['level', 0]);
+      for (const r of history) {
+        if (r.defenderId !== v.userId) continue;
+        if (LIVE.has(r.status)) waits.push(['busy', 0]);
+        if (r.status === 'done' && now() < r.endedAt + PVP.shieldMs) waits.push(['shielded', r.endedAt + PVP.shieldMs - now()]);
+        if (r.attackerId === userId && r.status === 'done' && now() < r.createdAt + PVP.cooldownMs) waits.push(['cooldown', r.createdAt + PVP.cooldownMs - now()]);
+        if (r.attackerId === userId && r.status === 'cancelled' && now() < r.endedAt + PVP.cancelMs) waits.push(['cooldown', r.endedAt + PVP.cancelMs - now()]);
+      }
+      waits.sort((a, b) => b[1] - a[1]);
+      list.push({ id: v.userId, name: String(v.state.name || 'Rival village').slice(0, 24), avatar: v.state.avatar || 1, townHall: pvp.townHall(v.state), loot: pvp.lootPreview(v.state), status: waits.length ? waits[0][0] : 'ready', seconds: waits.length ? Math.ceil(waits[0][1] / 1000) : 0 });
+    }
+    return { villages: list.slice(0, 200), shield: shieldLeft(history, userId, PVP) };
+  }
+
   async function handle(action, userId, body) {
     const pvp = await load(), { PVP } = pvp;
     await sweep();
@@ -80,6 +103,7 @@ function createRaids({ store, now = () => Date.now() }) {
       const news = done.filter(r => r.defenderId === userId && !r.data.seen).reverse().map(r => ({ id: r.id, attacker: r.data.attackerName, result: r.data.result, raidSeq: r.data.defenderSettled?.raidSeq }));
       const log = done.slice(0, 10).map(r => ({ attack: r.attackerId === userId, other: r.attackerId === userId ? r.data.defenderName : r.data.attackerName, at: r.endedAt, win: r.data.result.win, destruction: r.data.result.destruction, gold: r.data.result.gold, elixir: r.data.result.elixir }));
       return reply(200, {
+        shield: shieldLeft(history, userId, PVP),
         incoming: incomingRaid ? { id: incomingRaid.id, attacker: incomingRaid.data.attackerName, status: incomingRaid.status, beginsIn: Math.max(0, Math.ceil((incomingRaid.beginsAt - now()) / 1000)) } : null,
         news, log, village: mine ? { updatedAt: mine.updatedAt, raidSeq: mine.state.raidSeq || 0 } : null
       });
@@ -90,6 +114,20 @@ function createRaids({ store, now = () => Date.now() }) {
       return reply(200, { ok: true });
     }
 
+    // The village being attacked may follow along: the same starting village and the attacker's inputs so far.
+    if (action === 'watch') {
+      const raid = await store.getRaid(String(body.raidId || ''));
+      if (!raid || raid.defenderId !== userId) return reply(404, { error: 'no_raid' });
+      const data = raid.data;
+      return reply(200, { status: raid.status, actions: data.actions || [], step: data.step || 0, attackerName: data.attackerName,
+        ...(raid.status === 'active' && !body.have ? { defender: data.snapshot, seed: data.seed, taking: data.taking } : {}) });
+    }
+
+    // Anyone who has won the practice raids may look, even while their own ruins keep them from attacking.
+    if (action === 'list') {
+      if (!mine || !pvp.practiceWon(mine.state)) return reply(403, { error: 'locked' });
+      return reply(200, { ...await directory(pvp, userId, mine), ready: pvp.raidUnlocked(mine.state) });
+    }
     if (!mine || !pvp.raidUnlocked(mine.state)) return reply(403, { error: 'locked' });
 
     if (action === 'find') {
@@ -130,15 +168,14 @@ function createRaids({ store, now = () => Date.now() }) {
       const theirs = await store.getVillage(raid.defenderId); if (!theirs) return reply(409, { error: 'unavailable' });
       const snapshot = clone(theirs.state); delete snapshot.accountId; delete snapshot.syncedAt; delete snapshot.settings;
       const plan = pvp.villageView(clone(mine.state)).planExpedition(raid.data.taking); if (!plan.ok) return reply(422, { error: 'army', message: plan.errors[0] });
-      raid.status = 'active'; Object.assign(raid.data, { snapshot, attacker: clone(mine.state), actions: [] }); await store.saveRaid(raid);
       // Only what the battle needs leaves the server.
       const shown = { name: snapshot.name, buildings: snapshot.buildings, army: snapshot.army, citizens: snapshot.citizens, gold: snapshot.gold, elixir: snapshot.elixir, villageNamed: true, tutorial: snapshot.tutorial, completed: {} };
-      raid.data.snapshot = shown; await store.saveRaid(raid);
+      raid.status = 'active'; Object.assign(raid.data, { snapshot: shown, attacker: clone(mine.state), actions: [], step: 0 }); await store.saveRaid(raid);
       return reply(200, { defender: shown, seed: raid.data.seed, taking: raid.data.taking });
     }
     if (action === 'actions') {
       if (raid.status !== 'active') return reply(409, { error: 'state' });
-      const list = cleanActions(body.actions); if (list.length >= (raid.data.actions || []).length) { raid.data.actions = list; await store.saveRaid(raid); }
+      await store.raidProgress(raid.id, cleanActions(body.actions), Number.isInteger(body.step) ? Math.max(0, Math.min(5000, body.step)) : 0);
       return reply(200, { ok: true });
     }
     if (action === 'finish') {

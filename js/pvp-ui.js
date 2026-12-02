@@ -1,13 +1,17 @@
-// Screens for raiding other players: finding an opponent, the 30 second warning on both sides, and the results.
+// Screens for raiding other players: the village list, the 30 second warning on both sides, watching an attack on
+// your own village, shield and wait timers, and the results.
 import {TROOPS,CAMPAIGN} from './game.js';
-import {PVP,startRaid,raidUnlocked,applyToDefender,returnSurvivors,lootPreview} from './pvp.js';
+import {PVP,startRaid,raidUnlocked,applyToDefender,returnSurvivors,applyActions,watchRaid} from './pvp.js';
 
 const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WHY={busy:'That village is already being raided.',shielded:'That village is protected by a shield right now.',cooldown:'You raided them recently. Try another village.',unavailable:'That village is not available right now.',locked:'Win all five practice raids first.',army:'Check the troops you chose.',signed_out:'Log in again to raid players.',offline:'The raid server could not be reached. Try again.'};
+const REASON={busy:'Being raided right now',shielded:'Shielded',cooldown:'You raided them. Again in',level:'Town Hall too far from yours',learning:'Still in the tutorial'};
+const pad=n=>String(n).padStart(2,'0');
+export const clockText=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;};
 
 export function createPvp(deps){
   const {game,modal,closeModal,toast,icon,fmt}=deps;
-  let target=null,taking={},skip=[],raid=null,timer=null,warned={id:null,pushed:false},banner=null,polling=false,log=[],report=[];
+  let list=[],canAttack=true,target=null,taking={},raid=null,timer=null,warned=null,banner=null,polling=false,log=[],report=[],shieldUntil=0,watch=null,dismissed=null,reloading=false;
 
   async function api(path,body){
     try{const r=await fetch('/api/pvp/'+path,body===undefined?undefined:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -15,8 +19,10 @@ export function createPvp(deps){
   }
   const why=r=>r.message||WHY[r.error]||WHY.offline;
   const count=n=>fmt(Math.floor(n));
+  const face=n=>`assets/avatars/avatar-${pad(Number(n)||1)}.png`;
+  const timeLeft=until=>`<b data-until="${Math.round(until)}">${clockText(until-Date.now())}</b>`;
   const historyMarkup=()=>log.length?`<h3 class="pvp-heading">Raid log</h3><div class="pvp-log">${log.map(e=>`<div class="pvp-log-row"><strong>${e.attack?'You raided':'Raided by'} ${escape(e.other)}</strong><span>${e.win?'Town Hall broken':'Held'} · ${e.destruction}% · ${e.attack?'+':'−'}${count(e.gold)} gold, ${e.attack?'+':'−'}${count(e.elixir)} elixir</span></div>`).join('')}</div>`:'';
-  const plain=(title,text,footer='')=>modal(title,'PLAYER RAIDS',`<p class="help-text">${text}</p>${historyMarkup()}`,footer,'pvp');
+  const plain=(title,text,footer='')=>modal(title,'PLAYER RAIDS',`<p class="help-text">${text}</p>`,footer,'pvp');
 
   function autoFill(){taking={warrior:0,archer:0,giant:0};let room=game.expeditionCapacity();for(const k of['giant','warrior','archer']){const n=Math.min(game.state.army[k]||0,Math.floor(room/TROOPS[k].space));taking[k]=n;room-=n*TROOPS[k].space;}}
 
@@ -25,32 +31,37 @@ export function createPvp(deps){
     const won=CAMPAIGN.filter((_,i)=>game.state.completed?.[i]).length;
     if(won<CAMPAIGN.length)return plain('Complete the practice raids first',`Win all five practice raids to unlock raids on other players. You have won ${won} of ${CAMPAIGN.length}. Open Campaign to continue.`,'<button class="primary full" id="close-help">Got it</button>');
     if(!deps.user())return plain('Raid other players','Log in to an account to raid other players. Your village comes with you.','<button class="primary full" data-account-login>Log in</button>');
-    if(!raidUnlocked(game.state))return plain('Raid other players','Rebuild your missing starter buildings to raid other players.');
-    plain('Raid other players','Looking for a village with a Town Hall like yours...');
-    const status=await api('status');if(status.ok)log=status.log||[];
-    await find();
+    plain('Raid other players','Looking for other villages...');
+    await loadList();
   }
-  async function find(){
-    if(!await deps.push())return plain('Raid other players',WHY.offline);
-    const r=await api('find',{skip});
-    if(!r.ok)return plain('Raid other players',why(r));
-    target=r.target;if(!target){skip=[];return plain('No village to raid',`Nobody close to your Town Hall level can be raided right now. Players are protected for six hours after a raid. Try again later.`,'<button class="primary full" data-pvp="again">Search again</button>');}
-    autoFill();render();
+  async function loadList(){
+    await deps.push();
+    const [r,status]=await Promise.all([api('list',{}),api('status')]);
+    if(!['pvp','pvp-list','pvp-pick'].includes(deps.modalType()))return;
+    if(!r.ok)return plain('Raid other players',why(r),'<button class="primary full" data-pvp="refresh">Try again</button>');
+    if(status.ok)log=status.log||[];
+    list=r.villages.map(v=>({...v,until:v.seconds?Date.now()+v.seconds*1000:0}));canAttack=r.ready&&raidUnlocked(game.state);shieldUntil=r.shield?Date.now()+r.shield*1000:0;
+    renderList();
   }
-  function render(){
+  const villageRow=v=>`<div class="pvp-village${v.status==='ready'?'':' unavailable'}" data-ui-key="village-${v.id}"><img src="${face(v.avatar)}" alt=""><div><h3>${escape(v.name)}</h3><p>Town Hall ${v.townHall} · ${icon('gold')} ${count(v.loot.gold)} · ${icon('elixir')} ${count(v.loot.elixir)}</p>${v.status==='ready'?'':`<small>${REASON[v.status]||'Unavailable'} ${v.until?timeLeft(v.until):''}</small>`}</div>${v.status==='ready'?`<button class="primary" data-pvp="pick" data-id="${v.id}" ${canAttack?'':'disabled'}>${icon('swords')} Raid</button>`:''}</div>`;
+  function renderList(){
+    const ready=list.filter(v=>v.status==='ready'),other=list.filter(v=>v.status!=='ready');
+    modal('Raid other players','PLAYER RAIDS',`${shieldUntil>Date.now()?`<p class="pvp-shield-line">${icon('shield')} Your village is shielded for ${timeLeft(shieldUntil)}</p>`:''}${canAttack?'':'<p class="help-text">Rebuild your ruined starter buildings before you can raid.</p>'}<h3 class="pvp-heading">Ready to raid (${ready.length})</h3><div class="pvp-scroll">${ready.map(villageRow).join('')||'<p class="help-text">No village is open to you right now.</p>'}</div><h3 class="pvp-heading">Unavailable (${other.length})</h3><div class="pvp-scroll">${other.map(villageRow).join('')||'<p class="help-text">Nobody is waiting.</p>'}</div>${historyMarkup()}`,'<button class="secondary full" data-pvp="refresh">Refresh list</button>','pvp-list');
+  }
+  function renderTarget(){
     if(!target)return;
     const plan=game.planExpedition(taking);
     const rows=Object.entries(TROOPS).map(([k,t])=>`<div class="pvp-troop" data-ui-key="pvp-${k}"><span>${t.name}</span><button class="secondary" data-pvp="less" data-troop="${k}" aria-label="Take one fewer ${t.name}">−</button><strong>${taking[k]} / ${game.state.army[k]||0}</strong><button class="secondary" data-pvp="more" data-troop="${k}" aria-label="Take one more ${t.name}">+</button></div>`).join('');
-    modal(escape(target.name),'PLAYER RAID',`<div class="pvp-target"><img class="profile-avatar" src="assets/avatars/avatar-${String(target.avatar).padStart(2,'0')}.png" alt=""><div><h3>Town Hall level ${target.townHall}</h3><p>${icon('gold')} ${count(target.loot.gold)} gold · ${icon('elixir')} ${count(target.loot.elixir)} elixir in their wallet</p></div></div><p class="help-text">Break their Town Hall, then take 75% or keep destroying. Gold and elixir inside a mine or well you destroy is yours too. Their banked gold is safe. They get a ${PVP.countdown} second warning. Soldiers who fall are gone.</p><div class="pvp-army">${rows}</div><p class="help-text">${plan.ok?`${plan.takingSpace} / ${game.expeditionCapacity()} troop spaces marching.`:plan.errors[0]}</p>${historyMarkup()}`,
-      `<button class="secondary" data-pvp="next">Find another</button><button class="primary" data-pvp="start" ${plan.ok?'':'disabled'}>${icon('swords')} Raid them</button>`,'pvp');
+    modal(escape(target.name),'PLAYER RAID',`<div class="pvp-target"><img class="profile-avatar" src="${face(target.avatar)}" alt=""><div><h3>Town Hall level ${target.townHall}</h3><p>${icon('gold')} ${count(target.loot.gold)} gold · ${icon('elixir')} ${count(target.loot.elixir)} elixir in their wallet</p></div></div><p class="help-text">Break their Town Hall, then take 75% or keep destroying. Gold and elixir inside a mine or well you destroy is yours too. Their banked gold is safe. They get a ${PVP.countdown} second warning. Soldiers who fall are gone.</p><div class="pvp-army">${rows}</div><p class="help-text">${plan.ok?`${plan.takingSpace} / ${game.expeditionCapacity()} troop spaces marching.`:plan.errors[0]}</p>`,
+      `<button class="secondary" data-pvp="refresh">Back to villages</button><button class="primary" data-pvp="start" ${plan.ok?'':'disabled'}>${icon('swords')} Raid them</button>`,'pvp-pick');
   }
   async function start(){
     if(!target||raid)return;
     if(!await deps.push())return toast(WHY.offline,false);
     const r=await api('start',{defenderId:target.id,taking});
-    if(!r.ok){toast(why(r),false);if(r.error!=='army'){skip.push(target.id);find();}return;}
+    if(!r.ok){toast(why(r),false);if(r.error!=='army')loadList();return;}
     raid={id:r.raidId,name:r.defenderName,until:Date.now()+r.beginsIn*1000,live:false};
-    waiting();timer=setInterval(waiting,500);
+    waiting();timer=setInterval(waiting,250);
   }
   async function waiting(){
     if(!raid||raid.live)return;
@@ -72,8 +83,15 @@ export function createPvp(deps){
     if(live&&game.battle?.pvp){game.battle=null;game.notify();deps.leaveBattle();}else closeModal(true);
     if(id)await api('cancel',{raidId:id});
   }
-  let sending=null;
-  function actions(){if(!raid?.live||sending)return;sending=setTimeout(()=>{sending=null;if(raid&&game.battle?.pvp)api('actions',{raidId:raid.id,actions:game.battle.log});},400);}
+  // While attacking, keep the server (and so the watching defender) up to date with what was placed and when.
+  let beating=false,again=false;
+  async function actions(){
+    if(!raid?.live||!game.battle?.pvp)return;
+    if(beating){again=true;return;}
+    beating=true;
+    try{await api('actions',{raidId:raid.id,actions:game.battle.log,step:game.battle.step});}finally{beating=false;}
+    if(again){again=false;actions();}
+  }
 
   function resultMarkup(r){return `<div class="result"><h3>${r.win?'Their Town Hall broke.':'Their village held.'}</h3><div class="stats-grid"><div class="stat"><span>Destruction</span><strong>${r.destruction}%</strong></div><div class="stat"><span>Gold taken</span><strong>${icon('gold')} ${count(r.gold)}</strong></div><div class="stat"><span>Elixir taken</span><strong>${icon('elixir')} ${count(r.elixir)}</strong></div><div class="stat"><span>Soldiers lost</span><strong>${Object.values(r.lost).reduce((a,b)=>a+b,0)}</strong></div></div></div>`;}
   async function finished(){
@@ -87,15 +105,74 @@ export function createPvp(deps){
     else toast(`Raid over: ${count(r.result.gold)} gold and ${count(r.result.elixir)} elixir taken.`);
   }
 
-  function showBanner(text){
-    if(!banner){banner=document.createElement('div');banner.id='raid-warning';banner.setAttribute('role','alert');document.body.append(banner);}
-    if(banner.textContent!==text)banner.textContent=text;banner.hidden=!text;
+  // ---- watching an attack on your own village
+  async function startWatch(id){
+    if(watch||game.battle||raid)return;
+    watch={id,loading:true};
+    const r=await api('watch',{raidId:id});
+    if(!r.ok||!r.defender||game.battle||raid){watch=null;return;}
+    const view=watchRaid(r.defender,r.taking,r.seed,deps.forward);
+    watch={id,view,attacker:r.attackerName,actions:r.actions,next:0,step:r.step,done:false,endAt:0};
+    closeModal(true);game.battle=view.battle;deps.enterWatch();
+    watch.timer=setInterval(advance,50);watch.fetcher=setInterval(follow,700);
+  }
+  // Play only as far as the attacker has reported, a little faster when we have fallen behind.
+  function advance(){
+    if(!watch?.view)return;
+    const view=watch.view,b=view.battle;
+    for(let budget=watch.done||watch.step-b.step>30?4:1;budget>0;budget--){
+      watch.next=applyActions(view,watch.actions,watch.next);
+      if(watch.done&&b.status==='active'&&b.paused)view.chooseObjective('leave');
+      if(b.status!=='active'||b.phase!=='combat'||b.paused||(!watch.done&&b.step>=watch.step))break;
+      view.stepPvp();
+    }
+    if(!watch.endAt&&(b.status!=='active'||watch.done&&b.phase!=='combat'))watch.endAt=Date.now()+3500;
+    if(watch.endAt&&Date.now()>=watch.endAt)stopWatch(false);
+  }
+  async function follow(){
+    const current=watch;if(!current?.view)return;
+    const r=await api('watch',{raidId:current.id,have:true});
+    if(watch!==current||!r.ok)return;
+    if(r.status==='cancelled')return stopWatch(false);
+    if(r.actions.length>=current.actions.length)current.actions=r.actions;
+    current.step=Math.max(current.step,r.step);
+    if(r.status==='done')current.done=true;
+  }
+  function stopWatch(){
+    const current=watch;if(!current)return;
+    clearInterval(current.timer);clearInterval(current.fetcher);watch=null;
+    dismissed=current.id;
+    if(current.view&&game.battle===current.view.battle){game.battle=null;game.notify();deps.leaveBattle();}
+    poll();
+  }
+  function watchMarkup(b){
+    const name=escape(watch?.attacker||b.enemy.name),alive=b.defenders.filter(d=>!d.dead).length,waitingTroops=Object.values(b.available).reduce((a,n)=>a+n,0);
+    const status=b.status!=='active'?'RAID OVER':b.phase!=='combat'?'THEY ARE PICKING WHERE TO LAND':b.paused?'THEY ARE CHOOSING WHAT TO DO':'BATTLE LIVE';
+    return `<div class="battle-hud"><button class="secondary" data-pvp="leave-watch">${icon('castle')} Back to village</button><div class="battle-title enemy-title"><span class="eyebrow">YOUR VILLAGE IS UNDER ATTACK</span><h2>${name}</h2><div class="defender-count">${icon('shield')} ${alive} of your soldiers standing</div><div class="combat-status ${status==='BATTLE LIVE'?'live':''}"><i></i>${status}</div></div><div class="battle-stats"><span>${icon('clock')} ${b.phase==='combat'?`${Math.ceil(b.timeLeft)}s`:'Clock paused'}</span><strong>${b.destruction}%</strong><span class="stars">${deps.stars(b.stars)}</span></div></div><div class="pvp-watch-note">Watching live · ${name} has ${waitingTroops} troops still to place</div>`;
+  }
+
+  // ---- warning banner, timers and polling
+  function showBanner(text,watchButton){
+    if(!banner){banner=document.createElement('div');banner.id='raid-warning';banner.setAttribute('role','alert');banner.innerHTML='<span></span><button class="secondary" data-pvp="watch" hidden>Watch</button>';document.body.append(banner);}
+    const label=banner.querySelector('span');if(label.textContent!==text)label.textContent=text;
+    banner.querySelector('button').hidden=!watchButton;banner.hidden=!text;
+  }
+  function tick(){
+    const now=Date.now();
+    if(!warned||watch?.view)showBanner('');
+    else if(warned.status==='countdown'){const left=Math.ceil((warned.until-now)/1000);showBanner(left>0?`You are about to be raided by ${warned.attacker}. Prepare! ${left}s`:`${warned.attacker} is arriving...`,false);}
+    else showBanner(`${warned.attacker} is raiding your village right now.`,!game.battle&&!raid);
+    const chip=document.querySelector('#shield-chip');
+    if(chip){chip.hidden=!(shieldUntil>now&&deps.user());const label=chip.querySelector('b'),text=clockText(shieldUntil-now);if(!chip.hidden&&label.textContent!==text)label.textContent=text;}
+    let expired=false;
+    for(const el of document.querySelectorAll('#modal-root [data-until]')){const until=Number(el.dataset.until),text=clockText(until-now);if(el.textContent!==text)el.textContent=text;if(until<=now)expired=true;}
+    if(expired&&!reloading&&deps.modalType()==='pvp-list'){reloading=true;loadList().finally(()=>setTimeout(()=>{reloading=false;},3000));}
   }
   function showReport(){
     if(!report.length||game.battle||deps.modalType())return;
     const lines=report.map(n=>{const r=n.result,soldiers=Object.values(r.defenders).reduce((a,b)=>a+b,0);return `<div class="pvp-log-row"><strong>${escape(n.attacker)}</strong><span>${r.win?'broke your Town Hall':'did not break your Town Hall'} · ${r.destruction}% destroyed · took ${count(r.gold)} gold and ${count(r.elixir)} elixir · ${r.destroyed.length} buildings in ruins · ${soldiers} defenders lost</span></div>`;}).join('');
     report=[];
-    modal('Your village was raided','DEFENCE REPORT',`<div class="pvp-log">${lines}</div><p class="help-text">Rebuild ruins and repair damage from each building. You are shielded for six hours.</p>`,'<button class="primary full" id="close-help">Back to the village</button>','pvp');
+    modal('Your village was raided','DEFENCE REPORT',`<div class="pvp-log">${lines}</div><p class="help-text">Ruins are marked in red until you rebuild them. Your shield timer is at the top of your village.</p>`,'<button class="primary full" id="close-help">Back to the village</button>','pvp');
   }
   // Ask the server whether anyone is attacking us, and pick up anything that happened.
   async function poll(){
@@ -103,14 +180,14 @@ export function createPvp(deps){
     polling=true;
     try{
       const s=await api('status');if(!s.ok)return;
-      log=s.log||[];
+      log=s.log||[];shieldUntil=s.shield?Date.now()+s.shield*1000:0;
       const inc=s.incoming;
       if(inc){
-        if(warned.id!==inc.id){warned={id:inc.id,pushed:false,until:Date.now()+inc.beginsIn*1000};deps.alarm();deps.push();}
-        warned.until=Date.now()+inc.beginsIn*1000;
+        if(warned?.id!==inc.id){warned={id:inc.id,pushed:false};deps.alarm();deps.push();}
+        Object.assign(warned,{attacker:inc.attacker,status:inc.status,until:Date.now()+inc.beginsIn*1000});
         if(inc.status==='countdown'&&inc.beginsIn<=8&&!warned.pushed){warned.pushed=true;deps.push();}
-        showBanner(inc.status==='countdown'?`You are about to be raided by ${inc.attacker}. Prepare! ${inc.beginsIn}s`:`${inc.attacker} is raiding your village right now.`);
-      }else showBanner('');
+        if(inc.status==='active'&&dismissed!==inc.id&&!game.battle&&!raid)startWatch(inc.id);
+      }else warned=null;
       if(game.battle||raid)return;
       if(s.news?.length){
         let changed=false;
@@ -125,15 +202,20 @@ export function createPvp(deps){
 
   function click(button){
     const what=button.dataset.pvp;
-    if(what==='open'||what==='again')return open();
-    if(what==='next'){if(target)skip.push(target.id);return find();}
+    if(what==='open')return open();
+    if(what==='refresh')return loadList();
+    if(what==='pick'){target=list.find(v=>v.id===button.dataset.id);autoFill();return renderTarget();}
     if(what==='start')return start();
     if(what==='cancel')return abandon();
+    if(what==='watch'){dismissed=null;if(warned)startWatch(warned.id);return;}
+    if(what==='leave-watch')return stopWatch();
     const k=button.dataset.troop;
     if(what==='more'&&taking[k]<(game.state.army[k]||0))taking[k]++;
     if(what==='less'&&taking[k]>0)taking[k]--;
-    render();
+    renderTarget();
   }
-  setInterval(poll,4000);
-  return{open,click,actions,finished,abandon,poll};
+  setInterval(poll,2000);
+  setInterval(tick,250);
+  setInterval(actions,700);
+  return{open,click,actions,finished,abandon,poll,watchMarkup};
 }

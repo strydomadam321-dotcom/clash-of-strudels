@@ -34,6 +34,9 @@ function memoryStore() {
     async getRaid(id) { return copy(raids.get(id)); },
     async saveRaid(raid) { raids.set(raid.id, copy(raid)); },
     async liveRaids() { return [...raids.values()].filter(live).map(copy); },
+    async recentRaids(since) { return [...raids.values()].filter(r => r.createdAt >= since || live(r)).map(copy); },
+    // Only a running raid takes new inputs, so a late message can never reopen a settled one.
+    async raidProgress(id, actions, step) { const r = raids.get(id); if (!r || r.status !== 'active') return; if (actions.length >= (r.data.actions || []).length) r.data.actions = copy(actions); r.data.step = Math.max(r.data.step || 0, step); },
     async raidsOf(userId, since) { return [...raids.values()].filter(r => (r.attackerId === userId || r.defenderId === userId) && (r.createdAt >= since || live(r))).map(copy); },
     async cleanup() { const n = Date.now(); for (const [k, v] of states) if (v.expiresAt <= n) states.delete(k); for (const [k, v] of sessions) if (v.expiresAt <= n) sessions.delete(k); }
   };
@@ -97,6 +100,8 @@ function postgresStore(url) {
     async getRaid(id) { if (!/^[0-9a-f-]{36}$/i.test(id)) return null; const r = await q('select * from cos_raids where id=$1', [id]); return r.rows[0] ? raidRow(r.rows[0]) : null; },
     async saveRaid(v) { await q('update cos_raids set status=$2, ended_ms=$3, data=$4 where id=$1', [v.id, v.status, v.endedAt, JSON.stringify(v.data)]); },
     async liveRaids() { const r = await q(`select * from cos_raids where status in ('countdown','active')`); return r.rows.map(raidRow); },
+    async recentRaids(since) { const r = await q(`select * from cos_raids where created_ms>=$1 or status in ('countdown','active')`, [since]); return r.rows.map(raidRow); },
+    async raidProgress(id, actions, step) { await q(`update cos_raids set data = data || jsonb_build_object('actions', case when jsonb_array_length($2::jsonb) >= jsonb_array_length(coalesce(data->'actions','[]'::jsonb)) then $2::jsonb else data->'actions' end, 'step', greatest(coalesce((data->>'step')::int,0), $3::int)) where id=$1 and status='active'`, [id, JSON.stringify(actions), step]); },
     async raidsOf(userId, since) { const r = await q(`select * from cos_raids where (attacker_id=$1 or defender_id=$1) and (created_ms>=$2 or status in ('countdown','active'))`, [userId, since]); return r.rows.map(raidRow); },
     async cleanup() { await q(`delete from cos_raids where created_ms<$1 and status in ('done','cancelled')`, [Date.now() - 8 * 24 * 3600000]); await q('delete from cos_oauth_states where expires_at<=now()'); await q('delete from cos_sessions where expires_at<=now()'); }
   };

@@ -85,3 +85,24 @@ button.quest-count{border:0;cursor:pointer;font:inherit;color:inherit}
 .raid-lock[hidden]{display:none}
 /* narrow screens: stack it above To battle so the Village / Army / Campaign tabs stay clear */
 @media(max-width:760px){.dock-action.dock-raid{translate:0 calc(-100% - 12px)}}
+
+/* Village list, shield timer and the live view of an attack */
+.pvp-scroll{display:grid;gap:6px;max-height:26vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}
+.pvp-village{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;background:#00000024;border-radius:10px;padding:7px 10px}
+.pvp-village img{width:44px;height:44px;object-fit:contain}
+.pvp-village h3{margin:0;font-size:14px}
+.pvp-village p{margin:1px 0 0;font-size:12px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.pvp-village p .icon{width:13px;height:13px}
+.pvp-village small{display:block;color:#ffd79a;font-weight:800}
+.pvp-village.unavailable{opacity:.8}
+.pvp-shield-line{display:flex;align-items:center;gap:6px;justify-content:center;margin:0 0 4px;color:#bfe8ff;font-weight:800}
+.pvp-shield-line .icon{width:18px;height:18px}
+.shield-chip{display:flex;align-items:center;gap:6px;justify-content:center;margin:6px auto 0;width:max-content;padding:5px 12px;border-radius:9px;background:#1f4f72;border:2px solid #8fd0f5;color:#eaf7ff;font-size:12px;font-weight:800;pointer-events:auto}
+.shield-chip[hidden]{display:none}
+.shield-chip .icon{width:15px;height:15px}
+.shield-chip b{font-variant-numeric:tabular-nums}
+#raid-warning{display:flex;align-items:center;gap:12px}
+#raid-warning[hidden]{display:none}
+#raid-warning button{pointer-events:auto}
+#raid-warning button[hidden]{display:none}
+.pvp-watch-note{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:11px 18px;border-radius:10px;background:#26343fee;border:3px solid #17222b;color:#e8f1f6;font-weight:800;font-size:12px;text-align:center;max-width:92vw}

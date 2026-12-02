@@ -323,6 +323,8 @@ export class World {
     if(this.placing){for(let y=0;y<n;y++)for(let x=0;x<n;x++)this.footprint(x,y,1,this.blocked.has(y*n+x)?'rgba(59,64,43,.06)':null,'rgba(239,241,200,.16)',.7);}
 
     this.drawRoads(this.game.battle?.status==='active'?this.battleRoads():this.villageRoads());
+    // a wall in ruins is outlined in red around the village until it is rebuilt
+    if(this.game.battle?.status!=='active')for(const w of this.game.state.buildings)if(w.perimeter&&w.ruined&&!w.demolishing)this.footprint(0,0,this.villageSize(),null,'rgba(255,92,72,.95)',3.5*this.zoom);
     for(let i=0;i<64;i++){const x=-3+hash(i,43)*(n+6),y=-3+hash(i,63)*(n+6);if(x>0&&y>0&&x<n&&y<n)continue;const p=this.point(x,y);if(i%4===0){this.ellipse(p.x,p.y,7*s,4*s,'#607050');this.poly([{x:p.x-6*s,y:p.y},{x:p.x-4*s,y:p.y-7*s},{x:p.x+3*s,y:p.y-9*s},{x:p.x+7*s,y:p.y-2*s}],'#969f81');}else this.ellipse(p.x,p.y,2*s,1.6*s,i%3?'#a7b875':'#ddd6ad');}}
 
   villageRoads(){
@@ -390,7 +392,7 @@ export class World {
 
     if((this.selected===b.id||this.hover?.id===b.id)&&!battle)this.footprint(b.x,b.y,size,'rgba(244,225,157,.12)',this.selected===b.id?'#efcf7f':'rgba(250,238,183,.5)',1.4*s);
 
-    if(!battle&&b.ruined){this.drawRuin(b,p,size);if(this.hover?.id===b.id&&!this.placing)this.label(`${this.buildingName(b)} · Ruins`,p.x,p.y+25*s);return;}
+    if(!battle&&b.ruined){if(!b.demolishing){const pulse=.5+.5*Math.sin(this.time*3);this.footprint(b.x,b.y,size,`rgba(226,48,34,${.38+.12*pulse})`,`rgba(255,108,88,${.8+.2*pulse})`,2.4*s);}this.drawRuin(b,p,size);if(this.hover?.id===b.id&&!this.placing)this.label(`${this.buildingName(b)} · Ruins`,p.x,p.y+25*s);return;}
     if(!battle&&type==='wall'){this.drawWallSegment(b,p);return;}
     // The alpha-derived ground-center is fixed to the lot; cast shadow follows the upper-left light.
 
@@ -574,7 +576,7 @@ export class World {
 
     for(const fx of b.effects||[]){const p=this.point((fx.x||0)*16,(fx.y||0)*16);c.save();c.globalAlpha=clamp(fx.life/.35,0,1);this.text(fx.text||'',p.x,p.y-70*s-(.65-fx.life)*45*s,13*s,fx.color||'#ffe0a0');c.restore();}
 
-    this.drawBattleTeamLabels(b);for(const f of this.targetFlashes){const a=this.point(f.x*16,f.y*16),z=this.point(f.tx*16,f.ty*16);c.save();c.globalAlpha=f.life/f.max*.45;c.setLineDash([3*s,5*s]);this.line(a.x,a.y-18*s,z.x,z.y-18*s,f.enemy?'#df967d':'#a9d6ed',1.2*s);c.restore();}if(this.pointer.x>0&&this.deployType&&b.phase!=='scout'&&(b.available?.[this.deployType]||0)>0){const q=this.unpoint(this.pointer.x,this.pointer.y);if(q.x>=0&&q.x<=16&&q.y>=0&&q.y<=16){const valid=this.game.deploymentValid(this.deployType,q.x/16,q.y/16);if(!this.combatSprites.preview(this,this.deployType,this.pointer.x,this.pointer.y,valid)){this.ellipse(this.pointer.x,this.pointer.y,21*s,10*s,valid?'rgba(145,202,229,.3)':'rgba(193,108,80,.24)');this.ctx.save();this.ctx.globalAlpha=.8;this.drawPerson({type:this.deployType,phase:0,hp:1},this.pointer.x,this.pointer.y,this.zoom*(this.base/35)*1.35,true);this.ctx.restore();}}}}
+    if(!b.spectator)this.drawBattleTeamLabels(b);for(const f of this.targetFlashes){const a=this.point(f.x*16,f.y*16),z=this.point(f.tx*16,f.ty*16);c.save();c.globalAlpha=f.life/f.max*.45;c.setLineDash([3*s,5*s]);this.line(a.x,a.y-18*s,z.x,z.y-18*s,f.enemy?'#df967d':'#a9d6ed',1.2*s);c.restore();}if(this.pointer.x>0&&this.deployType&&!b.spectator&&b.phase!=='scout'&&(b.available?.[this.deployType]||0)>0){const q=this.unpoint(this.pointer.x,this.pointer.y);if(q.x>=0&&q.x<=16*(b.field||1)&&q.y>=0&&q.y<=16*(b.field||1)){const valid=this.game.deploymentValid(this.deployType,q.x/16,q.y/16);if(!this.combatSprites.preview(this,this.deployType,this.pointer.x,this.pointer.y,valid)){this.ellipse(this.pointer.x,this.pointer.y,21*s,10*s,valid?'rgba(145,202,229,.3)':'rgba(193,108,80,.24)');this.ctx.save();this.ctx.globalAlpha=.8;this.drawPerson({type:this.deployType,phase:0,hp:1},this.pointer.x,this.pointer.y,this.zoom*(this.base/35)*1.35,true);this.ctx.restore();}}}}
 
   drawParticles(){const c=this.ctx;for(const p of this.particles){const pos=this.point(p.x,p.y),x=pos.x+p.ox*this.zoom,y=pos.y+p.oy*this.zoom,alpha=clamp(p.life/.5,0,.7),size=p.size*this.zoom;c.save();c.globalAlpha=alpha;const colors={dust:'#d7c6a2',celebrate:'#f0ce7e',spark:'#ffe3a1',explosion:'#c49b6d',gold:'#f1cd72',elixir:'#c195d9'};this.ellipse(x,y,size,size*(p.kind==='dust'? .6:1),colors[p.kind]||'#ddd1ac');c.restore();}}
 

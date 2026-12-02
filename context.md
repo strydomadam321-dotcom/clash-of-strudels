@@ -7906,3 +7906,12 @@ Owner asked for image art only. The CSS chains and SVG padlock are gone; without
 Added assets/raid-lock.png:2048×1024 transparent4×2 atlas, eight512pxcells, painted iron X-chains and gold/iron padlock progressing through jolt, snap, open/fall and fading fragments. Built-in ImageGen first pass was refined after screenshot-fit review; all cells use one common registration. The132×94 screenshot button excluding shadow matches340×242 within0.05%. Frame1 was checked over the reference; all eight cells reviewed side by side at512px and200px. Export asserts real alpha, unique frames,12pxclear borders and final fading.
 
 All55 automated suites passed. Live muted disposable5180 verified locked art and4/5hint, then the existing terminal unlock command advanced playback and cleared the overlay without console errors. This was an art/trigger check, not a final-battle replay. No game code, owner saves or other art changed. RAID-LOCK-ART.md contains both exact prompts and export/validation details. Sources, reference, exporter, reviews and GIF are locally archived under assets/source-archive/2026-12-02-raid-lock/ (existing Git-ignore policy). Updated SHA256SUMS.txt; only atlas/docs/checksums are staged for main. Secrets remain excluded. Commit/push outcome is reported in the task response.
+
+
+## 2 December 2026 - raid list, live defence view, troop spacing, shields and timers
+
+- Raid players opens a list: villages ready to raid, and unavailable ones with the reason and a live countdown (6 h shield; 24 h wait for the same attacker; 10 min after a cancelled warning). /api/pvp/list replaces the single-opponent picker (find stays server-side).
+- The defender's warning counts down every second; when the battle starts they watch it in the battle view (/api/pvp/watch; attacker reports inputs and step every 0.7 s; watchRaid in js/pvp.js). They can leave and re-open it from the banner.
+- Shield chip under "Your village" with time left. Ruins keep a red footprint (wall: red outline) until rebuilt.
+- All battles: troops cannot be placed on or pile onto each other; the deploy preview works across the whole raid field. Defenders assign themselves in proportion to attacker size (Giant counts 3) and re-share when a new threat lands. Player-raid defenders start posted across the village.
+- Tests: development-tests/test-troop-spacing.mjs, extended test-pvp-server.mjs. The new Postgres queries (recentRaids, raidProgress) have not run against a real database here.

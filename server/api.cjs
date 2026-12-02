@@ -81,7 +81,7 @@ function createApi({ store, providers, publicUrl, trustProxy = false, now = () =
         if (!sameOrigin(req)) { json(res, 403, { error: 'origin' }); return true; }
         const tok = cookieOf(req); if (tok) await store.deleteSession(tok); setCookie(res, '', 0); json(res, 200, { ok: true }); return true;
       }
-      const raid = /^\/api\/pvp\/(status|find|start|begin|actions|finish|cancel|seen)$/.exec(p);
+      const raid = /^\/api\/pvp\/(status|find|list|watch|start|begin|actions|finish|cancel|seen)$/.exec(p);
       if (raid) {
         const u = await currentUser(req); if (!u) { json(res, 401, { error: 'signed_out' }); return true; }
         let data = {};
