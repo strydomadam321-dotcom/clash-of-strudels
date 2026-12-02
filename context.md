@@ -7830,3 +7830,8 @@ Public repo https://github.com/strydomadam321-dotcom/clash-of-strudels (branch m
 ## 2 December 2026 - new logo as the tab icon
 
 Owner supplied the game logo (strudel castle shield). Master: assets/logo.png (transparent). Tab icons: assets/favicon-64.png, logo-512.png, logo-180.png (home screen), linked in index.html. The loading and sign-in crests still use the old SVG crest.
+
+
+## 2 December 2026 - logo on loading and sign-in, profile icons (art pending)
+
+Loading and sign-in screens use assets/logo-180.png. state.avatar (1..10, random per village, synced with the account) is chosen in the Profile menu with arrows. Art goes in assets/avatars/avatar-01.png..avatar-10.png (prompt: AVATAR-ART-PROMPT.md); until files exist the old crest shows. Pending owner confirmation: wiping all game accounts and guest villages (not done).

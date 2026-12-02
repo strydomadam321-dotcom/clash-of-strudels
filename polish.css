@@ -35,3 +35,10 @@
 /* Train stays clickable when elixir or space is short (the click explains why) but looks greyed out. */
 button.soft-off{opacity:.46;filter:grayscale(.4);cursor:not-allowed}
 button.soft-off:hover{background:inherit}
+
+/* Profile icon picker */
+.avatar-picker{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 auto 14px}
+.profile-avatar{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 6px 8px #07151d88)}
+.avatar-step{width:40px;height:40px;padding:0;display:grid;place-items:center}
+.avatar-step .icon{width:18px;height:18px}
+.avatar-step[data-avatar-step="-1"] .icon{transform:rotate(180deg)}

@@ -1,7 +1,7 @@
 /* Sign in / sign up preview screens (landing + post-practice gate). Steel and gold to match the HUD. */
 .auth-backdrop{z-index:130}
 .auth-card{width:min(410px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:26px 26px 20px;border-radius:16px;border:2px solid #1c2933;background:linear-gradient(#4a5b67,#2f414d);box-shadow:inset 0 2px #94a7b36b,0 8px #13232c,0 22px 60px #02101a99;color:#e8ecef;text-align:center;animation:modal-enter .3s}
-.auth-crest svg{width:46px;height:46px}.auth-crest{margin-bottom:4px}
+.auth-crest img{width:92px;height:92px;object-fit:contain}.auth-crest{margin-bottom:4px}
 .auth-wordmark{font:400 32px/1.1 'Lilita One',Georgia,serif;margin:0 0 8px;color:#f6e6bf;text-shadow:0 3px 0 #071a24;letter-spacing:.5px}
 .auth-sub{margin:0 0 16px;font-size:13px;line-height:1.45;color:#c4cfd6}.auth-sub strong{color:#f0e3be;font-size:14px}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:10px;background:#22313b;border:1px solid #17232c;margin-bottom:14px}

@@ -55,6 +55,9 @@ export const COST_GROWTH={cottage:1.7,builderhut:3,goldmine:2,elixir:2,storage:2
 export const HOME_COSTS={barracks:[600,6000],archerlodge:[650,6500],gianthall:[800,9000]};
 // Owner request: troops may be placed anywhere on the battlefield outside the camp fence (plus a small safety margin), and nowhere inside it.
 export const DEPLOY_PAD=0;
+// Profile icons the player can wear; each new village is dealt one at random.
+export const AVATAR_COUNT=10;
+const randomAvatar=()=>1+Math.floor(Math.random()*AVATAR_COUNT);
 // Owner request: players start with 1 gem and the tutorial makes them spend it on Skip all (a flat 1 gem for the whole training queue).
 export const SKIP_ALL_COST=1;
 // Owner request: the Wall build item buys ONE border around the whole village (one building, one health pool, one upgrade). Prices are per tier.
@@ -133,7 +136,7 @@ export class Game {
     const growthElapsed=this.state.buildings.filter(b=>b.type==='cottage').reduce((best,b)=>Math.max(best,b.constructingUntil?Math.max(0,(Date.now()-Math.max(Date.now()-elapsed*1000,b.constructingUntil))/1000):elapsed),0);
     this.completeTimers();this.produce(elapsed);this.growPopulation(growthElapsed);this.reconcileTutorial();this.save();
   }
-  fresh(){return {version:3,tutorialVersion:7,settlementVersion:3,camps:{},jobQueue:[],citizens:Array.from({length:10},(_,i)=>({id:`founder-${i}`,name:CITIZEN_NAMES[i],job:null})),bankGold:0,arrivalProgress:0,guide:null,name:'Ashwood Village',villageNamed:false,gold:0,elixir:0,gems:0,trophies:0,level:1,xp:0,buildings:[],army:{warrior:0,archer:0,giant:0},queue:[],tutorial:0,supplies:{village:false,army:false},quests:[],completed:{},raidVisits:{},stats:{collected:0,collectedGold:0,collectedElixir:0,built:0,trained:0,wins:0,upgraded:0},settings:{sound:true},savedAt:Date.now()};}
+  fresh(){return {avatar:randomAvatar(),version:3,tutorialVersion:7,settlementVersion:3,camps:{},jobQueue:[],citizens:Array.from({length:10},(_,i)=>({id:`founder-${i}`,name:CITIZEN_NAMES[i],job:null})),bankGold:0,arrivalProgress:0,guide:null,name:'Ashwood Village',villageNamed:false,gold:0,elixir:0,gems:0,trophies:0,level:1,xp:0,buildings:[],army:{warrior:0,archer:0,giant:0},queue:[],tutorial:0,supplies:{village:false,army:false},quests:[],completed:{},raidVisits:{},stats:{collected:0,collectedGold:0,collectedElixir:0,built:0,trained:0,wins:0,upgraded:0},settings:{sound:true},savedAt:Date.now()};}
   load(){try{
     // The empty-settlement campaign is a separate save. Older villages stay intact in their own keys.
     // Isolate the settlement schema from still-open pre-update tabs. Import the
@@ -143,6 +146,7 @@ export class Game {
     if(s.guide==='tom')s.guide='rowan'; // Retired guide: preserve the rest of the saved village.
     if(!['rowan','strudel','welix'].includes(s.guide))s.guide=null;
     s.name=typeof s.name==='string'&&s.name.trim()&&(s.name!=='Emberfall'||s.villageNamed===true)?s.name.trim().slice(0,24):'Ashwood Village';s.villageNamed=s.villageNamed??!!s.guide;
+    if(!Number.isInteger(s.avatar)||s.avatar<1||s.avatar>AVATAR_COUNT)s.avatar=randomAvatar();
     s.raidVisits=s.raidVisits||{};s.supplies=s.supplies||{village:false,army:false};s.stats.collectedGold=s.stats.collectedGold||0;s.stats.collectedElixir=s.stats.collectedElixir||0;
     s.buildings.forEach(b=>{b.constructingUntil=b.constructingUntil||0;b.constructingStartedAt=b.constructingStartedAt||0;b.upgradingStartedAt=b.upgradingStartedAt||0;});
     this.migrateSettlement(s);this.migrateMilitary(s);this.migrateWalls(s);this.migrateTutorialUpgrade(s);this.migrateCamps(s);this.cancelFixedHomeUpgrades(s);
