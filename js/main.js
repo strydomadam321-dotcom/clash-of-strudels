@@ -436,12 +436,14 @@ function villageBrief(st){return `Level ${st.level||1} · ${(st.buildings||[]).l
 function showAccountConflict(remote){syncOff=true;modal('Which village do you want to keep?','YOUR ACCOUNT',`<p>This device and your account each have a village. Pick one. The other is replaced.</p><div class="settlement-stats"><div><span>This device</span><strong>${villageBrief(game.state)}</strong></div><div><span>Your account</span><strong>${villageBrief(remote.state)}</strong></div></div>`,`<button class="secondary" data-account-use="device">Keep this device's village</button><button class="primary" data-account-use="account">Use my account's village</button>`,'account-conflict');$('#modal-root').dataset.remote='1';accountRemote=remote;}
 let accountRemote=null;let pvpUI=null;
 // The raid button stays chained shut until every practice raid is won, then the chains break once.
-let raidLockTimer=null;
+let raidLockTimer=null,raidLockArtReady=false;
 function renderRaidButton(){
   const lock=$('#raid-lock'),note=$('#raid-button-note');if(!lock||!bootReady||raidLockTimer)return;
   const open=CAMPAIGN.every((_,i)=>game.state.completed?.[i]);
   note.textContent=open?'Other villages':'Locked';$('#raid-players').classList.toggle('locked',!open);
-  if(!open){if(game.state.raidUnlockSeen){game.state.raidUnlockSeen=false;game.save();}lock.hidden=false;lock.classList.remove('breaking');lock.style.backgroundPosition='0% 0%';return;}
+  // Without the art there is nothing to show, and the one-time break is kept for later.
+  if(!raidLockArtReady){lock.hidden=true;return;}
+  if(!open){if(game.state.raidUnlockSeen){game.state.raidUnlockSeen=false;game.save();}lock.hidden=false;lock.style.backgroundPosition='0% 0%';return;}
   if(game.state.raidUnlockSeen){lock.hidden=true;return;}
   // Wait until the player can actually see the village.
   if(game.battle||journey||modalType||document.hidden)return;
@@ -449,8 +451,8 @@ function renderRaidButton(){
 }
 function breakRaidLock(lock){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){lock.hidden=true;return;}
-  lock.hidden=false;lock.classList.add('breaking');audio.play('destroy');let frame=0;
-  raidLockTimer=setInterval(()=>{frame++;if(frame<8){lock.style.backgroundPosition=`${(frame%4)*100/3}% ${Math.floor(frame/4)*100}%`;return;}if(frame<12)return;clearInterval(raidLockTimer);raidLockTimer=null;lock.hidden=true;lock.classList.remove('breaking');},130);
+  lock.hidden=false;audio.play('destroy');let frame=0;
+  raidLockTimer=setInterval(()=>{frame++;if(frame<8){lock.style.backgroundPosition=`${(frame%4)*100/3}% ${Math.floor(frame/4)*100}%`;return;}if(frame<12)return;clearInterval(raidLockTimer);raidLockTimer=null;lock.hidden=true;},130);
 }
 // Every village goal with what it asks for and what it pays.
 function showGoals(){const rows=game.getQuests().map(q=>`<article class="goal-row" data-ui-key="goal-${q.id}"><div><h3>${q.name}</h3><p>${q.description}</p><small>${q.claimed?'Claimed':`${fmt(q.progress)} / ${fmt(q.target)}`} · pays ${fmt(q.reward)} ${q.resource}</small></div>${q.claimed?`<span class="goal-done">${icon('check')}</span>`:`<button class="primary" data-quest="${q.id}" ${q.progress>=q.target?'':'disabled'}>Claim</button>`}</article>`).join('');
@@ -511,8 +513,8 @@ setInterval(()=>{if(bootReady&&!gateDismissed&&authGateDue())showAuth('gate');},
 setInterval(()=>{if(authUser&&!syncOff&&bootReady&&!game.battle&&game.state.accountId===authUser.id)pushVillage(syncVersion);},45000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&authUser&&!syncOff&&bootReady&&!game.battle&&game.state.accountId===authUser.id)pushVillage(syncVersion);});
 refreshAccount();
-// Painted chain frames (assets/raid-lock.png, 4 x 2) replace the simple drawn chains once the file exists.
-const raidLockArt=new Image();raidLockArt.onload=()=>$('#raid-lock').classList.add('has-art');raidLockArt.src='assets/raid-lock.png';
+// Chains and lock frames (assets/raid-lock.png, 4 x 2). Until the file exists the button has no overlay.
+const raidLockArt=new Image();raidLockArt.onload=()=>{raidLockArtReady=true;};raidLockArt.src='assets/raid-lock.png';
 setInterval(renderRaidButton,250);
 pvpUI=createPvp({game,modal,closeModal,toast,icon,fmt,
   user:()=>authUser,linked:()=>!!authUser&&!syncOff&&game.state.accountId===authUser.id,modalType:()=>modalType,

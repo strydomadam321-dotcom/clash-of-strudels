@@ -552,3 +552,8 @@ Terminal command (owner request, for testing): skips the tutorial if needed and 
 - 'Raid players' sits beside To battle, same size (stacked above it under 761px); the button was removed from the Campaign window.
 - Locked until all five practice raids are won: chains and padlock overlay, click shows 'Complete the practice raids first (n of 5)'. After the fifth win the chains break once (state.raidUnlockSeen).
 - Art pending: assets/raid-lock.png, 4x2 sprite sheet (prompt: RAID-LOCK-ART-PROMPT.md). Until it exists, CSS chains and an SVG padlock are shown.
+
+
+## 2 December 2026 - drawn chains and lock removed (replaces the fallback above)
+
+Owner asked for image art only. The CSS chains and SVG padlock are gone; without assets/raid-lock.png the locked button is only dimmed and the one-time break animation waits for the art. RAID-LOCK-ART-PROMPT.md now asks Codex to work from the owner's attached button screenshot.

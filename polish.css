@@ -80,21 +80,8 @@ button.quest-count{border:0;cursor:pointer;font:inherit;color:inherit}
 /* Raid players button: same size as To battle, sitting beside it */
 .dock-action.dock-raid{translate:calc(100% + 10px) 0}
 .dock-raid .raid-button.locked{filter:saturate(.55) brightness(.82)}
-.raid-lock{position:absolute;inset:0;pointer-events:none}
+/* painted chains and lock: each square frame of assets/raid-lock.png is one and a half button widths, centred on the button */
+.raid-lock{position:absolute;pointer-events:none;left:50%;top:50%;width:151%;aspect-ratio:1;translate:-50% -50%;background:url(assets/raid-lock.png) 0 0/400% 200% no-repeat}
 .raid-lock[hidden]{display:none}
-.raid-lock .chain{position:absolute;left:50%;top:50%;width:118%;height:13px;margin:-7px 0 0 -59%;border-radius:7px;background:repeating-linear-gradient(90deg,#c9d1d6 0 9px,#6c7a84 9px 12px,#2f3b43 12px 15px);border:2px solid #26313a;box-shadow:0 3px 5px #0008}
-.raid-lock .chain-a{rotate:33deg}
-.raid-lock .chain-b{rotate:-33deg}
-.raid-lock .padlock{position:absolute;left:50%;top:50%;width:34%;max-width:46px;translate:-50% -50%;filter:drop-shadow(0 4px 4px #0009)}
-.raid-lock .padlock svg{display:block;width:100%;height:auto}
-.raid-lock.breaking .chain-a{animation:chain-a-break 1.3s cubic-bezier(.4,0,.9,.6) forwards}
-.raid-lock.breaking .chain-b{animation:chain-b-break 1.3s cubic-bezier(.4,0,.9,.6) forwards}
-.raid-lock.breaking .padlock{animation:padlock-fall 1.4s ease-in forwards}
-@keyframes chain-a-break{0%,18%{transform:none}28%{transform:scale(1.06)}100%{transform:translate(-90px,50px) rotate(-50deg);opacity:0}}
-@keyframes chain-b-break{0%,18%{transform:none}28%{transform:scale(1.06)}100%{transform:translate(90px,46px) rotate(55deg);opacity:0}}
-@keyframes padlock-fall{0%{transform:none}12%{transform:rotate(-12deg)}22%{transform:rotate(12deg)}35%{transform:translateY(-10px)}100%{transform:translateY(120px) rotate(35deg);opacity:0}}
-/* painted frames: each square frame is one and a half button widths, centred on the button */
-.raid-lock.has-art{inset:auto;left:50%;top:50%;width:151%;aspect-ratio:1;translate:-50% -50%;background:url(assets/raid-lock.png) 0 0/400% 200% no-repeat}
-.raid-lock.has-art>*{display:none}
 /* narrow screens: stack it above To battle so the Village / Army / Campaign tabs stay clear */
 @media(max-width:760px){.dock-action.dock-raid{translate:0 calc(-100% - 12px)}}
