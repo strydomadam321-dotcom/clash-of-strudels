@@ -38,9 +38,9 @@ Written 3 December 2026 after a full playthrough. Nothing here is generated or w
 
 Keep each under about 400 KB.
 
-## 5. Still open from ART-NEEDED.md
+## 5. Optional, from ART-NEEDED.md: a picture for the existing Giant Lodge
 
-Unique Giant Lodge building with a matching half-health version.
+The Giant Lodge is already in the game and works. It is drawn with the Warrior Barracks picture plus a colour tint (`ART_ALIAS` and `ROLE_FILTER` in `js/world.js`). This item is only its own picture (intact and half-health, same footprint), not a new building.
 
 ## Leave as they are
 
