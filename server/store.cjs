@@ -72,9 +72,10 @@ function postgresStore(url) {
           await c.query('delete from cos_sessions'); await c.query('delete from cos_villages'); await c.query('delete from cos_oauth_states'); await c.query('delete from cos_users');
           console.log(`one-time wipe: removed ${n.users} accounts and ${n.villages} saved villages`);
         }
-        // One-time clear of every raid shield and wait, also requested by the owner (2 December 2026).
-        if ((await c.query(`insert into cos_meta(key) values('clear-waits-2026-12-02') on conflict do nothing returning key`)).rowCount) {
-          console.log(`one-time clear: removed raid waits from ${(await c.query(CLEAR_WAITS)).rowCount} finished raids`);
+        // One-time clears of every raid shield and wait, each requested by the owner. A new key runs once more.
+        for (const key of ['clear-waits-2026-12-02', 'clear-waits-2026-12-02-b']) {
+          if (!(await c.query('insert into cos_meta(key) values($1) on conflict do nothing returning key', [key])).rowCount) continue;
+          console.log(`one-time clear ${key}: removed raid waits from ${(await c.query(CLEAR_WAITS)).rowCount} finished raids`);
         }
         await c.query('commit');
       } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); }

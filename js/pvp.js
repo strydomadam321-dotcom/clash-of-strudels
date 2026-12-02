@@ -6,7 +6,6 @@ export const PVP={
   seconds:180,          // battle clock
   countdown:30,         // warning before the battle starts
   margin:3,             // open ground around the defender's village, in tiles
-  wallScale:.25,        // player walls are far tougher than camp walls, so a raid fights a quarter of their health
   hallFloorStart:400,   // a broken Town Hall can still be raided
   townHallRange:1,      // "similar level": at most one level apart
   shieldMs:6*3600000,cooldownMs:24*3600000,cancelMs:10*60000,
@@ -51,8 +50,9 @@ export function buildRaid(defender,seed){
   const zone={rect:{x0:at(0),y0:at(0),x1:at(size),y1:at(size)},thick:.012};
   const border=defender.buildings.find(b=>b.type==='wall'&&b.perimeter&&standing(b));
   let wall=null;
-  if(border&&view.health(border)>0){const hp=Math.max(1,Math.round(view.health(border)*PVP.wallScale));
-    wall={id:'enemy-wall',refId:border.id,type:'wall',isWall:true,faction:'enemy',level:border.level||1,rect:zone.rect,thick:zone.thick,x:at(size/2),y:at(size/2),hp,startHp:hp,maxHp:Math.max(hp,Math.round(view.maxHealth(border)*PVP.wallScale)),dead:false};}
+  if(border&&view.health(border)>0){// A player wall fights at its full strength.
+    const hp=Math.max(1,Math.round(view.health(border)));
+    wall={id:'enemy-wall',refId:border.id,type:'wall',isWall:true,faction:'enemy',level:border.level||1,rect:zone.rect,thick:zone.thick,x:at(size/2),y:at(size/2),hp,startHp:hp,maxHp:Math.max(hp,Math.round(view.maxHealth(border))),dead:false};}
   const hall=buildings.find(b=>b.type==='townhall'),centre=hall||{x:at(size/2),y:at(size/2)};
   const roster=view.defenseRoster({...defender.army}).troops;
   const troops=['giant','warrior','archer'].flatMap(type=>Array(roster[type]||0).fill(type));

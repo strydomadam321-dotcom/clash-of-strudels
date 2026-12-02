@@ -737,3 +737,11 @@ All55 automated suites passed. Live muted disposable5180 verified locked art and
 
 - Player raids (attacker and watching defender) no longer show the middle battle card (guards, villagers, status). The village badge takes its place with a red dot and Raid active; the attacker sees the rival name, the defender Your village. Practice raids keep the card.
 - Rival village names are cut to the naming screen characters in buildRaid, because a saved name could otherwise reach the battle screens as markup.
+
+
+## 2 December 2026 - only projectiles cross walls; player walls at full strength
+
+- Owner rule, replaces the earlier melee-guards-reach-across rule: while a wall stands no melee blow crosses it, for either side, in practice and player raids. Melee guards wait just inside opposite their target (holdAtWall); archers, cannons, towers and fence crossbows still shoot over. Barbed contact damage is unchanged.
+- PVP.wallScale removed: a player wall fights with its current health out of its full maximum.
+- Measured with 20 defenders: timber (24,000) falls only to a strong army with Giants; Stone (60,000) and above were not breached even by 24 warriors, 16 archers and 4 giants. Owner told; numbers not changed.
+- Raid shields and waits cleared once more (cos_meta key clear-waits-2026-12-02-b). New test: development-tests/test-wall-no-melee.mjs.

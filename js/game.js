@@ -526,10 +526,12 @@ export class Game {
       const targets=b.units.filter(v=>!v.dead),target=targets.find(v=>v.id===u.assigned)||this.nearestFighter(u,targets);u.cooldown-=dt;
       if(!target){u.target=null;u.vx=0;u.vy=0;u.moving=false;return;}u.target=target.id;
       const dx=target.x-u.x,dy=target.y-u.y,distance=Math.hypot(dx,dy);u.heading=Math.atan2(dy,dx);
-      // A melee guard standing behind its own wall can hit an attacker pressed against the other side of it: the reach spans the wall band and both bodies.
-      const wl=b.wall&&!b.wall.dead?b.wall:null,across=wl?2*wl.thick+this.fighterRadius(u)+this.fighterRadius(target):0,guardReach=u.range+.012+(u.type==='slinger'?0:across);
-      if(distance>guardReach||u.type!=='slinger'&&!this.combatAttackClear(u,target,true))this.moveFighter(u,dx,dy,u.speed,guards,dt,index,guardReach,target);
-      else{this.moveFighter(u,0,0,0,guards,dt,index);if(u.cooldown<=0){u.cooldown=u.type==='slinger'?1.25:1.05;this.combatStrike(u,target,u.damage,u.type==='slinger'?'stone':'melee','enemy');}}
+      // Owner rule: only projectiles cross a standing wall. A melee guard waits just inside it, opposite its target, for the breach.
+      const melee=u.type!=='slinger';
+      if(melee&&this.wallSegmentBlocked(u,target,0,true)){this.holdAtWall(u,target,guards,dt,index);return;}
+      const guardReach=u.range+.012;
+      if(distance>guardReach||melee&&!this.combatAttackClear(u,target))this.moveFighter(u,dx,dy,u.speed,guards,dt,index,guardReach,target);
+      else{this.moveFighter(u,0,0,0,guards,dt,index);if(u.cooldown<=0){u.cooldown=melee?1.05:1.25;this.combatStrike(u,target,u.damage,melee?'melee':'stone','enemy');}}
     });
     this.spreadOut(guards.filter(u=>!u.dead),dt);
     this.keepGuardsInside(guards);
@@ -601,6 +603,10 @@ export class Game {
   // Guards stay behind their own wall while it stands (they used to slip through it); once the wall is down they roam freely.
   keepGuardsInside(guards){const w=this.battle?.wall;if(!w||w.dead)return;const{x0,y0,x1,y1}=w.rect;for(const u of guards){const m=w.thick+this.fighterRadius(u)+1e-4;u.x=Math.min(x1-m,Math.max(x0+m,u.x));u.y=Math.min(y1-m,Math.max(y0+m,u.y));}}
   insideWall(p){const w=this.battle?.wall;return!!w&&p.x>w.rect.x0&&p.x<w.rect.x1&&p.y>w.rect.y0&&p.y<w.rect.y1;}
+  // The nearest standing room inside the wall to an enemy on the other side. It is kept until the enemy has clearly moved.
+  holdAtWall(u,target,guards,dt,index){const w=this.battle.wall,{x0,y0,x1,y1}=w.rect,r=this.fighterRadius(u),m=w.thick+r+1e-4,x=Math.min(x1-m,Math.max(x0+m,target.x)),y=Math.min(y1-m,Math.max(y0+m,target.y)),key=Math.round(x*32)+':'+Math.round(y*32);
+    if(u.holdKey!==key){u.holdKey=key;u.hold=this.nearestCombatGround(x,y,r);}
+    const dx=u.hold.x-u.x,dy=u.hold.y-u.y;if(Math.hypot(dx,dy)>.014)this.moveFighter(u,dx,dy,u.speed,guards,dt,index,.008,u.hold);else this.moveFighter(u,0,0,0,guards,dt,index);}
   // Melee troops that cannot reach their target through the wall break it first; archers shoot over it when the target is within range.
   breachTarget(u,target,range){const w=this.battle.wall;if(!w||w.dead||!target||target.wallRef)return target;if(u.type==='archer'&&this.combatDistance(u,target)<=range)return target;let end=target;if(this.battle.buildings.includes(target)){const r=this.combatRect(target);end={x:Math.max(r.x0,Math.min(r.x1,u.x)),y:Math.max(r.y0,Math.min(r.y1,u.y))};}if(!this.wallSegmentBlocked(u,end,0,true))return target;const p={x:Math.max(w.rect.x0,Math.min(w.rect.x1,u.x)),y:Math.max(w.rect.y0,Math.min(w.rect.y1,u.y))};return{id:w.id,type:'wall',isWall:true,wallRef:w,x:p.x,y:p.y,hp:w.hp,maxHp:w.maxHp,dead:false};}
   combatRect(building,padding=0){const half=(BUILDINGS[building.type]?.size||2)/32+padding;return{x0:building.x-half,x1:building.x+half,y0:building.y-half,y1:building.y+half};}
