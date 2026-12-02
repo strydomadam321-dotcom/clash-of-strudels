@@ -207,7 +207,10 @@ export class World {
   personLayer(u){const r=this.personPaint?.get(u.id);if(!r)return null;const p=this.point(u.x*16,u.y*16),k=(this.zoom*this.base/35)/r.worldScale;return{...r,x:p.x+(r.x-r.ground.x)*k,y:p.y+(r.y-r.ground.y)*k,width:r.width*k,height:r.height*k};}
 
 
-  loop(t){this.dt=clamp((t-(this.lastTime||t))/1000,0,.05);this.lastTime=t;this.time=t/1000;this.zoom=mix(this.zoom,this.targetZoom,1-Math.exp(-this.dt*12));this.update();this.draw();this.onFrame?.();this.raf=requestAnimationFrame(this.loop);}
+  loop(t){this.raf=requestAnimationFrame(this.loop);this.dt=clamp((t-(this.lastTime||t))/1000,0,.05);this.lastTime=t;this.time=t/1000;this.zoom=mix(this.zoom,this.targetZoom,1-Math.exp(-this.dt*12));
+    // A frame that fails is dropped: the next one is already asked for. A half-finished drawing state is cleared.
+    try{this.update();this.draw();this.onFrame?.();}catch(error){this.ctx.reset?.();this.reportError(error);}}
+  reportError(error){const text=String(error?.message||error);if(this.lastError===text)return;this.lastError=text;console.error(error);this.onError?.(error);}
 
   destroy(){cancelAnimationFrame(this.raf);this.resizeObserver.disconnect();this.unsubscribe?.();}
 

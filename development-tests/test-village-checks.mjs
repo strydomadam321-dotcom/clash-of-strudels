@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {createRequire} from 'node:module';
-import {Game,BUILDINGS,SAVE_KEY} from '../js/game.js';
+import {Game,BUILDINGS,SAVE_KEY,UNREADABLE_KEY,wipeOldWorld} from '../js/game.js';
 import {limitLoot} from '../js/pvp.js';
 import {createPlayLock,PLAY_KEY} from '../js/play-lock.js';
 const require=createRequire(import.meta.url);
@@ -91,6 +91,15 @@ try{
 
   // ---- time in a background tab still counts
   const idle=new Game();const mineB=idle.state.buildings.find(v=>v.type==='goldmine');mineB.stored=0;idle.catchUp(60);assert(mineB.stored>=400);
+
+  // ---- a save that will not open is kept and never written over
+  for(const raw of['{not json',JSON.stringify({epoch:1,version:3}),(()=>{const s=village('Dented');s.citizens=[null];return JSON.stringify(s);})()]){
+    saves.clear();saves.set(SAVE_KEY,raw);wipeOldWorld();const broke=new Game();
+    assert(broke.unreadable,'flagged');broke.save();broke.tick(10);assert.equal(saves.get(SAVE_KEY),raw,'left as it was');assert.equal(saves.get(UNREADABLE_KEY),raw,'copied');
+    new Game();assert.equal(saves.get(UNREADABLE_KEY+'-2'),undefined,'one copy of the same text');
+    saves.set(SAVE_KEY,raw+' ');new Game();assert.equal(saves.get(UNREADABLE_KEY),raw,'an earlier copy is not replaced');assert.equal(saves.get(UNREADABLE_KEY+'-2'),raw+' ');
+  }
+  saves.clear();assert.equal(new Game().unreadable,false,'a first visit is not a damaged save');
 
   // ---- the newest tab plays, older ones stop
   const shared=new Map(),tabs=[];const storage={getItem:k=>shared.get(k)??null,setItem:(k,v)=>{shared.set(k,v);}};

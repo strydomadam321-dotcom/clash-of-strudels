@@ -36,7 +36,9 @@ await new Promise(r=>srv.listen(0,'127.0.0.1',r));publicUrl='http://127.0.0.1:'+
 const mk=()=>createApi({store,providers:{neon:provider()},publicUrl});
 let app=mk();srv.removeAllListeners('request');srv.on('request',async(req,res)=>{if(!await app.handle(req,res,new URL(req.url,'http://x'))){res.writeHead(404);res.end();}});
 
-const jar={};const call=async(path,init={})=>{const r=await fetch(publicUrl+path,{redirect:'manual',...init,headers:{...(jar.c?{cookie:jar.c}:{}),...(init.headers||{})}});const sc=r.headers.get('set-cookie');if(sc){const v=sc.split(';')[0];jar.c=v.endsWith('=')?'':v;}return r;};
+// jar.c is the session cookie; every cookie is kept and sent back, as a browser does.
+const jar={all:{},get c(){return this.all.cos_sid?'cos_sid='+this.all.cos_sid:'';}};const cookies=()=>Object.entries(jar.all).map(([k,v])=>k+'='+v).join('; ');
+const call=async(path,init={})=>{const r=await fetch(publicUrl+path,{redirect:'manual',...init,headers:{...(cookies()?{cookie:cookies()}:{}),...(init.headers||{})}});for(const sc of r.headers.getSetCookie()){const [k,...v]=sc.split(';')[0].split('=');if(v.join('='))jar.all[k]=v.join('=');else delete jar.all[k];}return r;};
 // Simulates the browser trip through the provider: start -> authorize (auto-approve) -> callback.
 async function login(){
   const s=await call('/auth/neon/start');assert.equal(s.status,302);const a=new URL(s.headers.get('location'));
@@ -55,12 +57,16 @@ try{
   assert.equal((await call('/auth/google/start')).headers.get('location'),'/?auth_error=unavailable');
   // Pop-up flow: the same sign-in, ending on a page that closes itself
   {const plain=(path,cookie)=>fetch(publicUrl+path,{redirect:'manual',headers:cookie?{cookie}:{}});
-   const s=await plain('/auth/neon/start?popup=1');const flag=s.headers.get('set-cookie');assert(flag.startsWith('cos_popup=1;')&&flag.includes('HttpOnly')&&flag.includes('Path=/auth'));
+   const s=await plain('/auth/neon/start?popup=1');const [flag,bound]=s.headers.getSetCookie();assert(bound.startsWith('cos_state_neon=')&&bound.includes('HttpOnly')&&bound.includes('Path=/auth'));assert(flag.startsWith('cos_popup=1;')&&flag.includes('HttpOnly')&&flag.includes('Path=/auth'));
    const a=new URL(s.headers.get('location')),code='p'+crypto.randomUUID();codes.set(code,{challenge:a.searchParams.get('code_challenge'),nonce:a.searchParams.get('nonce'),redirect:a.searchParams.get('redirect_uri')});
-   const r=await plain(`/auth/neon/callback?code=${code}&state=${a.searchParams.get('state')}`,'cos_popup=1');assert.equal(r.headers.get('location'),'/auth-done.html');assert(r.headers.get('set-cookie').includes('cos_sid='));
+   const r=await plain(`/auth/neon/callback?code=${code}&state=${a.searchParams.get('state')}`,'cos_popup=1; '+bound.split(';')[0]);assert.equal(r.headers.get('location'),'/auth-done.html');assert(r.headers.get('set-cookie').includes('cos_sid='));
    assert.equal((await plain('/auth/neon/callback?error=access_denied','cos_popup=1')).headers.get('location'),'/auth-done.html?error=cancelled');
    assert.equal((await plain('/auth/google/start?popup=1')).headers.get('location'),'/auth-done.html?error=unavailable');
-   const cleared=(await plain('/auth/neon/start','cos_popup=1')).headers.get('set-cookie');assert(cleared.startsWith('cos_popup=;')&&cleared.includes('Max-Age=0'),'A normal redirect clears an old pop-up flag');}
+   const cleared=(await plain('/auth/neon/start','cos_popup=1')).headers.getSetCookie()[0];assert(cleared.startsWith('cos_popup=;')&&cleared.includes('Max-Age=0'),'A normal redirect clears an old pop-up flag');}
+  // A sign-in link started in one browser cannot be finished in another
+  {const stolen=await login();const elsewhere=await fetch(publicUrl+`/auth/neon/callback?code=${stolen.code}&state=${stolen.state}`,{redirect:'manual'});
+   assert.equal(elsewhere.headers.get('location'),'/?auth_error=expired');assert.equal(elsewhere.headers.getSetCookie().length,0,'no session is created');
+   jar.all={};}
   // Happy path
   let {state,code}=await login();let r=await callback(state,code);assert.equal(r.status,302);assert.equal(r.headers.get('location'),'/');
   assert(jar.c&&jar.c.startsWith('cos_sid='));assert(/HttpOnly/i.test(r.headers.get('set-cookie'))&&/SameSite=Lax/i.test(r.headers.get('set-cookie')));
@@ -100,6 +106,9 @@ try{
   assert.equal((await call('/api/nothing')).status,404);
   // rate limit
   app=mk();let last;for(let i=0;i<45;i++)last=await call('/auth/neon/start');assert.equal(last.headers.get('location'),'/?auth_error=busy');
+  // Request limits: ordinary play fits, a flood is refused
+  {app=mk();const ask=()=>fetch(publicUrl+'/api/me').then(r=>r.status);const first=await Promise.all(Array.from({length:200},ask));assert(first.every(s=>s===200));
+   let blocked=0;for(let i=0;i<14&&!blocked;i++)blocked=(await Promise.all(Array.from({length:100},ask))).filter(s=>s===429).length;assert(blocked>0,'a flood is eventually refused');}
   // validateVillage unit checks
   assert.equal(validateVillage(null),null);assert.equal(validateVillage({version:3,buildings:new Array(401).fill({})}),null);assert(validateVillage({version:3,buildings:[]}));
   console.log('Passed OIDC login (PKCE, state, nonce), token attack rejection, sessions, disabled accounts, village save with conflict detection, CSRF and rate limiting.');

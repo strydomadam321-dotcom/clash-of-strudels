@@ -134,7 +134,12 @@ export const SAVE_KEY='emberfall-village-v3-settlement-v1';
 const LEGACY_SAVE_KEY='emberfall-village-v3',clone=x=>JSON.parse(JSON.stringify(x));
 // Villages saved before this number are discarded once when the game opens (owner wipe, 2 December 2026).
 export const WORLD_EPOCH=1;
-export function wipeOldWorld(){try{for(const key of [SAVE_KEY,LEGACY_SAVE_KEY]){const raw=localStorage.getItem(key);if(raw===null)continue;let s=null;try{s=JSON.parse(raw);}catch{}if(s?.epoch!==WORLD_EPOCH)localStorage.removeItem(key);}}catch{}}
+// Text that cannot be read at all is left alone here: the game keeps a copy of it and asks the player.
+export function wipeOldWorld(){try{for(const key of [SAVE_KEY,LEGACY_SAVE_KEY]){const raw=localStorage.getItem(key);if(raw===null)continue;let s;try{s=JSON.parse(raw);}catch{continue;}if(s&&s.epoch!==WORLD_EPOCH)localStorage.removeItem(key);}}catch{}}
+export const UNREADABLE_KEY=SAVE_KEY+'-unreadable';
+// Keep a copy of a save that would not open, without ever writing over an earlier, different copy.
+function keepUnreadable(){try{const raw=localStorage.getItem(SAVE_KEY)??localStorage.getItem(LEGACY_SAVE_KEY);if(raw===null||raw===undefined)return false;
+  for(let i=1;i<=20;i++){const key=i===1?UNREADABLE_KEY:UNREADABLE_KEY+'-'+i,held=localStorage.getItem(key);if(held===raw)break;if(held===null||held===undefined){localStorage.setItem(key,raw);break;}}return true;}catch{return true;}}
 // The most the account server accepts for a resource.
 export const MAX_RESOURCE=1e9;
 let sequence=0;const uid=()=>`${Date.now().toString(36)}-${++sequence}`;
@@ -142,9 +147,17 @@ let sequence=0;const uid=()=>`${Date.now().toString(36)}-${++sequence}`;
 export class Game {
   constructor(){
     this.listeners=[];this.eventListeners=[];this.battle=null;this.saveElapsed=0;
-    this.state=this.load()||this.fresh();
+    // A village that is stored but will not open must not be replaced: nothing is saved until the player chooses.
+    this.unreadable=false;
+    const stored=this.load();
+    try{this.state=stored||this.fresh();if(!stored)this.unreadable=keepUnreadable();this.settle();}
+    catch{this.unreadable=keepUnreadable();this.state=this.fresh();this.recovered=null;}
+    this.save();
+  }
+  // Bring a freshly opened village up to the present.
+  settle(){
     const away=(Date.now()-(this.state.savedAt||Date.now()))/1000;
-    this.recoverWin();this.catchUp(away);this.reconcileTutorial();this.save();
+    this.recoverWin();this.catchUp(away);this.reconcileTutorial();
   }
   // Time that passed while nothing was ticking: the game was closed, or its tab was in the background.
   catchUp(seconds){
@@ -315,7 +328,7 @@ export class Game {
 
   // A battle is not saved, so remember who is still out at a practice camp and what a win there has earned;
   // load() marches them home and pays it after a reload. `away` are those still waiting to be placed.
-  save(){const b=this.battle;if(b&&!b.pvp&&!b.spectator){if(b.status==='active'){this.state.afield=b.units.reduce((n,u)=>{if(!u.dead)n[u.type]=(n[u.type]||0)+1;return n;},{});this.state.away={...b.available};if(b.objective)this.state.pendingWin=this.practiceReward(b,this.starsNow(b));else delete this.state.pendingWin;}else{delete this.state.afield;delete this.state.away;delete this.state.pendingWin;}}this.state.savedAt=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(this.state));}catch{}}
+  save(){if(this.unreadable)return;const b=this.battle;if(b&&!b.pvp&&!b.spectator){if(b.status==='active'){this.state.afield=b.units.reduce((n,u)=>{if(!u.dead)n[u.type]=(n[u.type]||0)+1;return n;},{});this.state.away={...b.available};if(b.objective)this.state.pendingWin=this.practiceReward(b,this.starsNow(b));else delete this.state.pendingWin;}else{delete this.state.afield;delete this.state.away;delete this.state.pendingWin;}}this.state.savedAt=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(this.state));}catch{}}
   onChange(fn){this.listeners.push(fn);return()=>this.listeners=this.listeners.filter(f=>f!==fn);}
   onEvent(fn){this.eventListeners.push(fn);return()=>this.eventListeners=this.eventListeners.filter(f=>f!==fn);}
   notify(){this.listeners.forEach(fn=>fn(this.state));}

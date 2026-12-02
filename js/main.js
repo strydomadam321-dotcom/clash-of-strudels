@@ -18,7 +18,7 @@ const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 const villageName=()=>escapeText(game.state.name||'Ashwood Village');
 const fmt=n=>Math.floor(n||0).toLocaleString();
 const seconds=t=>Math.max(0,Math.ceil((t-Date.now())/1000));
-let authMode='landing',authUser,authProviders={},authError=new URLSearchParams(location.search).get('auth_error'),syncVersion=null,syncOff=false,stopped=false;let journey=null;const combatFeed=[];let objectiveRevealAt=0;
+let authMode='landing',authUser,authProviders={},authError=new URLSearchParams(location.search).get('auth_error'),syncVersion=game.state.syncedAt??null,syncOff=game.unreadable,stopped=false;let journey=null;const combatFeed=[];let objectiveRevealAt=0;
 const atlasOrder=['townhall','goldmine','elixir','barracks','cannon','archertower','storage','wall'];
 const order=['townhall','cottage','builderhut','goldmine','elixir','storage','barracks','archerlodge','gianthall','cannon','archertower','wall'];
 const ART_ALIAS={archerlodge:'barracks',gianthall:'barracks'};
@@ -419,7 +419,7 @@ function renderArmyNav(){
 function render(){document.body.classList.toggle('staffing-lesson',tutorial()?.action==='assign');if(lastTutorial!==game.state.tutorial){lastTutorial=game.state.tutorial;placeSuggestion=null;if(tutorial()?.action==='build')world.center();}$('#open-build').hidden=!!game.battle;renderArmyNav();renderResources();renderQuests();renderBuilders();renderPopulation();renderSelection();renderBattle();if(modalType==='train')renderTrainingQueue();renderTutorial();}
 world.onFrame=()=>renderCoach();
 renderDock();render();if(!game.state.guide&&!game.state.accountChoice)showAuth('landing');else if(!game.state.guide)showGuidePicker();else if(!game.state.villageNamed)showVillageNaming();
-let previous=performance.now(),wall=Date.now(),acc=0;function loop(now){if(stopped)return;const dt=Math.min((now-previous)/1000,1);previous=now;const away=(Date.now()-wall)/1000;wall=Date.now();if(away>2&&bootReady)game.catchUp(away-dt);if(!bootReady){requestAnimationFrame(loop);return;}game.tick(dt);if(journey&&Date.now()>=journey.until){const done=journey.done;journey=null;journeyOverlay.hidden=true;done();}acc+=dt;if(acc>.2){render();audio.tick(!!game.battle,game.state.buildings.some(busy),game.battle?.phase==='combat'&&game.battle.status==='active');acc=0;}requestAnimationFrame(loop);}requestAnimationFrame(loop);
+let previous=performance.now(),wall=Date.now(),acc=0;function loop(now){if(stopped)return;const dt=Math.min((now-previous)/1000,1);previous=now;const away=(Date.now()-wall)/1000;wall=Date.now();try{if(away>2&&bootReady)game.catchUp(away-dt);if(!bootReady){requestAnimationFrame(loop);return;}game.tick(dt);if(journey&&Date.now()>=journey.until){const done=journey.done;journey=null;journeyOverlay.hidden=true;done();}acc+=dt;if(acc>.2){render();audio.tick(!!game.battle,game.state.buildings.some(busy),game.battle?.phase==='combat'&&game.battle.status==='active');acc=0;}}catch(error){world.reportError(error);}requestAnimationFrame(loop);}requestAnimationFrame(loop);
 document.addEventListener('input',e=>{if(e.target.id==='master-volume'){game.state.settings.volume=+e.target.value/100;game.save();audio.tick();}});
 window.addEventListener('resize',()=>renderCoach());
 
@@ -435,6 +435,17 @@ function stopPlaying(why){
   $('#app').inert=true;$('#modal-root').inert=true;document.body.append(cover);cover.querySelector('button').focus();
 }
 
+// The stored village would not open. A copy is kept, and nothing is saved over it until the player decides.
+function showUnreadable(){
+  if(stopped)return;stopped=true;syncOff=true;pvpUI?.halt();
+  game.state.settings={...game.state.settings,sound:false,music:false,ambience:false};audio.tick(false);
+  const cover=document.createElement('div');cover.className='taken-over';cover.setAttribute('role','alertdialog');cover.setAttribute('aria-label','Village could not be opened');
+  cover.innerHTML='<section class="auth-card"><h2 class="auth-wordmark">Your village would not open</h2><p class="auth-sub">The village saved on this device could not be read. A copy has been kept here and nothing has been written over it.</p><button class="primary full" data-again>Try again</button><button class="secondary full" data-new>Start a new village</button></section>';
+  cover.querySelector('[data-again]').onclick=()=>location.reload();
+  cover.querySelector('[data-new]').onclick=()=>{try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem('emberfall-village-v3');}catch{}location.reload();};
+  $('#app').inert=true;$('#modal-root').inert=true;document.body.append(cover);cover.querySelector('button').focus();
+}
+
 // Exit animation for dialogs: mark the open dialog as closing, then clear the root once the animation has played.
 function closeRoot(){const root=$('#modal-root'),node=root?.firstElementChild;if(!node||!node.classList||matchMedia('(prefers-reduced-motion:reduce)').matches){html('#modal-root','');return;}node.classList.add('closing');setTimeout(()=>{if(root.firstElementChild===node)html('#modal-root','');},210);}
 // Smooth show/hide for panels toggled through the hidden property: hiding plays an exit animation first, showing plays an entrance.
@@ -447,12 +458,19 @@ function showAuth(mode,notice){authMode=mode;modalType='auth';$('#app').inert=tr
 function authGateDue(){return !game.battle&&!modalType&&!journey&&!tutorial()&&authUser===null&&!game.state.gateGuest&&CAMPAIGN.every((_,i)=>game.state.completed?.[i]);}
 function leaveAuthScreen(){modalType=null;$('#app').inert=false;html('#modal-root','');}
 function cleanVillage(){const v=JSON.parse(JSON.stringify(game.state));delete v.account;return v;}
+// Saves this device has sent. The account can hold one whose reply never arrived (page closed, network lost).
+function sentStamps(){try{const list=JSON.parse(localStorage.getItem('cos-sent'));return Array.isArray(list)?list:[];}catch{return [];}}
+function noteSent(stamp){try{localStorage.setItem('cos-sent',JSON.stringify([...sentStamps().slice(-7),stamp]));}catch{}}
+function ownCopy(remote){return !!remote?.state?.savedAt&&sentStamps().includes(remote.state.savedAt)&&(remote.state.raidSeq||0)===(game.state.raidSeq||0);}
 // Saves go to the account one at a time, so this browser can never conflict with itself.
 let pushQueue=Promise.resolve(),refusalTold=false;
 function pushVillage(base){const next=pushQueue.then(()=>sendVillage(base===undefined?syncVersion:base));pushQueue=next.catch(()=>false);return next;}
-async function sendVillage(base){if(stopped)return false;try{const r=await fetch('/api/village',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:cleanVillage(),baseUpdatedAt:base})});
+async function sendVillage(base){if(stopped)return false;try{const village=cleanVillage();noteSent(village.savedAt);const r=await fetch('/api/village',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:village,baseUpdatedAt:base})});
   if(r.ok){const j=await r.json();syncVersion=j.updatedAt;game.state.syncedAt=j.updatedAt;game.state.accountId=authUser.id;game.save();return true;}
-  if(r.status===409){const why=(await r.json().catch(()=>({}))).error;if(why==='raiding')return false;if(why==='raided'){pvpUI?.poll();return false;}stopPlaying('device');}
+  if(r.status===409){const why=(await r.json().catch(()=>({}))).error;if(why==='raiding')return false;if(why==='raided'){pvpUI?.poll();return false;}
+    const latest=await fetch('/api/village');if(!latest.ok)return false;const remote=await latest.json();
+    if(base!==remote.updatedAt&&ownCopy(remote)){syncVersion=remote.updatedAt;return sendVillage(syncVersion);}
+    stopPlaying('device');}
   else if(r.status===401)authUser=null;
   else if(r.status===422&&!refusalTold){refusalTold=true;toast('This village could not be saved to your account. Reload the page, and report it if this keeps happening.',false);}}catch{}return false;}
 // Take the account's copy: write it down as it is (so time away still counts) and start again from it.
@@ -513,16 +531,19 @@ function showProfile(){modal(villageName(),'PROFILE',`<div class="profile-summar
 async function signOutAndWipe(){if(game.battle){toast('Finish the raid before logging out.',false);return;}if(game.state.guide&&game.state.villageNamed){if(syncOff||game.state.accountId!==authUser?.id){toast('This village is not saved to your account yet. Reload the page, then log out.',false);return;}if(!await pushVillage()){toast('Could not save your village to your account. Check your connection and try again.',false);return;}}try{await fetch('/api/logout',{method:'POST'});}catch{toast('Could not log out. Check your connection and try again.',false);return;}game.save=()=>{};try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem('emberfall-village-v3');}catch{}location.reload();}
 // A signed-in village belongs to its account; a guest village belongs to this device.
 async function syncVillage(){const r=await fetch('/api/village');if(r.status===401){authUser=null;return;}
+  // A device save that would not open is restored from the account, once, so a damaged account copy cannot loop.
+  if(game.unreadable){let tried=false;try{tried=sessionStorage.getItem('cos-restored')==='1';sessionStorage.setItem('cos-restored','1');}catch{tried=true;}if(r.ok&&!tried)adoptRemote(await r.json());return;}
   const hasVillage=!!game.state.guide&&game.state.villageNamed,linked=game.state.accountId===authUser.id,foreign=!!game.state.accountId&&!linked;
   if(r.status===404){if(foreign){startFresh();return;}game.state.accountId=authUser.id;if(hasVillage)await pushVillage(null);else game.save();return;}
   if(!r.ok)return;const remote=await r.json();
   if(linked&&game.state.syncedAt===remote.updatedAt){syncVersion=remote.updatedAt;return;}
+  if(linked&&ownCopy(remote)){syncVersion=game.state.syncedAt=remote.updatedAt;game.save();await pushVillage();return;}
   // A linked village that differs from the account's takes the account's copy; only a guest village is asked about.
   if(foreign||!hasVillage||linked&&game.state.syncedAt){adoptRemote(remote);return;}
   showAccountConflict(remote);}
 async function refreshAccount(){
   try{const [c,m]=await Promise.all([fetch('/api/config'),fetch('/api/me')]);const cj=c.ok?await c.json():null;authProviders=cj?.providers||{google:false,neon:false};authUser=m.ok?((await m.json()).user||null):null;}catch{authUser=null;authProviders={google:false,neon:false};}
-  if(authUser){const wasAuth=modalType==='auth';if(wasAuth)leaveAuthScreen();await syncVillage();if(wasAuth&&!modalType){if(!game.state.guide)showGuidePicker();else if(!game.state.villageNamed)showVillageNaming();}}
+  if(authUser){const wasAuth=modalType==='auth';if(wasAuth)leaveAuthScreen();try{await syncVillage();}catch{toast('Could not reach your account. Reload the page to try again.',false);}if(wasAuth&&!modalType){if(!game.state.guide)showGuidePicker();else if(!game.state.villageNamed)showVillageNaming();}}
   else if(modalType==='auth')showAuth(authMode);
   render();}
 $('#modal-root').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
@@ -557,6 +578,7 @@ pvpUI=createPvp({game,modal,closeModal,toast,icon,fmt,
   leaveBattle:()=>{closeModal(true);lastResult=null;combatFeed.length=0;world.returnVillage?.();render();}
 });
 createPlayLock({onTaken:()=>stopPlaying('tab')});
+let errorTold=false;world.onError=()=>{if(errorTold)return;errorTold=true;toast('Something went wrong. Reload the page if the game acts strangely.',false);};
 if(typeof BroadcastChannel==='function')new BroadcastChannel('cos-signin').onmessage=e=>{if(e.data?.error)popupSignInFailed(e.data.error);else checkPopupSignIn();};
 window.addEventListener('focus',()=>checkPopupSignIn());
 const avatarArt=Array.from({length:AVATAR_COUNT},(_,i)=>{const img=new Image();img.onload=()=>{renderBadge();if(modalType==='profile')showProfile();};img.src=avatarSrc(i+1);return img;});
@@ -568,5 +590,5 @@ compactVillage.addEventListener('change',ev=>$('.left-rail').classList.toggle('c
 // Keep right-click and right-drag inside the game; browser image menus are not game UI.
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#app,#modal-root'))e.preventDefault();});
 
-showVillageLoading(world).then(ready=>{bootReady=ready;previous=performance.now();
+showVillageLoading(world).then(ready=>{bootReady=ready;previous=performance.now();if(game.unreadable){showUnreadable();return;}
   const won=game.recovered;if(ready&&won){game.recovered=null;toast(`Your victory at ${CAMPAIGN[won.index].name} was kept: ${fmt(won.gold)} gold and ${fmt(won.elixir)} elixir.`);}});

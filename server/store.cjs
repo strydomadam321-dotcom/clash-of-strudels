@@ -47,6 +47,8 @@ function memoryStore() {
 function postgresStore(url) {
   const { Pool } = require('pg');
   const pool = new Pool({ connectionString: url, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false }, max: 8 });
+  // An idle connection dropping (a database restart) must not take the server down; the pool opens a new one.
+  pool.on('error', e => console.error('database connection', e.code || e.message));
   const q = (t, p) => pool.query(t, p);
   const CLEAR_WAITS = `update cos_raids set data = data || '{"waitsCleared":true}'::jsonb where status in ('done','cancelled')`;
   const raidRow = r => ({ id: r.id, attackerId: r.attacker_id, defenderId: r.defender_id, status: r.status, createdAt: Number(r.created_ms), beginsAt: Number(r.begins_ms), endedAt: Number(r.ended_ms), data: r.data });

@@ -8044,3 +8044,15 @@ OPEN-LODGES-ART.md preserves exact initial/corrective ImageGen prompts, source p
 - New test: development-tests/test-village-checks.mjs. All 62 suites pass. Muted local QA (port 5182, stand-in sign-in): lodge placement and keeper highlight, two tabs, sign-in upload, change on another device, repeat-visit caching.
 - Not checked: the new village checks against real stored villages (the database refuses outside connections). Owner chose to leave: full military homes still show a price; higher wall tiers' card shows stone.
 - Not fixed: a save that fails to load is replaced by a new village; sign-in is not bound to the browser that started it; one error in the game loop freezes the game; only sign-in is rate limited.
+
+
+## 3 December 2026 - the four remaining review risks, and two found afterwards
+
+- A saved village that will not open is never replaced: a copy is kept (SAVE_KEY + '-unreadable'), nothing saves, and the player chooses Try again or Start a new village. A signed-in player gets the account copy back automatically. The old-world wipe no longer deletes unreadable text.
+- An error in one frame no longer stops drawing or the game timers; one message is shown.
+- Sign-in must finish in the browser that started it (cos_state_<provider> cookie). On the live site a sign-in begun on another address moves to the public address first.
+- Requests are limited per minute: 1500 per address on /api, and per player for saving, the raid list, starting and cancelling raids. Normal play stays well under.
+- The browser starts from the account version it last synced, so a failed account check at start-up cannot make the next save look like another device. A save whose reply was lost is recognised as this device's own (cos-sent).
+- A dropped database connection is logged instead of stopping the server.
+- All 62 suites pass. Every one of about 44,000 villages saved during those tests passes the server's village check. Muted local QA: damaged save screen, sign-in, lost reply, injected drawing fault. The database change has not been tried against a real database.
+- This replaces the "Not fixed" line in the previous section.
