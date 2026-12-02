@@ -56,6 +56,10 @@ try{
   let row=(await a.call('/api/pvp/list',{})).villages.find(v=>v.id===b.id);assert.equal(row.status,'cooldown');assert(row.seconds>23*3600&&row.seconds<=24*3600);
   const shield=(await b.call('/api/pvp/status')).shield;assert(shield>5.9*3600&&shield<=6*3600);assert.equal((await b.call('/api/pvp/list',{})).shield,shield);
   assert.equal((await a.call('/api/pvp/actions',{raidId,actions:[],step:0})).status,409,'A settled raid takes no more inputs');
+  // The one-off clear lifts the shield and the wait but keeps the raid in the log.
+  const kept=await store.getRaid(raidId);assert.equal(await store.clearWaits(),1);
+  assert.equal((await a.call('/api/pvp/list',{})).villages.find(v=>v.id===b.id).status,'ready');s=await b.call('/api/pvp/status');assert.equal(s.shield,0);assert.equal(s.log.length,1);
+  await store.saveRaid(kept);
   // Shield, then the 24-hour wait for the same attacker.
   assert.equal((await a.call('/api/pvp/find',{})).target,null);assert.equal((await a.call('/api/pvp/start',{defenderId:b.id,taking:{warrior:1}})).error,'shielded');
   clock+=PVP.shieldMs+1000;assert.equal((await a.call('/api/pvp/start',{defenderId:b.id,taking:{warrior:1}})).error,'cooldown');

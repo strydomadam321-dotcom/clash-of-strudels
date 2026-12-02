@@ -38,6 +38,8 @@ function memoryStore() {
     // Only a running raid takes new inputs, so a late message can never reopen a settled one.
     async raidProgress(id, actions, step) { const r = raids.get(id); if (!r || r.status !== 'active') return; if (actions.length >= (r.data.actions || []).length) r.data.actions = copy(actions); r.data.step = Math.max(r.data.step || 0, step); },
     async raidsOf(userId, since) { return [...raids.values()].filter(r => (r.attackerId === userId || r.defenderId === userId) && (r.createdAt >= since || live(r))).map(copy); },
+    // Finished raids stay in the log but stop counting towards shields and waits.
+    async clearWaits() { let n = 0; for (const r of raids.values()) if (!live(r)) { r.data.waitsCleared = true; n++; } return n; },
     async cleanup() { const n = Date.now(); for (const [k, v] of states) if (v.expiresAt <= n) states.delete(k); for (const [k, v] of sessions) if (v.expiresAt <= n) sessions.delete(k); }
   };
 }
@@ -46,6 +48,7 @@ function postgresStore(url) {
   const { Pool } = require('pg');
   const pool = new Pool({ connectionString: url, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false }, max: 8 });
   const q = (t, p) => pool.query(t, p);
+  const CLEAR_WAITS = `update cos_raids set data = data || '{"waitsCleared":true}'::jsonb where status in ('done','cancelled')`;
   const raidRow = r => ({ id: r.id, attackerId: r.attacker_id, defenderId: r.defender_id, status: r.status, createdAt: Number(r.created_ms), beginsAt: Number(r.begins_ms), endedAt: Number(r.ended_ms), data: r.data });
   return {
     kind: 'postgres',
@@ -69,9 +72,14 @@ function postgresStore(url) {
           await c.query('delete from cos_sessions'); await c.query('delete from cos_villages'); await c.query('delete from cos_oauth_states'); await c.query('delete from cos_users');
           console.log(`one-time wipe: removed ${n.users} accounts and ${n.villages} saved villages`);
         }
+        // One-time clear of every raid shield and wait, also requested by the owner (2 December 2026).
+        if ((await c.query(`insert into cos_meta(key) values('clear-waits-2026-12-02') on conflict do nothing returning key`)).rowCount) {
+          console.log(`one-time clear: removed raid waits from ${(await c.query(CLEAR_WAITS)).rowCount} finished raids`);
+        }
         await c.query('commit');
       } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); }
     },
+    async clearWaits() { return (await q(CLEAR_WAITS)).rowCount; },
     async saveOAuthState(s) { await q('insert into cos_oauth_states(state,provider,nonce,verifier,expires_at) values($1,$2,$3,$4,to_timestamp($5/1000.0))', [s.state, s.provider, s.nonce, s.verifier, s.expiresAt]); },
     async takeOAuthState(state) { const r = await q('delete from cos_oauth_states where state=$1 and expires_at>now() returning provider,nonce,verifier', [state]); return r.rows[0] ? { state, ...r.rows[0] } : null; },
     async upsertUser({ provider, sub, username, avatar }) {

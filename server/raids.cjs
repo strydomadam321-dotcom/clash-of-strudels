@@ -10,7 +10,9 @@ const load = () => engine || (engine = import(pathToFileURL(path.join(__dirname,
 const BEGIN_GRACE_MS = 60000, ACTIVE_LIMIT_MS = 8 * 60000, LOG_MS = 7 * 24 * 3600000;
 const clone = x => JSON.parse(JSON.stringify(x));
 const LIVE = new Set(['countdown', 'active']);
-const cleanActions = list => Array.isArray(list) ? list.slice(0, 600).filter(a => Array.isArray(a) && a.length >= 2 && a.length <= 5 && a.every(v => typeof v === 'string' ? v.length < 12 : Number.isFinite(v))) : [];
+// A raid marked as cleared still shows in the log but no longer causes a shield or a wait.
+const counting = history => history.filter(r => !r.data.waitsCleared);
+const cleanActions =list => Array.isArray(list) ? list.slice(0, 600).filter(a => Array.isArray(a) && a.length >= 2 && a.length <= 5 && a.every(v => typeof v === 'string' ? v.length < 12 : Number.isFinite(v))) : [];
 
 function createRaids({ store, now = () => Date.now() }) {
   const settling = new Map();
@@ -56,7 +58,7 @@ function createRaids({ store, now = () => Date.now() }) {
   // Why this attacker may not raid this village right now (null when allowed).
   async function blocked(attackerId, defenderId, rules) {
     if (attackerId === defenderId) return 'self';
-    const history = await store.raidsOf(defenderId, now() - Math.max(rules.shieldMs, rules.cooldownMs) - ACTIVE_LIMIT_MS);
+    const history = counting(await store.raidsOf(defenderId, now() - Math.max(rules.shieldMs, rules.cooldownMs) - ACTIVE_LIMIT_MS));
     for (const r of history) {
       const asDefender = r.defenderId === defenderId;
       if (asDefender && LIVE.has(r.status)) return 'busy';
@@ -67,11 +69,11 @@ function createRaids({ store, now = () => Date.now() }) {
     return null;
   }
 
-  const shieldLeft = (history, userId, rules) => Math.max(0, ...history.filter(r => r.defenderId === userId && r.status === 'done').map(r => Math.ceil((r.endedAt + rules.shieldMs - now()) / 1000)));
+  const shieldLeft = (history, userId, rules) => Math.max(0, ...counting(history).filter(r => r.defenderId === userId && r.status === 'done').map(r => Math.ceil((r.endedAt + rules.shieldMs - now()) / 1000)));
 
   // Every other village with what is stopping a raid on it, and for how long.
   async function directory(pvp, userId, mine) {
-    const { PVP } = pvp, history = await store.recentRaids(now() - Math.max(PVP.shieldMs, PVP.cooldownMs) - ACTIVE_LIMIT_MS), list = [];
+    const { PVP } = pvp, history = counting(await store.recentRaids(now() - Math.max(PVP.shieldMs, PVP.cooldownMs) - ACTIVE_LIMIT_MS)), list = [];
     for (const v of await store.listVillages()) {
       if (v.userId === userId || !v.state.villageNamed) continue;
       const waits = [];

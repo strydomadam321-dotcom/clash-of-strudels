@@ -573,3 +573,9 @@ All55 automated suites passed. Live muted disposable5180 verified locked art and
 - Shield chip under "Your village" with time left. Ruins keep a red footprint (wall: red outline) until rebuilt.
 - All battles: troops cannot be placed on or pile onto each other; the deploy preview works across the whole raid field. Defenders assign themselves in proportion to attacker size (Giant counts 3) and re-share when a new threat lands. Player-raid defenders start posted across the village.
 - Tests: development-tests/test-troop-spacing.mjs, extended test-pvp-server.mjs. The new Postgres queries (recentRaids, raidProgress) have not run against a real database here.
+
+
+## 2 December 2026 - raid waits cleared once
+
+- Owner request: every raid shield and wait (6 h shield, 24 h same-attacker, 10 min cancel) was cleared once at server start (cos_meta key clear-waits-2026-12-02). Finished raids are marked data.waitsCleared and stay in the defence log; later raids set waits as before.
+- To clear again, add a new marker key in server/store.cjs.
