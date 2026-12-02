@@ -152,7 +152,7 @@ h1,h2,h3,h4,.panel-heading h2,.modal-header h2,.tutorial-copy h3,.guide-name,.gu
 
 
 /* Destroy structure */
-.secondary.danger{border-color:#7a2f26;color:#ffb4a0}.primary.danger{background:linear-gradient(#d36a50,#a8402c);border-color:#5a1d14}.destroy-facts{display:grid;gap:6px;margin:10px 0;font-weight:700}.destroy-facts span{display:inline-flex;gap:8px;align-items:center}
+.secondary.danger{border-color:#7a2f26;color:#fff}.primary.danger{background:linear-gradient(#d36a50,#a8402c);border-color:#5a1d14}.destroy-facts{display:grid;gap:6px;margin:10px 0;font-weight:700}.destroy-facts span{display:inline-flex;gap:8px;align-items:center}
 /* Small guide portraits (tutorial card, naming screen): the generated art is nearly square and full body, so fill the tall box and crop to the character instead of shrinking it */
 .tutorial-card>.guide-art.rowan,.tutorial-card>.guide-art.strudel,.naming-guide>.guide-art.rowan,.naming-guide>.guide-art.strudel{background-size:cover;background-position:50% 22%}
 

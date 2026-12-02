@@ -7961,3 +7961,9 @@ All55 automated suites passed. Live muted disposable5180 verified locked art and
 
 - The village's top badge now turns red and says Raid active while someone is attacking you (30 s warning until the raid ends); it was fixed 'Peaceful' text before. Checked live with a fake sign-in rival: warning, live view, back in the village, green again afterwards.
 - 'Raid players' is red so it is not mistaken for the gold 'To battle' button.
+
+
+## 2 December 2026 - test1 account removal and Destroy text
+
+- Owner confirmed permanent removal of the test account (Google sign-in, village test1). One-time server step in server/store.cjs (cos_meta key remove-test1-2026-12-02), only on a single exact match; sessions, village and raid records cascade.
+- Destroy button text is white (was salmon).

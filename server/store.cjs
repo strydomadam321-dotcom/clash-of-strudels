@@ -77,6 +77,16 @@ function postgresStore(url) {
           if (!(await c.query('insert into cos_meta(key) values($1) on conflict do nothing returning key', [key])).rowCount) continue;
           console.log(`one-time clear ${key}: removed raid waits from ${(await c.query(CLEAR_WAITS)).rowCount} finished raids`);
         }
+        // Owner request, 2 December 2026: remove the test account (Google sign-in, village "test1") for good. Only a single exact match is removed.
+        if ((await c.query(`insert into cos_meta(key) values('remove-test1-2026-12-02') on conflict do nothing returning key`)).rowCount) {
+          const named = (await c.query(`select u.id, u.provider from cos_users u join cos_villages v on v.user_id=u.id where lower(trim(v.state->>'name'))='test1'`)).rows;
+          const google = named.filter(r => r.provider === 'google');
+          if (google.length === 1) {
+            const raids = (await c.query('select count(*) as n from cos_raids where attacker_id=$1 or defender_id=$1', [google[0].id])).rows[0].n;
+            await c.query('delete from cos_users where id=$1', [google[0].id]); // sign-ins, village and raids go with it
+            console.log(`one-time removal of test1: removed 1 Google account, its village and ${raids} raid records`);
+          } else console.log(`one-time removal of test1: nothing removed (${google.length} Google and ${named.length - google.length} other accounts have that village name)`);
+        }
         await c.query('commit');
       } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); }
     },
