@@ -606,3 +606,10 @@ All55 automated suites passed. Live muted disposable5180 verified locked art and
 
 - Owner approved. GIANT_WALL_BOOST=35 in js/game.js: in player raids only, a Giant's blow on a wall does 35 times its damage (1,680). Warriors, archers, practice camps and damage to anything else are unchanged. Raid confirm screen and Giant description say so.
 - Simulated with 20 defenders. 24w16a4g: Timber 3 s, Stone 7 s, Reinforced 14 s, Barbed 19 s, Archer Fence 30 s. 14w10a2g: Timber 6 s, Stone 14 s, Reinforced 29 s, Barbed holds. 8w4a1g: Timber 12 s, Stone holds. Number is Claude's choice (lowest tested value where every tier can fall); change freely.
+
+
+## 2 December 2026 - Giant boost measured against fortified villages (correction)
+
+- The break times above used only one cannon and one tower. With 5 cannons and 4 towers (level 5) in corners and on edges, the 24/16/4 army breaks Timber 5 s, Stone 11 s, Reinforced 19 s, but NOT Barbed (24% left) or Archer Fence (39% left), so 'every tier can fall' is wrong for a well defended village. 14/10/2 no longer breaks Reinforced.
+- Same village, 24/16/4: x50 breaks Barbed 18 s (raid still lost), Fence holds 15%; x70 breaks Barbed 14 s and Fence 17 s (Fence raid still lost). Boost left at 35 pending the owner.
+- Method: nine landing plans, whole army at once, best plan counted.
