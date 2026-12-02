@@ -7899,3 +7899,10 @@ Terminal command (owner request, for testing): skips the tutorial if needed and 
 ## 2 December 2026 - drawn chains and lock removed (replaces the fallback above)
 
 Owner asked for image art only. The CSS chains and SVG padlock are gone; without assets/raid-lock.png the locked button is only dimmed and the one-time break animation waits for the art. RAID-LOCK-ART-PROMPT.md now asks Codex to work from the owner's attached button screenshot.
+
+
+## 2 December 2026 — generated raid lock and break sprites
+
+Added assets/raid-lock.png:2048×1024 transparent4×2 atlas, eight512pxcells, painted iron X-chains and gold/iron padlock progressing through jolt, snap, open/fall and fading fragments. Built-in ImageGen first pass was refined after screenshot-fit review; all cells use one common registration. The132×94 screenshot button excluding shadow matches340×242 within0.05%. Frame1 was checked over the reference; all eight cells reviewed side by side at512px and200px. Export asserts real alpha, unique frames,12pxclear borders and final fading.
+
+All55 automated suites passed. Live muted disposable5180 verified locked art and4/5hint, then the existing terminal unlock command advanced playback and cleared the overlay without console errors. This was an art/trigger check, not a final-battle replay. No game code, owner saves or other art changed. RAID-LOCK-ART.md contains both exact prompts and export/validation details. Sources, reference, exporter, reviews and GIF are locally archived under assets/source-archive/2026-12-02-raid-lock/ (existing Git-ignore policy). Updated SHA256SUMS.txt; only atlas/docs/checksums are staged for main. Secrets remain excluded. Commit/push outcome is reported in the task response.
