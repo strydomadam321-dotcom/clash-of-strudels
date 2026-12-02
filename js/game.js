@@ -15,8 +15,10 @@ export const BUILDINGS = {
 export const TROOPS = {
   warrior:{name:'Warrior',description:'A fearless sword fighter. Fast, dependable, and ready for the front line.',cost:60,time:3,hp:180,damage:32,speed:.095,range:.045,icon:'swords',color:'#f4b15b',space:1},
   archer:{name:'Archer',description:'A nimble sharpshooter who strikes from a safe distance.',cost:80,time:4,hp:100,damage:26,speed:.085,range:.18,icon:'bow',color:'#d890ee',space:1},
-  giant:{name:'Giant',description:'A mighty defender-breaker with exceptional health. Targets defenses first.',cost:180,time:7,hp:650,damage:48,speed:.052,range:.055,icon:'shield',color:'#80bdc4',space:3}
+  giant:{name:'Giant',description:'A mighty defender-breaker with exceptional health. Targets defenses first and smashes the walls of other players.',cost:180,time:7,hp:650,damage:48,speed:.052,range:.055,icon:'shield',color:'#80bdc4',space:3}
 };
+// Owner decision: Giants are the wall breakers of player raids, where walls fight at full strength.
+export const GIANT_WALL_BOOST=35;
 export const DEFENDERS={
   goblin:{name:'Goblin Raider',hp:110,damage:10,speed:.085,range:.045},
   slinger:{name:'Goblin Slinger',hp:80,damage:8,speed:.075,range:.16}
@@ -516,7 +518,7 @@ export class Game {
       u.target=target.id;u.cooldown-=dt;const dx=target.x-u.x,dy=target.y-u.y,distance=this.combatDistance(u,target),isGuard=target.id.startsWith('defender-');u.heading=Math.atan2(dy,dx);
       const reach=d.range+(isGuard?.014:0);
       if(distance>reach||u.type!=='archer'&&!this.combatAttackClear(u,target))this.moveFighter(u,dx,dy,d.speed,units,dt,index,reach,target);
-      else{this.moveFighter(u,0,0,0,units,dt,index);if(u.cooldown<=0){u.cooldown=.85;this.combatStrike(u,target,d.damage,u.type==='archer'?'arrow':'melee','friendly');}}
+      else{this.moveFighter(u,0,0,0,units,dt,index);if(u.cooldown<=0){u.cooldown=.85;this.combatStrike(u,target,b.pvp&&target.wallRef&&u.type==='giant'?d.damage*GIANT_WALL_BOOST:d.damage,u.type==='archer'?'arrow':'melee','friendly');}}
     });
     this.spreadOut(b.units.filter(u=>!u.dead),dt);
     this.wallBlocking=false;

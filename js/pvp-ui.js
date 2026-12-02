@@ -1,6 +1,6 @@
 // Screens for raiding other players: the village list, the 30 second warning on both sides, watching an attack on
 // your own village, shield and wait timers, and the results.
-import {TROOPS,CAMPAIGN} from './game.js';
+import {TROOPS,CAMPAIGN,GIANT_WALL_BOOST} from './game.js';
 import {PVP,startRaid,raidUnlocked,applyToDefender,returnSurvivors,applyActions,watchRaid} from './pvp.js';
 
 const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -55,7 +55,7 @@ export function createPvp(deps){
     if(!target)return;
     const plan=game.planExpedition(taking);
     const rows=Object.entries(TROOPS).map(([k,t])=>`<div class="pvp-troop" data-ui-key="pvp-${k}"><span>${t.name}</span><button class="secondary" data-pvp="less" data-troop="${k}" aria-label="Take one fewer ${t.name}">−</button><strong>${taking[k]} / ${game.state.army[k]||0}</strong><button class="secondary" data-pvp="more" data-troop="${k}" aria-label="Take one more ${t.name}">+</button></div>`).join('');
-    modal(escape(target.name),'PLAYER RAID',`<div class="pvp-target"><img class="profile-avatar" src="${face(target.avatar)}" alt=""><div><h3>Town Hall level ${target.townHall}</h3><p>${icon('gold')} ${count(target.loot.gold)} gold · ${icon('elixir')} ${count(target.loot.elixir)} elixir in their wallet</p></div></div><p class="help-text">Break their Town Hall, then take 75% or keep destroying. Gold and elixir inside a mine or well you destroy is yours too. Their banked gold is safe. They get a ${PVP.countdown} second warning. Soldiers who fall are gone.</p><div class="pvp-army">${rows}</div><p class="help-text">${plan.ok?`${plan.takingSpace} / ${game.expeditionCapacity()} troop spaces marching.`:plan.errors[0]}</p>`,
+    modal(escape(target.name),'PLAYER RAID',`<div class="pvp-target"><img class="profile-avatar" src="${face(target.avatar)}" alt=""><div><h3>Town Hall level ${target.townHall}</h3><p>${icon('gold')} ${count(target.loot.gold)} gold · ${icon('elixir')} ${count(target.loot.elixir)} elixir in their wallet</p></div></div><p class="help-text">Break their Town Hall, then take 75% or keep destroying. Gold and elixir inside a mine or well you destroy is yours too. Their banked gold is safe. They get a ${PVP.countdown} second warning. Soldiers who fall are gone. <b>Bring Giants: they hit walls ${GIANT_WALL_BOOST} times harder.</b></p><div class="pvp-army">${rows}</div><p class="help-text">${plan.ok?`${plan.takingSpace} / ${game.expeditionCapacity()} troop spaces marching.`:plan.errors[0]}</p>`,
       `<button class="secondary" data-pvp="refresh">Back to villages</button><button class="primary" data-pvp="start" ${plan.ok?'':'disabled'}>${icon('swords')} Raid them</button>`,'pvp-pick');
   }
   async function start(){

@@ -745,3 +745,9 @@ All55 automated suites passed. Live muted disposable5180 verified locked art and
 - PVP.wallScale removed: a player wall fights with its current health out of its full maximum.
 - Measured with 20 defenders: timber (24,000) falls only to a strong army with Giants; Stone (60,000) and above were not breached even by 24 warriors, 16 archers and 4 giants. Owner told; numbers not changed.
 - Raid shields and waits cleared once more (cos_meta key clear-waits-2026-12-02-b). New test: development-tests/test-wall-no-melee.mjs.
+
+
+## 2 December 2026 - Giants break walls in player raids
+
+- Owner approved. GIANT_WALL_BOOST=35 in js/game.js: in player raids only, a Giant's blow on a wall does 35 times its damage (1,680). Warriors, archers, practice camps and damage to anything else are unchanged. Raid confirm screen and Giant description say so.
+- Simulated with 20 defenders. 24w16a4g: Timber 3 s, Stone 7 s, Reinforced 14 s, Barbed 19 s, Archer Fence 30 s. 14w10a2g: Timber 6 s, Stone 14 s, Reinforced 29 s, Barbed holds. 8w4a1g: Timber 12 s, Stone holds. Number is Claude's choice (lowest tested value where every tier can fall); change freely.
