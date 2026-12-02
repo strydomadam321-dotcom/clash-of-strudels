@@ -667,3 +667,8 @@ renderBadge() in js/main.js puts the selected profile icon on the top-left villa
 ## 2 December 2026 - no text highlighting
 
 polish.css: game text cannot be selected and images cannot be dragged out; inputs and textareas (terminal, village name, bank amount) still select normally.
+
+
+## 2 December 2026 - pop-up sign-in
+
+Google and Neon AI sign-in open a 500x680 pop-up (/auth/<provider>/start?popup=1, cos_popup cookie, ends on auth-done.html which tells the game over BroadcastChannel 'cos-signin'); the game page stays put. If the browser blocks pop-ups it falls back to a full-page redirect. auth-done.html is on the production allowlist. Google stays disabled until GOOGLE_CLIENT_ID/SECRET are set on Render.

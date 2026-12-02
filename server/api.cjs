@@ -45,6 +45,10 @@ function createApi({ store, providers, publicUrl, trustProxy = false, now = () =
       const m = /^\/auth\/(google|neon)\/(start|callback)$/.exec(p);
       if (m) {
         if (req.method !== 'GET') { json(res, 405, { error: 'method' }); return true; }
+        // Pop-up sign-ins are remembered in a short-lived cookie so the provider trip ends on a page that closes itself.
+        const hadPopup = /(?:^|;\s*)cos_popup=1/.test(req.headers.cookie || ''), popup = m[2] === 'start' ? url.searchParams.get('popup') === '1' : hadPopup;
+        if (m[2] === 'start' && (popup || hadPopup)) res.setHeader('Set-Cookie', `cos_popup=${popup ? 1 : ''}; HttpOnly; SameSite=Lax; Path=/auth; Max-Age=${popup ? 900 : 0}${secure ? '; Secure' : ''}`);
+        const fail = (res, code) => { const c = ERRORS.has(code) ? code : 'failed'; redirect(res, popup ? '/auth-done.html?error=' + c : '/?auth_error=' + c); };
         const provider = providers[m[1]]; if (!provider) { fail(res, 'unavailable'); return true; }
         if (limited(ipOf(req))) { fail(res, 'busy'); return true; }
         if (m[2] === 'start') {
@@ -68,7 +72,7 @@ function createApi({ store, providers, publicUrl, trustProxy = false, now = () =
         const user = await store.upsertUser({ provider: m[1], sub: claims.sub, username, avatar });
         if (user.disabledAt) { fail(res, 'disabled'); return true; }
         const token = rand(32); await store.createSession(user.id, token, now() + SESSION_MS); setCookie(res, token, Math.floor(SESSION_MS / 1000));
-        redirect(res, '/'); return true;
+        redirect(res, popup ? '/auth-done.html' : '/'); return true;
       }
       if (p === '/api/me' && req.method === 'GET') { const u = await currentUser(req); json(res, 200, { user: u ? publicUser(u) : null }); return true; }
       if (p === '/api/logout' && req.method === 'POST') {

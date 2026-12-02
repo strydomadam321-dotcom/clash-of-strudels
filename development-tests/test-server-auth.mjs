@@ -53,6 +53,14 @@ try{
   assert.deepEqual(await(await call('/api/me')).json(),{user:null});assert.equal((await call('/api/village')).status,401);
   assert.deepEqual(await(await call('/api/config')).json(),{providers:{google:false,neon:true}});
   assert.equal((await call('/auth/google/start')).headers.get('location'),'/?auth_error=unavailable');
+  // Pop-up flow: the same sign-in, ending on a page that closes itself
+  {const plain=(path,cookie)=>fetch(publicUrl+path,{redirect:'manual',headers:cookie?{cookie}:{}});
+   const s=await plain('/auth/neon/start?popup=1');const flag=s.headers.get('set-cookie');assert(flag.startsWith('cos_popup=1;')&&flag.includes('HttpOnly')&&flag.includes('Path=/auth'));
+   const a=new URL(s.headers.get('location')),code='p'+crypto.randomUUID();codes.set(code,{challenge:a.searchParams.get('code_challenge'),nonce:a.searchParams.get('nonce'),redirect:a.searchParams.get('redirect_uri')});
+   const r=await plain(`/auth/neon/callback?code=${code}&state=${a.searchParams.get('state')}`,'cos_popup=1');assert.equal(r.headers.get('location'),'/auth-done.html');assert(r.headers.get('set-cookie').includes('cos_sid='));
+   assert.equal((await plain('/auth/neon/callback?error=access_denied','cos_popup=1')).headers.get('location'),'/auth-done.html?error=cancelled');
+   assert.equal((await plain('/auth/google/start?popup=1')).headers.get('location'),'/auth-done.html?error=unavailable');
+   const cleared=(await plain('/auth/neon/start','cos_popup=1')).headers.get('set-cookie');assert(cleared.startsWith('cos_popup=;')&&cleared.includes('Max-Age=0'),'A normal redirect clears an old pop-up flag');}
   // Happy path
   let {state,code}=await login();let r=await callback(state,code);assert.equal(r.status,302);assert.equal(r.headers.get('location'),'/');
   assert(jar.c&&jar.c.startsWith('cos_sid='));assert(/HttpOnly/i.test(r.headers.get('set-cookie'))&&/SameSite=Lax/i.test(r.headers.get('set-cookie')));

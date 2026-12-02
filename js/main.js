@@ -429,6 +429,21 @@ function adoptRemote(remote){const st=remote.state;st.accountId=authUser.id;st.s
 function villageBrief(st){return `Level ${st.level||1} · ${(st.buildings||[]).length} buildings · ${fmt(st.trophies||0)} trophies · ${fmt(st.gold||0)} gold`;}
 function showAccountConflict(remote){syncOff=true;modal('Which village do you want to keep?','YOUR ACCOUNT',`<p>This device and your account each have a village. Pick one. The other is replaced.</p><div class="settlement-stats"><div><span>This device</span><strong>${villageBrief(game.state)}</strong></div><div><span>Your account</span><strong>${villageBrief(remote.state)}</strong></div></div>`,`<button class="secondary" data-account-use="device">Keep this device's village</button><button class="primary" data-account-use="account">Use my account's village</button>`,'account-conflict');$('#modal-root').dataset.remote='1';accountRemote=remote;}
 let accountRemote=null;
+// Sign-in opens in a small pop-up so the game stays put; if the browser blocks it, the whole page goes to the provider instead.
+let popupWaiting=false;
+function signInWith(provider){
+  game.save();const url='/auth/'+provider+'/start',width=500,height=680,left=Math.max(0,Math.round(screenX+(outerWidth-width)/2)),top=Math.max(0,Math.round(screenY+(outerHeight-height)/2));
+  const win=window.open(url+'?popup=1','cos-signin',`popup=yes,width=${width},height=${height},left=${left},top=${top}`);
+  if(!win){location.href=url;return;}
+  win.focus?.();popupWaiting=true;const note=$('#modal-root .auth-notice');if(note)note.textContent='Finish signing in using the pop-up window.';
+  const timer=setInterval(()=>{if(!popupWaiting){clearInterval(timer);return;}if(win.closed){clearInterval(timer);checkPopupSignIn();}},600);
+}
+async function checkPopupSignIn(){
+  if(!popupWaiting)return;
+  try{const me=await(await fetch('/api/me')).json();if(!me.user)return;}catch{return;}
+  if(!popupWaiting)return;popupWaiting=false;await refreshAccount();if(authUser)toast(`Signed in as ${authUser.name}.`);
+}
+function popupSignInFailed(code){popupWaiting=false;authError=code;if(modalType==='auth')showAuth(authMode);}
 // Profile icons live in assets/avatars/avatar-01.png to avatar-10.png. Until a file exists the old crest is shown.
 function avatarSrc(n){return `assets/avatars/avatar-${String(n).padStart(2,'0')}.png`;}
 function readyAvatars(){return avatarArt.map((img,i)=>img.complete&&img.naturalWidth?i+1:0).filter(Boolean);}
@@ -458,7 +473,7 @@ $('#modal-root').addEventListener('click',e=>{const t=e.target.closest('button')
   if(modalType==='account-conflict'&&t.dataset.accountUse){const remote=accountRemote;if(t.dataset.accountUse==='account'){adoptRemote(remote);return;}syncOff=false;pushVillage(remote.updatedAt).then(ok=>{if(ok){closeModal();toast('Your village is saved to your account.');}});return;}
   if(modalType!=='auth')return;
   if(t.dataset.authBack!==undefined){leaveAuthScreen();render();return;}
-  if(t.dataset.authProvider){if(authProviders[t.dataset.authProvider]===false){const n=$('#modal-root .auth-notice');if(n)n.textContent=AUTH_NOTICE;return;}game.save();location.href='/auth/'+t.dataset.authProvider+'/start';return;}
+  if(t.dataset.authProvider){if(authProviders[t.dataset.authProvider]===false){const n=$('#modal-root .auth-notice');if(n)n.textContent=AUTH_NOTICE;return;}signInWith(t.dataset.authProvider);return;}
   if(t.dataset.authGuest!==undefined){game.state.accountChoice='guest';game.save();leaveAuthScreen();if(!game.state.guide)showGuidePicker();else if(!game.state.villageNamed)showVillageNaming();return;}
   if(t.dataset.authOffline!==undefined){gateDismissed=true;modalType=null;$('#app').inert=false;closeRoot();}
 });
@@ -468,6 +483,8 @@ setInterval(()=>{if(bootReady&&!gateDismissed&&authGateDue())showAuth('gate');},
 setInterval(()=>{if(authUser&&!syncOff&&bootReady&&!game.battle&&game.state.accountId===authUser.id)pushVillage(syncVersion);},45000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&authUser&&!syncOff&&bootReady&&!game.battle&&game.state.accountId===authUser.id)pushVillage(syncVersion);});
 refreshAccount();
+if(typeof BroadcastChannel==='function')new BroadcastChannel('cos-signin').onmessage=e=>{if(e.data?.error)popupSignInFailed(e.data.error);else checkPopupSignIn();};
+window.addEventListener('focus',()=>checkPopupSignIn());
 const avatarArt=Array.from({length:AVATAR_COUNT},(_,i)=>{const img=new Image();img.onload=()=>{renderBadge();if(modalType==='profile')showProfile();};img.src=avatarSrc(i+1);return img;});
 
 const compactVillage=matchMedia('(max-width:760px)');

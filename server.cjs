@@ -7,7 +7,7 @@ const production = process.env.NODE_ENV === 'production';
 const port = Number(process.env.PORT) || 5173;
 const app = buildFromEnv(process.env, port);
 // In production only the game itself is public: never notes, tests, backups, tools or dotfiles.
-const publicFile = rel => /^\/(index\.html|[a-z-]+\.css|js\/[\w.-]+\.m?js|assets\/(?!source-archive\/)[\w\/. -]+)$/i.test(rel) && !rel.includes('..');
+const publicFile = rel => /^\/(index\.html|auth-done\.html|[a-z-]+\.css|js\/[\w.-]+\.m?js|assets\/(?!source-archive\/)[\w\/. -]+)$/i.test(rel) && !rel.includes('..');
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.md':'text/plain; charset=utf-8','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav'};
 const server = http.createServer(async (req,res)=>{
   const url=new URL(req.url,'http://localhost');let file;
