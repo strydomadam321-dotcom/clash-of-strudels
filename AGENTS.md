@@ -1,5 +1,7 @@
 # AGENTS.md — Emberfall
 
+> Latest avatar-art update: 2 December 2026. See the final ten-profile-shields note and AVATAR-ART.md.
+
 > Last updated: 1 December 2026, 7:17:50 pm AEST (Australia/Brisbane; UTC+10). Latest gate alignment and validation are recorded at the end of this file.
 
 > Latest consolidated handoff: read the final "Afternoon session handoff - 1 December 2026, approximately 4 pm to this update (AEST)" section first. It supersedes earlier camera, smoke and procedural-crossbow notes and indexes the saved image archive.
@@ -497,3 +499,10 @@ Loading and sign-in screens use assets/logo-180.png. state.avatar (1..10, random
 
 - Wipe, confirmed by the owner including their own village: server/store.cjs deletes the cos_ account, session, village and sign-in tables once (marker table cos_meta, key wipe-2026-12-02; Neon AI tables untouched); wipeOldWorld() drops any browser save without epoch 1 at game start. This replaces the pending item above.
 - Settings > Terminal runs lines on Enter: `$sudo give gold|elixir <amount>` (k, m, b; up to 1e9, may exceed wallet capacity, never trimmed afterwards) and `$sudo skip-tutorial` (builds and staffs the starter village, starter army, at least 2,000 gold / 600 elixir). Available to every player by owner choice; revisit before multiplayer raids.
+
+
+## 2 December 2026 — ten generated profile shields
+
+Built-in ImageGen produced one transparent sheet per the owner's single-sheet instruction. Exported assets/avatars/avatar-01.png through avatar-10.png in the requested order. Each512×512 RGBA icon has transparent margins, a matching gold/slate shield, common424×471 bounds and upper-left lighting. AVATAR-ART.md saves the exact prompt, references, emblem order and export details. The unmodified sheet, reproducible splitter, manifest and512px/48px review sheets are locally archived in assets/source-archive/2026-12-02-avatars/ (Git-ignored by existing policy).
+
+All ten were reviewed side by side at512px and48px. Actual Profile picker on muted disposable127.0.0.1:5180 cycled1→10→1 with no console errors. All53 automated suites passed; image dimensions, alpha margins/interiors and uniqueness were checked. No game code, owner saves or other art changed. SHA256SUMS.txt includes the final icons and updated documentation. Only these assets/docs/checksums are staged for commit/push; secrets and saves remain excluded. Push outcome is reported separately in the task response.
