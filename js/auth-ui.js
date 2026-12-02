@@ -1,4 +1,4 @@
-// Account screens. 'landing' = first visit (guest allowed), 'gate' = shown after the practice raids (account required).
+// Account screens. 'landing' = first visit, 'gate' = offered once after the practice raids. Both allow playing as a guest; raiding players needs an account.
 // Sign-in itself happens on the server (/auth/google/start, /auth/neon/start); nothing here reads or stores a password.
 export const AUTH_NOTICE='Sign-in is not available right now. You can keep playing as a guest.';
 export const AUTH_ERRORS={cancelled:'Sign-in was cancelled.',unavailable:'That sign-in is not available right now.',failed:'Sign-in failed. Please try again.',disabled:'This account is not available.',expired:'That sign-in link expired. Please try again.',busy:'Too many attempts. Please wait a few minutes.'};
@@ -6,14 +6,14 @@ const google='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"
 const crest='<img src="assets/logo-180.png" alt="">';
 export function authMarkup(mode='landing',notice='',providers={}){
   const gate=mode==='gate',link=mode==='link';
-  const heading=link?'Log in to keep your village':gate?'Create an account to continue':'Welcome to Clash of Strudels';
-  const sub=link?'The village you are playing now will be linked to the account you log in with.':gate?'You have cleared every practice raid. An account saves your village and lets you raid other players.':'Sign in to save your village online, or play as a guest.';
+  const heading=link?'Sign in or sign up':gate?'Player raids need an account':'Welcome to Clash of Strudels';
+  const sub=link?'The village you are playing now will be linked to the account you log in with.':gate?'You have cleared every practice raid. Sign in or sign up to raid other players and save your village online, or keep playing as a guest.':'Sign in to save your village online, or play as a guest.';
   const dis=k=>providers[k]===false?' disabled':'';
   return `<div class="guide-backdrop auth-backdrop"><section class="auth-card" role="dialog" aria-modal="true" aria-label="Sign in">
     <div class="auth-crest">${crest}</div><h2 class="auth-wordmark">Clash of Strudels</h2><p class="auth-sub"><strong>${heading}</strong><br>${sub}</p>
     <button type="button" class="auth-provider google" data-auth-provider="google"${dis('google')}>${google}<span>Continue with Google</span></button>
     <button type="button" class="auth-provider neon" data-auth-provider="neon"${dis('neon')}><b>NEON AI</b><span>Continue with Neon AI</span></button>
     <p class="auth-notice" role="status" aria-live="polite">${notice}</p>
-    ${link?'<button type="button" class="auth-link" data-auth-back>Back to my village</button>':gate?'<button type="button" class="auth-link" data-auth-offline>Continue offline for now (temporary)</button>':'<button type="button" class="auth-link" data-auth-guest>Continue as guest</button><p class="auth-fine">Guests can play the tutorial and the practice raids. An account is required afterwards to raid other players.</p>'}
+    ${link?'<button type="button" class="auth-link" data-auth-back>Back to my village</button>':gate?'<button type="button" class="auth-link" data-auth-guest>Continue as guest</button><p class="auth-fine">Raid players stays chained until you sign in.</p>':'<button type="button" class="auth-link" data-auth-guest>Continue as guest</button><p class="auth-fine">Guests can play the tutorial and the practice raids. An account is required afterwards to raid other players.</p>'}
   </section></div>`;
 }

@@ -7967,3 +7967,13 @@ All55 automated suites passed. Live muted disposable5180 verified locked art and
 
 - Owner confirmed permanent removal of the test account (Google sign-in, village test1). One-time server step in server/store.cjs (cos_meta key remove-test1-2026-12-02), only on a single exact match; sessions, village and raid records cascade.
 - Destroy button text is white (was salmon).
+
+
+## 3 December 2026 - guests keep playing; raid button chained until signed in
+
+- The popup after the fifth practice win now offers Google, Neon AI or Continue as guest (the temporary offline link is gone). The guest choice is saved (state.gateGuest), so it does not return.
+- Raid players stays chained until all five practice raids are won AND the player is signed in. Notes: Locked, Sign in first, Other villages. Click: 'Complete the practice raids first (n of 5)', or 'Sign in to raid players' with a Sign in / Sign up button.
+- 'took the spoils' on the result screen now says 'took the loot'.
+- UI-ART-PROMPT.md lists the icons and backgrounds for Codex. Nothing generated or wired.
+- Full playthrough on a muted local server with a stand-in sign-in: tutorial, five camps, guest popup, reload, sign-in, chain break, village list, one player raid. Resources and gems were topped up with the terminal commands.
+- Seen, not changed: camp 5 could not be won with the starter army (needs more homes or a Town Hall upgrade); during 'Assign a giant keeper' the highlighted tile overlapped the Warrior Barracks under the top badge; the expedition default takes Giants and Warriors but no Archers.

@@ -33,7 +33,7 @@ export function createPvp(deps){
     if(game.battle)return;
     const won=CAMPAIGN.filter((_,i)=>game.state.completed?.[i]).length;
     if(won<CAMPAIGN.length)return plain('Complete the practice raids first',`Win all five practice raids to unlock raids on other players. You have won ${won} of ${CAMPAIGN.length}. Open Campaign to continue.`,'<button class="primary full" id="close-help">Got it</button>');
-    if(!deps.user())return plain('Raid other players','Log in to an account to raid other players. Your village comes with you.','<button class="primary full" data-account-login>Log in</button>');
+    if(!deps.user())return plain('Sign in to raid players','Sign in or sign up to raid other players. Your village comes with you.','<button class="primary full" data-account-login>Sign in / Sign up</button>');
     plain('Raid other players','Looking for other villages...');
     await loadList();
   }
