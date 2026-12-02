@@ -540,3 +540,8 @@ How it works: unlock = account + five campaign wins + starter buildings. The def
 Claude's own choices, change freely: Town Hall within 1 level; defenders must have reached the end of the tutorial; battle clock 180 s; player walls fight with 25 percent of their health; a broken Town Hall starts a raid with at least 400 HP; surviving attackers return home; a cancelled warning blocks that pair for 10 minutes; attacker gains up to 20 trophies, defender loses none.
 
 Known: not tested on the live Postgres database with two real accounts; browser and server could differ slightly on non-Chromium browsers (the server's result wins).
+
+
+## 2 December 2026 - $sudo unlock-raids
+
+Terminal command (owner request, for testing): skips the tutorial if needed and marks all five practice raids won, so player raids open (an account is still required).

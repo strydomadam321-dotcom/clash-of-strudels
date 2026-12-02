@@ -342,6 +342,7 @@ export class Game {
     const parts=String(line).trim().replace(/^\$\s*/,'').split(/\s+/);if(parts[0].toLowerCase()!=='sudo')return null;
     const verb=(parts[1]||'').toLowerCase();
     if(verb==='skip-tutorial'&&parts.length===2)return this.finishTutorial();
+    if(verb==='unlock-raids'&&parts.length===2)return this.unlockRaids();
     if(verb==='give'||verb==='remove'){
       const resource={gold:'gold',elixir:'elixir',elixr:'elixir',gem:'gems',gems:'gems'}[(parts[2]||'').toLowerCase()],m=/^(\d+(?:\.\d+)?)([kmb])?$/i.exec((parts[3]||'').replace(/,/g,''));
       const amount=m?Math.floor(Number(m[1])*({k:1e3,m:1e6,b:1e9}[(m[2]||'').toLowerCase()]||1)):0;
@@ -351,7 +352,18 @@ export class Game {
       if(!change)return this.result(true,verb==='give'?`You already hold the most ${resource} possible.`:`You have no ${resource} to remove.`);
       return this.result(true,`${verb==='give'?'Added':'Removed'} ${change.toLocaleString('en-US')} ${resource}.`);
     }
-    return this.result(false,'Unknown command. Try $sudo give gold 5k, $sudo remove gems 10 or $sudo skip-tutorial');
+    return this.result(false,'Unknown command. Try $sudo give gold 5k, $sudo remove gems 10, $sudo skip-tutorial or $sudo unlock-raids');
+  }
+  // Counts all five practice raids as won (skipping the tutorial first if needed), so player raids open.
+  unlockRaids(){
+    if(!this.state.guide)return this.result(false,'Choose a guide first.');
+    if(this.battle)return this.result(false,'Return from your raid first.');
+    if(this.state.tutorial<TUTORIAL.length){const skipped=this.finishTutorial();if(!skipped.ok)return skipped;}
+    for(let i=0;i<CAMPAIGN.length;i++)this.state.completed[i]=this.state.completed[i]||1;
+    this.save();this.notify();
+    const missing=this.missingStarterBuildings();
+    if(missing.length)return this.result(true,`Practice raids marked as won. Rebuild these to raid players: ${missing.map(type=>BUILDINGS[type].name).join(', ')}.`);
+    return this.result(true,'Player raids unlocked. Log in to an account, then open Campaign.');
   }
   // Skipping hands over what the tutorial would have left you with: the starter buildings, staff, a small army and some savings.
   finishTutorial(){

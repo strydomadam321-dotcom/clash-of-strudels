@@ -19,6 +19,11 @@ for(const guide of ['rowan','strudel','welix']){saves.clear();g=new Game();g.cho
   assert(g.settlementReady());for(const [t,n] of Object.entries(STARTER_ARMY))assert(g.state.army[t]>=n);assert(events<=1,'No burst of build events');
   for(const t of TUTORIAL.filter(t=>t.action==='assign'))assert(g.state.buildings.some(b=>b.type===t.type&&g.staffCount(b.id)>=t.required),'unstaffed '+t.type);
   assert(g.startBattle(0).ok,'A skipped village can raid');assert.equal(g.command('$sudo skip-tutorial').ok,false);}
+// Unlocking raids skips the tutorial if needed and counts every practice raid as won.
+const {raidUnlocked}=await import('../js/pvp.js');
+saves.clear();g=new Game();g.chooseGuide('rowan');g.setVillageName('Unlocker');assert(!raidUnlocked(g.state));
+let unlocked=g.command('$sudo unlock-raids');assert(unlocked.ok,unlocked.message);assert(raidUnlocked(g.state));assert.equal(g.state.tutorial,TUTORIAL.length);
+g.state.completed[2]=3;assert(g.command('sudo unlock-raids').ok);assert.equal(g.state.completed[2],3,'Earned stars are kept');
 // Old saves are removed once; current ones stay.
 saves.clear();saves.set(SAVE_KEY,JSON.stringify({version:3,gold:9}));saves.set('emberfall-village-v3','{}');wipeOldWorld();assert.equal(saves.size,0);
 g=new Game();g.state.gold=123;g.save();wipeOldWorld();assert.equal(new Game().state.gold,123);
