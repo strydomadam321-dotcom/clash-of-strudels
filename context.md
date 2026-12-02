@@ -7835,3 +7835,9 @@ Owner supplied the game logo (strudel castle shield). Master: assets/logo.png (t
 ## 2 December 2026 - logo on loading and sign-in, profile icons (art pending)
 
 Loading and sign-in screens use assets/logo-180.png. state.avatar (1..10, random per village, synced with the account) is chosen in the Profile menu with arrows. Art goes in assets/avatars/avatar-01.png..avatar-10.png (prompt: AVATAR-ART-PROMPT.md); until files exist the old crest shows. Pending owner confirmation: wiping all game accounts and guest villages (not done).
+
+
+## 2 December 2026 - one-time wipe and terminal commands (owner request)
+
+- Wipe, confirmed by the owner including their own village: server/store.cjs deletes the cos_ account, session, village and sign-in tables once (marker table cos_meta, key wipe-2026-12-02; Neon AI tables untouched); wipeOldWorld() drops any browser save without epoch 1 at game start. This replaces the pending item above.
+- Settings > Terminal runs lines on Enter: `$sudo give gold|elixir <amount>` (k, m, b; up to 1e9, may exceed wallet capacity, never trimmed afterwards) and `$sudo skip-tutorial` (builds and staffs the starter village, starter army, at least 2,000 gold / 600 elixir). Available to every player by owner choice; revisit before multiplayer raids.

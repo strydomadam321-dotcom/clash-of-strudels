@@ -1,6 +1,6 @@
 import {showVillageLoading} from './loading.js';
 import {authMarkup,AUTH_NOTICE,AUTH_ERRORS} from './auth-ui.js';
-import {Game, BUILDINGS, TROOPS, CAMPAIGN, TUTORIAL, STARTER_BUILDINGS, STARTER_ARMY, SAVE_KEY, WALL_TIERS, GATE_COST, TOWN_HALL_FLOOR, BORDER_WALL_COSTS, BORDER_WALL_SECONDS, SKIP_ALL_COST, AVATAR_COUNT} from './game.js';
+import {Game, BUILDINGS, TROOPS, CAMPAIGN, TUTORIAL, STARTER_BUILDINGS, STARTER_ARMY, SAVE_KEY, WALL_TIERS, GATE_COST, TOWN_HALL_FLOOR, BORDER_WALL_COSTS, BORDER_WALL_SECONDS, SKIP_ALL_COST, AVATAR_COUNT, wipeOldWorld} from './game.js';
 import {World} from './world.js';
 import {icon, troopIcon, stars} from './icons.js';
 import {Soundscape} from './audio.js';
@@ -9,6 +9,7 @@ import {COLLAPSE_SECONDS} from './destruction.js';
 let bootReady=false;
 const $=s=>document.querySelector(s);
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+wipeOldWorld();
 const game=new Game();
 const audio=new Soundscape(()=>game.state.settings);
 const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -458,6 +459,8 @@ $('#modal-root').addEventListener('click',e=>{const t=e.target.closest('button')
   if(t.dataset.authGuest!==undefined){game.state.accountChoice='guest';game.save();leaveAuthScreen();if(!game.state.guide)showGuidePicker();else if(!game.state.villageNamed)showVillageNaming();return;}
   if(t.dataset.authOffline!==undefined){gateDismissed=true;modalType=null;$('#app').inert=false;closeRoot();}
 });
+// Terminal: pressing Enter on a $sudo line runs it; any other text stays plain notes.
+$('#modal-root').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.target.id!=='terminal-input')return;const el=e.target,r=game.command(el.value.slice(0,el.selectionStart).split('\n').pop());if(!r)return;e.preventDefault();el.value=`${el.value.replace(/\n$/,'')}\n${r.message}\n`;el.selectionStart=el.selectionEnd=el.value.length;el.scrollTop=el.scrollHeight;audio.play(r.ok?'click':'error');selectedId=null;world.selected=null;renderDock();render();});
 setInterval(()=>{if(bootReady&&!gateDismissed&&authGateDue())showAuth('gate');},1500);
 setInterval(()=>{if(authUser&&!syncOff&&bootReady&&!game.battle&&game.state.accountId===authUser.id)pushVillage(syncVersion);},45000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&authUser&&!syncOff&&bootReady&&!game.battle&&game.state.accountId===authUser.id)pushVillage(syncVersion);});

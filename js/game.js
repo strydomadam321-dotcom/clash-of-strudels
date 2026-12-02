@@ -126,6 +126,11 @@ const QUESTS=[
 ];
 export const SAVE_KEY='emberfall-village-v3-settlement-v1';
 const LEGACY_SAVE_KEY='emberfall-village-v3',clone=x=>JSON.parse(JSON.stringify(x));
+// Villages saved before this number are discarded once when the game opens (owner wipe, 2 December 2026).
+export const WORLD_EPOCH=1;
+export function wipeOldWorld(){try{for(const key of [SAVE_KEY,LEGACY_SAVE_KEY]){const raw=localStorage.getItem(key);if(raw===null)continue;let s=null;try{s=JSON.parse(raw);}catch{}if(s?.epoch!==WORLD_EPOCH)localStorage.removeItem(key);}}catch{}}
+// The most the account server accepts for a resource.
+export const MAX_RESOURCE=1e9;
 let sequence=0;const uid=()=>`${Date.now().toString(36)}-${++sequence}`;
 
 export class Game {
@@ -136,7 +141,7 @@ export class Game {
     const growthElapsed=this.state.buildings.filter(b=>b.type==='cottage').reduce((best,b)=>Math.max(best,b.constructingUntil?Math.max(0,(Date.now()-Math.max(Date.now()-elapsed*1000,b.constructingUntil))/1000):elapsed),0);
     this.completeTimers();this.produce(elapsed);this.growPopulation(growthElapsed);this.reconcileTutorial();this.save();
   }
-  fresh(){return {avatar:randomAvatar(),version:3,tutorialVersion:7,settlementVersion:3,camps:{},jobQueue:[],citizens:Array.from({length:10},(_,i)=>({id:`founder-${i}`,name:CITIZEN_NAMES[i],job:null})),bankGold:0,arrivalProgress:0,guide:null,name:'Ashwood Village',villageNamed:false,gold:0,elixir:0,gems:0,trophies:0,level:1,xp:0,buildings:[],army:{warrior:0,archer:0,giant:0},queue:[],tutorial:0,supplies:{village:false,army:false},quests:[],completed:{},raidVisits:{},stats:{collected:0,collectedGold:0,collectedElixir:0,built:0,trained:0,wins:0,upgraded:0},settings:{sound:true},savedAt:Date.now()};}
+  fresh(){return {epoch:WORLD_EPOCH,avatar:randomAvatar(),version:3,tutorialVersion:7,settlementVersion:3,camps:{},jobQueue:[],citizens:Array.from({length:10},(_,i)=>({id:`founder-${i}`,name:CITIZEN_NAMES[i],job:null})),bankGold:0,arrivalProgress:0,guide:null,name:'Ashwood Village',villageNamed:false,gold:0,elixir:0,gems:0,trophies:0,level:1,xp:0,buildings:[],army:{warrior:0,archer:0,giant:0},queue:[],tutorial:0,supplies:{village:false,army:false},quests:[],completed:{},raidVisits:{},stats:{collected:0,collectedGold:0,collectedElixir:0,built:0,trained:0,wins:0,upgraded:0},settings:{sound:true},savedAt:Date.now()};}
   load(){try{
     // The empty-settlement campaign is a separate save. Older villages stay intact in their own keys.
     // Isolate the settlement schema from still-open pre-update tabs. Import the
@@ -282,7 +287,7 @@ export class Game {
   builderJobs(){return this.state.buildings.filter(b=>b.constructingUntil||b.upgradingUntil);}
   builderBusy(){return this.builderJobs().length>=this.builderLimit;}
   upgradeCost(b){if(b.type==='wall')return b.perimeter?BORDER_WALL_COSTS[b.level]??Infinity:WALL_TIERS[b.level]?.upgrade??Infinity;if(b.type==='townhall')return[5000,20000,50000,120000][b.level-1]||Infinity;return Math.round(BUILDINGS[b.type].cost*(b.level+1)*.8);}
-  gain(resource,n){this.state[resource]=Math.min(resource==='gold'||resource==='elixir'?this.capacity():Infinity,this.state[resource]+n);}
+  gain(resource,n){this.state[resource]=Math.max(this.state[resource],Math.min(resource==='gold'||resource==='elixir'?this.capacity():Infinity,this.state[resource]+n));}
   addXP(n){this.state.xp+=n;this.state.level=1+Math.floor(this.state.xp/500);}
   progress(action){if(TUTORIAL[this.state.tutorial]?.action===action){this.state.tutorial++;this.event('tutorial',{step:this.state.tutorial});this.reconcileTutorial();}}
   reconcileTutorial(){
@@ -326,6 +331,50 @@ export class Game {
   }
   selectBuilding(id){const b=this.state.buildings.find(b=>b.id===id);if(b?.type==='townhall'&&!b.constructingUntil&&!b.ruined&&!b.queued){this.progress('select');this.save();this.notify();}return b;}
   tutorialNext(){if(TUTORIAL[this.state.tutorial]?.action==='next'){this.state.tutorial++;this.event('tutorial',{step:this.state.tutorial});this.reconcileTutorial();this.save();this.notify();}return this.result(true,'');}
+  // Terminal commands (owner request: available to everyone). Returns null for text that is not a command.
+  command(line){
+    const parts=String(line).trim().replace(/^\$\s*/,'').split(/\s+/);if(parts[0].toLowerCase()!=='sudo')return null;
+    const verb=(parts[1]||'').toLowerCase();
+    if(verb==='skip-tutorial'&&parts.length===2)return this.finishTutorial();
+    if(verb==='give'){
+      const resource={gold:'gold',elixir:'elixir',elixr:'elixir'}[(parts[2]||'').toLowerCase()],m=/^(\d+(?:\.\d+)?)([kmb])?$/i.exec((parts[3]||'').replace(/,/g,''));
+      const amount=m?Math.floor(Number(m[1])*({k:1e3,m:1e6,b:1e9}[(m[2]||'').toLowerCase()]||1)):0;
+      if(!resource||amount<1||parts.length!==4)return this.result(false,'Usage: $sudo give gold|elixir amount (for example 500, 5k, 2m)');
+      const before=this.state[resource];this.state[resource]=Math.max(before,Math.min(MAX_RESOURCE,before+amount));this.save();this.notify();
+      const added=this.state[resource]-before;return this.result(true,added?`Added ${added.toLocaleString('en-US')} ${resource}.`:`You already hold the most ${resource} possible.`);
+    }
+    return this.result(false,'Unknown command. Try $sudo give gold 5k or $sudo skip-tutorial');
+  }
+  // Skipping hands over what the tutorial would have left you with: the starter buildings, staff, a small army and some savings.
+  finishTutorial(){
+    if(!this.state.guide)return this.result(false,'Choose a guide first.');
+    if(this.battle)return this.result(false,'Return from your raid first.');
+    if(this.state.tutorial>=TUTORIAL.length)return this.result(false,'The tutorial is already finished.');
+    const listeners=this.eventListeners;this.eventListeners=[];
+    const wallet={gold:this.state.gold,elixir:this.state.elixir};
+    const finishJobs=()=>{for(let pass=0;pass<4;pass++){for(const b of this.state.buildings){if(b.constructingUntil)b.constructingUntil=1;if(b.upgradingUntil)b.upgradingUntil=1;}this.completeTimers();}};
+    const staff=type=>{const need=Math.max(0,...TUTORIAL.filter(t=>t.action==='assign'&&t.type===type).map(t=>t.required));for(const b of this.state.buildings.filter(v=>v.type===type))while(this.staffCount(b.id)<need&&this.assignWorker(b.id).ok);};
+    try{
+      finishJobs();
+      for(const type of STARTER_BUILDINGS){
+        const ruin=this.state.buildings.find(b=>b.type===type&&b.ruined);
+        if(ruin){ruin.ruined=false;ruin.demolishing=false;delete ruin.hp;}
+        if(this.missingStarterBuildings().includes(type)){
+          this.state.gold=MAX_RESOURCE;this.state.elixir=MAX_RESOURCE;const size=this.villageSize();
+          if(type==='wall')this.buildBorderWall(size/2,size/2);
+          else{const spot=this.freeSpot(type);if(spot)this.build(type,spot.x,spot.y);}
+          finishJobs();
+        }
+        staff(type);
+      }
+    }finally{this.eventListeners=listeners;this.state.gold=Math.max(wallet.gold,2000);this.state.elixir=Math.max(wallet.elixir,600);}
+    this.state.queue=[];for(const [type,count] of Object.entries(STARTER_ARMY))this.state.army[type]=Math.max(this.state.army[type]||0,count);
+    this.state.supplies={village:true,army:true};this.state.skipUsed=true;this.state.trainGem=true;this.state.tutorialLost=false;this.state.tutorial=TUTORIAL.length;
+    this.save();this.event('tutorial',{step:this.state.tutorial});this.notify();
+    return this.result(true,'Tutorial skipped. Your starter village is ready.');
+  }
+  // Nearest open patch to the middle of the village, keeping a one-tile lane around it when there is room.
+  freeSpot(type){const size=BUILDINGS[type].size,span=this.villageSize(),mid=(span-size)/2,spots=[];for(let x=0;x<=span-size;x++)for(let y=0;y<=span-size;y++)if(this.canPlace(type,x,y))spots.push({x,y,d:Math.hypot(x-mid,y-mid)});spots.sort((a,b)=>a.d-b.d);const roomy=spots.find(p=>!this.state.buildings.some(b=>!b.perimeter&&p.x-1<b.x+BUILDINGS[b.type].size&&p.x+size+1>b.x&&p.y-1<b.y+BUILDINGS[b.type].size&&p.y+size+1>b.y));return roomy||spots[0]||null;}
   skipTutorial(){this.state.tutorial=TUTORIAL.length;this.save();this.notify();}
   restartTutorial(){this.state.tutorial=0;this.save();this.notify();}
   canPlace(type,x,y,ignoreId){const d=BUILDINGS[type];if(!d||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x+d.size>this.villageSize()||y+d.size>this.villageSize())return false;return !this.state.buildings.some(b=>b.id!==ignoreId&&x<b.x+BUILDINGS[b.type].size&&x+d.size>b.x&&y<b.y+BUILDINGS[b.type].size&&y+d.size>b.y);}

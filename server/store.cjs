@@ -42,6 +42,19 @@ function postgresStore(url) {
       await q(`create table if not exists cos_sessions(token_hash text primary key, user_id uuid not null references cos_users(id) on delete cascade, expires_at timestamptz not null)`);
       await q(`create table if not exists cos_oauth_states(state text primary key, provider text not null, nonce text not null, verifier text not null, expires_at timestamptz not null)`);
       await q(`create table if not exists cos_villages(user_id uuid primary key references cos_users(id) on delete cascade, state jsonb not null, updated_ms bigint not null)`);
+      // One-time wipe requested by the owner (2 December 2026). Only the game's own cos_ tables are touched; the marker row makes it run once.
+      await q(`create table if not exists cos_meta(key text primary key, done_at timestamptz not null default now())`);
+      const c = await pool.connect();
+      try {
+        await c.query('begin');
+        const first = await c.query(`insert into cos_meta(key) values('wipe-2026-12-02') on conflict do nothing returning key`);
+        if (first.rowCount) {
+          const n = (await c.query('select (select count(*) from cos_users) as users, (select count(*) from cos_villages) as villages')).rows[0];
+          await c.query('delete from cos_sessions'); await c.query('delete from cos_villages'); await c.query('delete from cos_oauth_states'); await c.query('delete from cos_users');
+          console.log(`one-time wipe: removed ${n.users} accounts and ${n.villages} saved villages`);
+        }
+        await c.query('commit');
+      } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); }
     },
     async saveOAuthState(s) { await q('insert into cos_oauth_states(state,provider,nonce,verifier,expires_at) values($1,$2,$3,$4,to_timestamp($5/1000.0))', [s.state, s.provider, s.nonce, s.verifier, s.expiresAt]); },
     async takeOAuthState(state) { const r = await q('delete from cos_oauth_states where state=$1 and expires_at>now() returning provider,nonce,verifier', [state]); return r.rows[0] ? { state, ...r.rows[0] } : null; },
