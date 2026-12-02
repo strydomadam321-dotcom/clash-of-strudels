@@ -4,7 +4,7 @@ export function villageLoadingAssets(world){
  const entries=[],add=(label,image,ready=()=>true)=>{if(image)entries.push({label,image,ready});};
  add('Buildings',world.atlas,()=>world.atlasReady);add('Homes',world.settlementAtlas,()=>world.settlementAtlasReady);add('Landscape',world.environment,()=>world.environmentReady);add('Paths',world.pathTexture);add('Resources',world.resourceIcons,()=>world.resourceIconsReady);
  add('Town Hall castle',world.structureArt?.townHall?.bodyImage,()=>world.structureArt.townHall.ready);add('Town Hall flag frames',world.structureArt?.townHall?.flagImage,()=>world.structureArt.townHall.ready);
- add('Giant Lodge',world.structureArt?.giant?.image,()=>world.structureArt.giant.ready);add('Building variants',world.structureArt?.image,()=>world.structureArt.ready);add('Archer Fence',world.wallCornerArt?.image,()=>world.wallCornerArt.ready);
+ add('Archer Lodge',world.structureArt?.archer?.image,()=>world.structureArt.archer.ready);add('Giant Lodge',world.structureArt?.giant?.image,()=>world.structureArt.giant.ready);add('Building variants',world.structureArt?.image,()=>world.structureArt.ready);add('Archer Fence',world.wallCornerArt?.image,()=>world.wallCornerArt.ready);
  for(const sheet of world.wallArt?.sheets||[])add('Walls',sheet.image,()=>sheet.ready);
  for(const sheet of world.wallArt?.gates?.sheets||[])add('Gates',sheet.image,()=>sheet.ready);
  for(const sheet of world.characters?.sheets||[])add('Villagers',sheet.image,()=>sheet.ready);

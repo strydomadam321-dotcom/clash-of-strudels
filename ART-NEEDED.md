@@ -33,3 +33,8 @@ Latest 1 December update: Archer Fence now has successful generated full-wall an
 ## Completed 3 December 2026 — Giant Lodge
 
 The unique Giant Lodge is now generated and wired, including matching half-health geometry, fixed ground registration, UI card export, loading readiness and existing timber debris. This supersedes the older still-needed Giant Lodge section. See UI-ART.md for exact prompts and validation. Other buildings/walls and the removed atmosphere effects were preserved.
+
+
+## Open lodge replacement — 3 December 2026
+
+Archer and Giant Lodges now use open training bays/decks with role-specific equipment and matching half-health art. Both are empty of people per the owner. This supersedes the previous closed Giant Lodge and growth-sheet Archer appearance. See OPEN-LODGES-ART.md. Original growth/Cottage artwork remains preserved.

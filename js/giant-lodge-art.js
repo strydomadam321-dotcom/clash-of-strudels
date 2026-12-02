@@ -1,7 +1,8 @@
 import {trimDestructionFrame} from './destruction.js';
 import {prepareGroundTexture} from './ground-blend.js';
-export class GiantLodgeArt{
- constructor(){this.image=new Image();this.ready=false;this.frames=[];this.image.onload=()=>this.prepare();this.image.src='./assets/giant-lodge.png';}
+// A registered intact/half-health pair, shared by both role-specific lodges.
+export class LodgeArt{
+ constructor(file){this.image=new Image();this.ready=false;this.frames=[];this.image.onload=()=>this.prepare();this.image.src='./assets/'+file;}
  prepare(){
   try{
    const image=this.image,canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
@@ -15,4 +16,7 @@ export class GiantLodgeArt{
   }catch{this.ready=false;}
  }
  asset(damaged=false){return this.ready?{image:this.texture||this.image,frame:this.frames[Number(damaged)]}:null;}
+}
+export class GiantLodgeArt extends LodgeArt{
+ constructor(){super('giant-lodge.png');}
 }

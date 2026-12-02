@@ -823,3 +823,14 @@ Exact successful and superseded prompts, source paths, export dimensions/budgets
 ## 3 December 2026 - no small text on the To battle, Raid players and Build buttons
 
 - Owner request: the three big buttons show only their icon and name, centred. The Raid players note (Locked / Sign in first / Other villages) is gone; the chains and the click pop-up still explain the locked state.
+
+
+## 3 December 2026 — open training lodges, no people
+
+Owner replaced the closed Archer/Giant designs with open training lodges like the Warrior Barracks/Builders' Hut. Final clarification: NO PEOPLE inside either sprite. Generated new empty open-front bays and raised decks, with distinct olive Archer roof/bow emblem/targets/quivers and terracotta Giant roof/clubs emblem/log rack/weights/shield. Both have matching half-health artwork and updated UI cards. Active files: archer-lodge.png (new pair), giant-lodge.png (replacement pair), archer-lodge-ui.png and giant-lodge-ui.png. The initial trainee sheet is superseded and archive-only.
+
+LodgeArt shares paired-image preparation; StructureArt routes the new Archer pair before its old fallback, HalfDamageVisuals uses matching art, and loading waits for Archer/Giant preparation. Identical per-role healthy/damaged metrics preserve footprint/picking and existing repair/debris transitions. No gameplay, troops, staffing, capacities, prices or saves changed. Existing growth/Cottage, Barracks, Builders' Hut and other art remain unchanged.
+
+All61 automated suites pass, including new test-open-lodges.mjs for actual image padding/coverage, loader preparation, World routing/anchors, damage art, loading and cards. Muted disposable5180 reviewed both intact/damaged pairs, actual village beside the Barracks/Hut, build cards and Archer Lodge selection, with no console errors. No full campaign replay; owner origins/save/server untouched. Pre-existing main.js/index.html/clash-ui.css edits were left byte-identical and were committed independently by another session.
+
+OPEN-LODGES-ART.md preserves exact initial/corrective ImageGen prompts, source paths, export method and validation. Originals, prior art, superseded people sheet, exporter/manifest and review are locally archived under assets/source-archive/2026-12-03-open-lodges/ (existing Git-ignore policy). SHA256SUMS.txt updates only this task's deliverables. Commit/push outcome is reported in the task response; secrets/save backups remain unread and excluded.

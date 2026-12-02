@@ -1,21 +1,22 @@
 <!doctype html><meta charset="utf-8"><base href="../"><title>UI art review — no save access</title>
 <link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../clash-ui.css"><link rel="stylesheet" href="../loading.css"><link rel="stylesheet" href="../auth.css"><link rel="stylesheet" href="../ui-art.css">
 <style>.qa-toolbar{position:fixed;z-index:20000;top:0;left:0;right:0;display:flex;gap:8px;flex-wrap:wrap;padding:8px;background:#142a34}.qa-toolbar button{padding:5px 10px;font:13px sans-serif;color:white;background:#466171;border:1px solid #8aa0aa;border-radius:5px}#qa-status{position:fixed;bottom:0;left:0;z-index:20000;background:#142a34;color:#d3e8d5;padding:5px 12px;font:12px sans-serif}.qa-grid{display:flex;flex-wrap:wrap;gap:18px;max-width:1000px;margin:100px auto;padding:24px}.qa-grid .icon-art{width:64px;height:64px}.qa-card{background:#3d5764;padding:18px;border-radius:8px;color:white}.qa-card p{font:13px sans-serif;margin:4px}#stage canvas{display:block;margin:100px auto;max-width:100%;background:#87975f}.qa-title{position:fixed;inset:0;display:grid;place-items:center}</style>
-<nav class="qa-toolbar"><button data-view="icons">Icons</button><button id="fallback">Toggle line fallback</button><button data-view="giant">Giant Lodge pair</button><button data-view="victory">Victory</button><button data-view="defeat">Defeat</button><button data-view="title">Title</button><button data-view="guide">Guide backdrop</button></nav><main id="stage"></main><output id="qa-status">Loading optional interface art…</output>
+<nav class="qa-toolbar"><button data-view="icons">Icons</button><button id="fallback">Toggle line fallback</button><button data-view="giant">Giant Lodge pair</button><button data-view="archer">Archer Lodge pair</button><button data-view="victory">Victory</button><button data-view="defeat">Defeat</button><button data-view="title">Title</button><button data-view="guide">Guide backdrop</button></nav><main id="stage"></main><output id="qa-status">Loading optional interface art…</output>
 <script type="module">
 import {icon,troopIcon,stars} from '../js/icons.js';
 import {interfaceArtAssets} from '../js/ui-art.js';
-import {GiantLodgeArt} from '../js/giant-lodge-art.js';
+import {GiantLodgeArt,LodgeArt} from '../js/giant-lodge-art.js';
 if(location.hostname!=='127.0.0.1'||location.port!=='5180')throw Error('Disposable port5180 only');
-const stage=document.querySelector('#stage'),status=document.querySelector('#qa-status'),entries=interfaceArtAssets(),giant=new GiantLodgeArt();let view='icons',fallback=false;
+const stage=document.querySelector('#stage'),status=document.querySelector('#qa-status'),entries=interfaceArtAssets(),giant=new GiantLodgeArt(),archer=new LodgeArt('archer-lodge.png');let view='icons',fallback=false;
 const keys=['battle','raid','build','collect','village','army','campaign','goals','citizens','builders'];
 function result(win){return `<div class="modal-backdrop" data-scene="${win?'victory':'defeat'}"><section class="modal"><header class="modal-header"><div><span class="eyebrow">ART REVIEW · BATTLE COMPLETE</span><h2>${win?'Victory for your village!':'The frontier holds'}</h2></div></header><div class="modal-body"><div class="result" data-outcome="${win?'victory':'defeat'}"><div class="result-stars stars">${stars(win?3:0)}</div><h3>${win?'A tale worth telling.':'Every battle teaches us.'}</h3><p>Presentation preview using the production icons, backgrounds and card styles.</p><div class="stats-grid">${[['Destruction',win?'100%':'0%'],['Gold earned','750'],['Elixir earned','500'],['Villagers','4 safe · 0 lost']].map(([k,v])=>`<div class="stat"><span>${k}</span><strong>${v}</strong></div>`).join('')}</div></div></div><footer class="modal-footer"><button class="primary full">Return to village</button></footer></section></div>`;}
 function render(){
  if(view==='icons')stage.innerHTML=`<div class="qa-grid">${['warrior','archer','giant'].map(k=>`<div class="qa-card">${troopIcon(k)}<p>${k}</p></div>`).join('')}${keys.map(k=>`<div class="qa-card">${icon(k)}<p>${k}</p></div>`).join('')}<div class="qa-card stars">${stars(2)}</div></div>`;
- if(view==='giant'){
-  stage.innerHTML='<canvas width="1100" height="520" aria-label="Intact and half-health Giant Lodges"></canvas>';
-  if(!giant.ready){setTimeout(render,100);return;}
-  const c=stage.firstElementChild.getContext('2d');for(let i=0;i<2;i++){const art=giant.asset(!!i),f=art.frame,k=420/f.w;c.drawImage(art.image,f.x,f.y,f.w,f.h,280+i*540-f.anchorX*k,420-f.anchorY*k,f.w*k,f.h*k);}
+ if(view==='giant'||view==='archer'){
+  const lodge=view==='archer'?archer:giant;
+  stage.innerHTML='<canvas width="1100" height="520" aria-label="Intact and half-health training lodges"></canvas>';
+  if(!lodge.ready){setTimeout(render,100);return;}
+  const c=stage.firstElementChild.getContext('2d');for(let i=0;i<2;i++){const art=lodge.asset(!!i),f=art.frame,k=420/f.w;c.drawImage(art.image,f.x,f.y,f.w,f.h,280+i*540-f.anchorX*k,420-f.anchorY*k,f.w*k,f.h*k);}
  }
  if(view==='victory'||view==='defeat')stage.innerHTML=result(view==='victory');
  if(view==='title')stage.innerHTML='<div class="auth-backdrop qa-title"><section class="auth-card"><div class="auth-crest"><img src="../assets/logo-180.png" alt=""></div><h2 class="auth-wordmark">Clash of Strudels</h2><p class="auth-sub">Title and sign-in background art review</p></section></div>';

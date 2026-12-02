@@ -4,7 +4,7 @@ const clamp=v=>Math.max(0,Math.min(1,v));
 export const HALF_DAMAGE_SECONDS=.6;
 // Every new building type must have an explicit damaged-art mapping. The asset
 // regression checks this against BUILDINGS, so additions cannot silently omit it.
-export const HALF_DAMAGE_ART={townhall:['core',0],goldmine:['core',1],elixir:['core',2],barracks:['core',3],cannon:['core',4],archertower:['core',5],storage:['core',6],wall:['walls',0],cottage:['homes',0],builderhut:['homes',1],archerlodge:['growth',0],gianthall:['giant',1]};
+export const HALF_DAMAGE_ART={townhall:['core',0],goldmine:['core',1],elixir:['core',2],barracks:['core',3],cannon:['core',4],archertower:['core',5],storage:['core',6],wall:['walls',0],cottage:['homes',0],builderhut:['homes',1],archerlodge:['archer',1],gianthall:['giant',1]};
 export function isHalfDamaged(ratio){return ratio>0&&ratio<=.5;}
 export class HalfDamageVisuals{
   constructor(){
