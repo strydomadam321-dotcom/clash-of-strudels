@@ -8015,3 +8015,8 @@ Exact successful and superseded prompts, source paths, export dimensions/budgets
 - A village with a raid coming or running cannot start a player raid (server error under_attack, plus a client message).
 - Help now covers the village wall and raiding other players. Changing guide has its own heading instead of the first-time welcome.
 - Not changed: reloading while the Town Hall choice is pending still drops that win (the camp stays standing).
+
+
+## 3 December 2026 - no small text on the To battle, Raid players and Build buttons
+
+- Owner request: the three big buttons show only their icon and name, centred. The Raid players note (Locked / Sign in first / Other villages) is gone; the chains and the click pop-up still explain the locked state.

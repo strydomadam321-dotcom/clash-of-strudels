@@ -208,7 +208,7 @@ h1,h2,h3,h4,.panel-heading h2,.modal-header h2,.tutorial-copy h3,.guide-name,.gu
 
 /* Phones: keep the profile badge (an older rule hid it), put the settings gear beside it, and keep the bottom tabs clear of the corner buttons. */
 @media(max-width:760px){.topbar .profile{display:flex}.in-battle .topbar .profile{display:none}body:not(.in-battle) .topbar #settings{left:194px;right:auto;top:18px}}
-@media(max-width:420px){.nav-tabs{width:174px;min-width:0;gap:2px;padding:4px}.nav-tabs button{flex:1 1 0;min-width:0;padding:4px 1px;font-size:10px}.attack-button:not(.raid-button) small{display:none}}
+@media(max-width:420px){.nav-tabs{width:174px;min-width:0;gap:2px;padding:4px}.nav-tabs button{flex:1 1 0;min-width:0;padding:4px 1px;font-size:10px}}
 @media(max-width:420px){.topbar .profile{width:140px;max-width:140px}.topbar .profile>span{min-width:0;overflow:hidden}.topbar .profile .village-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body:not(.in-battle) .topbar #settings{left:158px}}
 /* Phones: the Build menu needs the room the Raid button sits in. */
 @media(max-width:760px){body.build-menu-open .dock-raid{visibility:hidden}}

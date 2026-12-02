@@ -158,7 +158,7 @@ function saveVillageName(){
  const name=game.state.name;closeModal();audio.play('guide');render();toast(`Welcome to ${escapeText(name)}.`);
 }
 
-const buildToggle=document.createElement('button');buildToggle.id='open-build';buildToggle.className='hud-build-button';buildToggle.setAttribute('aria-label','Open build menu');buildToggle.innerHTML=`${icon('build')}<span>Build</span><small>Buildings & defences</small>`;$('.game-layout').append(buildToggle);
+const buildToggle=document.createElement('button');buildToggle.id='open-build';buildToggle.className='hud-build-button';buildToggle.setAttribute('aria-label','Open build menu');buildToggle.innerHTML=`${icon('build')}<span>Build</span>`;$('.game-layout').append(buildToggle);
 const populationButton=document.createElement('button');populationButton.id='population-overview';populationButton.className='population-overview';populationButton.setAttribute('aria-label','Open citizens and workplaces');$('.game-layout').append(populationButton);
 // The build menu scrolls sideways with a mouse wheel (vertical wheel becomes horizontal) and natively with a trackpad swipe.
 $('#build-dock')?.addEventListener('wheel',e=>{const dock=e.currentTarget;if(dock.scrollWidth<=dock.clientWidth+1)return;const dx=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!dx)return;const before=dock.scrollLeft;dock.scrollLeft+=dx*(e.deltaMode===1?32:1);if(dock.scrollLeft!==before||(dx<0?before>0:before<dock.scrollWidth-dock.clientWidth))e.preventDefault();e.stopPropagation();},{passive:false});
@@ -291,7 +291,7 @@ function startBattle(index,taking){if(pvpUI.underAttack())return result({ok:fals
 function renderBattle(){
  const battle=game.battle,el=$('#battle-overlay');document.body.classList.toggle('in-battle',!!battle);document.body.classList.toggle('scouting',battle?.phase==='scout');
  $('#left-rail').hidden=!!battle;$('#right-rail').hidden=!!battle;$('.bottom-bar').hidden=!!battle;$('.world-top').hidden=!!battle;el.hidden=!battle||battle.status!=='active';
- if(!battle){html('[data-action="attack"]',`${icon('battle')}<div>To battle<small>Scout an enemy outpost</small></div>`);return;}
+ if(!battle){html('[data-action="attack"]',`${icon('battle')}<div>To battle</div>`);return;}
  if(battle.spectator){el.hidden=false;html(el,pvpUI.watchMarkup(battle));return;}
  if(battle.result){if(lastResult!==battle.result){lastResult=battle.result;showResult(battle);}return;}
  if(battle.paused&&modalType!=='objective'&&performance.now()>=objectiveRevealAt)showObjective();
@@ -443,11 +443,11 @@ let accountRemote=null;let pvpUI=null;
 // The raid button stays chained shut until every practice raid is won and the player is signed in, then the chains break once.
 let raidLockTimer=null,raidLockArtReady=false;
 function renderRaidButton(){
-  const lock=$('#raid-lock'),note=$('#raid-button-note');if(!lock||!bootReady||raidLockTimer)return;
+  const lock=$('#raid-lock');if(!lock||!bootReady||raidLockTimer)return;
   const won=CAMPAIGN.every((_,i)=>game.state.completed?.[i]);
   if(won&&authUser===undefined)return; // still finding out who is signed in
   const open=won&&!!authUser;
-  note.textContent=open?'Other villages':won?'Sign in first':'Locked';$('#raid-players').classList.toggle('locked',!open);
+  $('#raid-players').classList.toggle('locked',!open);
   // Without the art there is nothing to show, and the one-time break is kept for later.
   if(!raidLockArtReady){lock.hidden=true;return;}
   if(!open){if(!won&&game.state.raidUnlockSeen){game.state.raidUnlockSeen=false;game.save();}lock.hidden=false;lock.style.backgroundPosition='0% 0%';return;}
