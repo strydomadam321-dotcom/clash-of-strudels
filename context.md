@@ -7816,3 +7816,12 @@ The Build dock is now always mounted (`display:flex!important`, end of polish.cs
 ## 1 December 2026 - pushed to GitHub
 
 Public repo https://github.com/strydomadam321-dotcom/clash-of-strudels (branch main). Excluded from the repo by .gitignore: music-options/ and battle-music-options/ (third-party candidate tracks and licence evidence), save-backups/, assets/source-archive/, tools/.env.local, tools/output/, node_modules/. The in-game soundtrack in assets/audio stays (CC0, see assets/audio/README.md). Next: deploy per DEPLOY-RENDER.md.
+
+
+## 2 December 2026 - account menu, camp guards, deploy line, music
+
+- Settings: "A fresh beginning / Reset progress" is gone, as is the "Progress saved on this device" footer. Signed-in players get **Log out** (saves to the account, ends the session, wipes this device, returns to the first sign-in screen; refused during a raid or while the village is not yet saved to the account). Guests get **Log in**, which links the current village to the account (if that account already has a village, the keep-which dialog appears).
+- Village music moved to assets/audio/town-theme-rpg.mp3 (music-options/ is not served online).
+- Battle button always reads "To battle". Greyed Train buttons stay clickable and explain the shortage.
+- Camp no-place zone edge sits on the wall; corner pennants are inside it. Camp guards stay behind a standing wall and melee guards hit attackers pressed against it. This makes the final camp harder: test-game and test-combat-navigation start that fence half-broken.
+- Owner rule: commit and push every finished change without asking.

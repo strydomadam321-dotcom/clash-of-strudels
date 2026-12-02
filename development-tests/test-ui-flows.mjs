@@ -19,11 +19,9 @@ const button=(id,dataset={})=>({id,dataset});
 
 for(const action of ['next','supplies','build','collect','train','battle']){
   step={action,type:'townhall'};context.modalType='Make yourself at home';
-  for(const id of ['settings','toggle-sound','toggle-ambience','change-guide','open-terminal','reset-game','close-modal'])assert.equal(guard(button(id)),true,`${action}: settings ${id} blocked`);
+  for(const id of ['settings','toggle-sound','toggle-ambience','change-guide','open-terminal','account-login','account-logout','close-modal'])assert.equal(guard(button(id)),true,`${action}: settings ${id} blocked`);
   assert.equal(guard(button('other',{build:'townhall'})),false,'Settings leaked unrelated tutorial actions');
 }
-context.modalType='Begin again?';
-for(const id of ['confirm-reset','close-help','close-modal'])assert.equal(guard(button(id)),true);
 context.modalType=null;step={action:'battle'};
 assert.equal(guard(button('collect')),true,'Defeated tutorial army cannot collect replacement elixir');
 assert.equal(guard(button('',{train:'warrior'})),true);

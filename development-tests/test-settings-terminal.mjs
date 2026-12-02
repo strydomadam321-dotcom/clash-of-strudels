@@ -4,7 +4,7 @@ const section=(start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a
 const nodes=new Map(),writes=new Map(),listeners=new Map();let saved=0,focused=0;
 function node(s){if(!nodes.has(s))nodes.set(s,{innerHTML:'',value:'',classList:{add(){},toggle(){}},focus(){focused++;},querySelectorAll(){return[];}});return nodes.get(s);}
 const game={state:{level:1,trophies:0,gold:500,elixir:50,gems:0,settings:{sound:false,volume:0},guide:'rowan'},capacity:()=>1000,save(){saved++;}};
-const ctx=vm.createContext({game,modalType:null,world:{},journey:null,guides:{rowan:{name:'Elder Rowan'}},villageName:()=> 'QA village',fmt:String,icon:n=>`[${n}]`,$:node,html:(s,v)=>{writes.set(s,v);node(s).innerHTML=v;},renderTutorial(){},tutorial:()=>({action:'build'}),audio:{play(){}},document:{querySelectorAll:()=>[],addEventListener:(type,fn)=>listeners.set(type,fn)},Object,Math});
+const ctx=vm.createContext({game,modalType:null,world:{},journey:null,guides:{rowan:{name:'Elder Rowan'}},villageName:()=> 'QA village',authUser:null,escapeText:String,fmt:String,icon:n=>`[${n}]`,$:node,html:(s,v)=>{writes.set(s,v);node(s).innerHTML=v;},renderTutorial(){},tutorial:()=>({action:'build'}),audio:{play(){}},document:{querySelectorAll:()=>[],addEventListener:(type,fn)=>listeners.set(type,fn)},Object,Math});
 vm.runInContext(section('function renderResources(){','\nfunction renderQuests(){'),ctx);
 function gemFill(value){game.state.gems=value;vm.runInContext('renderResources()',ctx);return Number(writes.get('#resources').match(/resource gems[\s\S]*?width:([\d.]+)%/)[1]);}
 assert.equal(gemFill(0),0);assert(gemFill(1)>0);assert(gemFill(25)>gemFill(1));assert.equal(gemFill(10000),100);assert.equal(gemFill(-1),0);
@@ -15,6 +15,8 @@ vm.runInContext(section('function settings(){','\nfunction help(){'),ctx);
 vm.runInContext(section("document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;", "\n$('#modal-root').addEventListener"),ctx);
 const click=id=>listeners.get('click')({target:{closest:()=>({id,dataset:{}})}});
 click('settings');assert.match(writes.get('#modal-root'),/id="open-terminal"/);assert.doesNotMatch(writes.get('#modal-root'),/Export|JSON|export-save/);
+assert.match(writes.get('#modal-root'),/id="account-login"/);assert.doesNotMatch(writes.get('#modal-root'),/account-logout|Reset progress|reset-game/);
+ctx.authUser={name:'Tester'};click('settings');assert.match(writes.get('#modal-root'),/id="account-logout"/);assert.doesNotMatch(writes.get('#modal-root'),/account-login/);ctx.authUser=null;click('settings');
 click('open-terminal');assert.equal(ctx.modalType,'terminal');assert.match(writes.get('#modal-root'),/textarea id="terminal-input" aria-label="Terminal input"/);assert(focused>0);
 const input=node('#terminal-input');input.value='process.exit()\n<script>alert(1)</script>\nrm -rf /';const before=saved;
 vm.runInContext(section("document.addEventListener('input',e=>{if(e.target.id==='master-volume'",'\n'),ctx);
