@@ -690,3 +690,10 @@ Known: not tested on the live Postgres database with two real accounts; browser 
 ## 2 December 2026 - $sudo unlock-raids
 
 Terminal command (owner request, for testing): skips the tutorial if needed and marks all five practice raids won, so player raids open (an account is still required).
+
+
+## 2 December 2026 - raid button with chains and lock
+
+- 'Raid players' sits beside To battle, same size (stacked above it under 761px); the button was removed from the Campaign window.
+- Locked until all five practice raids are won: chains and padlock overlay, click shows 'Complete the practice raids first (n of 5)'. After the fifth win the chains break once (state.raidUnlockSeen).
+- Art pending: assets/raid-lock.png, 4x2 sprite sheet (prompt: RAID-LOCK-ART-PROMPT.md). Until it exists, CSS chains and an SVG padlock are shown.

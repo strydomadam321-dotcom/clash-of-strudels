@@ -269,7 +269,7 @@ function renderTrainingQueue(){const q=game.state.queue,step=tutorial();if(modal
 if(queue&&queue._queueStructureKey===structureKey){for(const timer of queue.querySelectorAll?.('[data-training-ready]')||[]){const item=q[Number(timer.dataset.trainingReady)];if(item)timer.textContent=`${seconds(item.readyAt)}s`;}}
 else{if(queue)queue._queueStructureKey=structureKey;html('#training-queue',`<h4>Training queue <span class="badge">${q.length}</span><button class="secondary small" id="rush-training" ${showSkip?'':'hidden'} ${q.length?'':'disabled'} title="${q.length?'Finish the whole queue for 1 gem':'No troops are waiting to train'}">${icon('gem')} Skip all · ${SKIP_ALL_COST}</button></h4>${q.length?q.map((t,index)=>`<div class="queue-item" data-queue-id="${t.id}"><span>${troopIcon(t.type)} ${TROOPS[t.type].name}</span><strong data-training-ready="${index}">${seconds(t.readyAt)}s</strong></div>`).join(''):'<p class="muted">No troops in training. Recruit above once the matching role home is built and staffed.</p>'}`);}}
 
-function campaign(){if(!game.settlementReady())return result({ok:false,message:'Complete your starter village before exploring the frontier.'});modal('The Strudel Frontier','FIVE LANDS TO RECLAIM',`<p class="help-text">Reduce the enemy Town Hall to 100 HP to win. It never falls, and combat pauses so you can choose between the loot and a longer assault. Half the camp earns a second star; clearing everything earns three</p><button class="primary full pvp-open" data-pvp="open">${icon('swords')} Raid other players</button><p class="help-text"></p><div class="campaign-list">${CAMPAIGN.map((c,i)=>`<article class="campaign-card ${game.campaignUnlocked(i)?'':'locked'}"><span class="campaign-emblem">${icon(i===4?'trophy':i>1?'castle':'flag')}</span><div><span class="eyebrow">${c.region} · CHAPTER ${i+1}</span><h3>${c.name}</h3><p>${c.description}</p><span class="reward">${icon('gold')} ${fmt(c.gold*game.campState(i).loot)} <span>${icon('elixir')} ${fmt(c.elixir*game.campState(i).loot)}</span></span>${campStatus(i)}</div><div class="campaign-end"><span class="stars">${stars(game.state.completed[i]||0)}</span>${game.campState(i).broken?`<button class="secondary" data-camp-reset="${i}">${icon('hammer')} Rebuild camp</button>`:`<button class="${game.campaignUnlocked(i)?'primary':'secondary'}" data-raid="${i}" ${game.campaignUnlocked(i)?'':'disabled'}>${game.campaignUnlocked(i)?game.state.completed[i]?'Raid again':'Scout & attack':'Locked'}</button>`}</div></article>`).join('')}</div>`,'<span>Deployed troops are consumed. Troops kept in reserve stay at home.</span>','campaign');document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab==='campaign'));}
+function campaign(){if(!game.settlementReady())return result({ok:false,message:'Complete your starter village before exploring the frontier.'});modal('The Strudel Frontier','FIVE LANDS TO RECLAIM',`<p class="help-text">Reduce the enemy Town Hall to 100 HP to win. It never falls, and combat pauses so you can choose between the loot and a longer assault. Half the camp earns a second star; clearing everything earns three</p><div class="campaign-list">${CAMPAIGN.map((c,i)=>`<article class="campaign-card ${game.campaignUnlocked(i)?'':'locked'}"><span class="campaign-emblem">${icon(i===4?'trophy':i>1?'castle':'flag')}</span><div><span class="eyebrow">${c.region} · CHAPTER ${i+1}</span><h3>${c.name}</h3><p>${c.description}</p><span class="reward">${icon('gold')} ${fmt(c.gold*game.campState(i).loot)} <span>${icon('elixir')} ${fmt(c.elixir*game.campState(i).loot)}</span></span>${campStatus(i)}</div><div class="campaign-end"><span class="stars">${stars(game.state.completed[i]||0)}</span>${game.campState(i).broken?`<button class="secondary" data-camp-reset="${i}">${icon('hammer')} Rebuild camp</button>`:`<button class="${game.campaignUnlocked(i)?'primary':'secondary'}" data-raid="${i}" ${game.campaignUnlocked(i)?'':'disabled'}>${game.campaignUnlocked(i)?game.state.completed[i]?'Raid again':'Scout & attack':'Locked'}</button>`}</div></article>`).join('')}</div>`,'<span>Deployed troops are consumed. Troops kept in reserve stay at home.</span>','campaign');document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab==='campaign'));}
 function campStatus(i){const c=game.campState(i);if(!game.campaignUnlocked(i))return '';const mins=Math.ceil(c.refillIn/60),regrow=c.loot<1?` · stores ${Math.round(c.loot*100)}% full, refilled in ${mins>=60?`${Math.floor(mins/60)}h ${mins%60}m`:`${mins}m`}`:'';return c.broken?`<p class="camp-status ruined">${icon('flag')} Camp in ruins${regrow}. Rebuild it to raid again.</p>`:regrow?`<p class="camp-status">${icon('flag')} Camp standing${regrow}</p>`:'';}
 let expeditionDraft=null,expeditionTarget=null;
 function openExpedition(index){const check=game.campaignUnlocked(index)&&CAMPAIGN[index];if(!check)return result({ok:false,message:'Conquer the previous outpost first.'});if(!game.settlementReady())return result({ok:false,message:'Complete your settlement before starting an expedition.'});if(Object.values(game.state.army).every(n=>n===0))return result({ok:false,message:'Train some troops before raiding.'});expeditionTarget=index;presetExpedition('fit',true);renderExpedition();}
@@ -315,7 +315,7 @@ function allowedDuringTutorial(button){
  const step=tutorial();if(!step)return !journey;
  const d=button.dataset,id=button.id;
  if(journey)return false;
- if(id==='settings')return true;
+ if(id==='settings'||id==='raid-players')return true;
  if(['population-overview','close-modal','close-help'].includes(id))return true;
  if(modalType==='population')return !!d.workplace;
  if(modalType==='Make yourself at home')return ['rename-village','open-terminal','toggle-sound','toggle-ambience','change-guide','account-login','account-logout','open-neon','close-modal'].includes(id);
@@ -435,6 +435,23 @@ function adoptRemote(remote){const st=remote.state;st.accountId=authUser.id;st.s
 function villageBrief(st){return `Level ${st.level||1} · ${(st.buildings||[]).length} buildings · ${fmt(st.trophies||0)} trophies · ${fmt(st.gold||0)} gold`;}
 function showAccountConflict(remote){syncOff=true;modal('Which village do you want to keep?','YOUR ACCOUNT',`<p>This device and your account each have a village. Pick one. The other is replaced.</p><div class="settlement-stats"><div><span>This device</span><strong>${villageBrief(game.state)}</strong></div><div><span>Your account</span><strong>${villageBrief(remote.state)}</strong></div></div>`,`<button class="secondary" data-account-use="device">Keep this device's village</button><button class="primary" data-account-use="account">Use my account's village</button>`,'account-conflict');$('#modal-root').dataset.remote='1';accountRemote=remote;}
 let accountRemote=null;let pvpUI=null;
+// The raid button stays chained shut until every practice raid is won, then the chains break once.
+let raidLockTimer=null;
+function renderRaidButton(){
+  const lock=$('#raid-lock'),note=$('#raid-button-note');if(!lock||!bootReady||raidLockTimer)return;
+  const open=CAMPAIGN.every((_,i)=>game.state.completed?.[i]);
+  note.textContent=open?'Other villages':'Locked';$('#raid-players').classList.toggle('locked',!open);
+  if(!open){if(game.state.raidUnlockSeen){game.state.raidUnlockSeen=false;game.save();}lock.hidden=false;lock.classList.remove('breaking');lock.style.backgroundPosition='0% 0%';return;}
+  if(game.state.raidUnlockSeen){lock.hidden=true;return;}
+  // Wait until the player can actually see the village.
+  if(game.battle||journey||modalType||document.hidden)return;
+  game.state.raidUnlockSeen=true;game.save();breakRaidLock(lock);
+}
+function breakRaidLock(lock){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){lock.hidden=true;return;}
+  lock.hidden=false;lock.classList.add('breaking');audio.play('destroy');let frame=0;
+  raidLockTimer=setInterval(()=>{frame++;if(frame<8){lock.style.backgroundPosition=`${(frame%4)*100/3}% ${Math.floor(frame/4)*100}%`;return;}if(frame<12)return;clearInterval(raidLockTimer);raidLockTimer=null;lock.hidden=true;lock.classList.remove('breaking');},130);
+}
 // Every village goal with what it asks for and what it pays.
 function showGoals(){const rows=game.getQuests().map(q=>`<article class="goal-row" data-ui-key="goal-${q.id}"><div><h3>${q.name}</h3><p>${q.description}</p><small>${q.claimed?'Claimed':`${fmt(q.progress)} / ${fmt(q.target)}`} · pays ${fmt(q.reward)} ${q.resource}</small></div>${q.claimed?`<span class="goal-done">${icon('check')}</span>`:`<button class="primary" data-quest="${q.id}" ${q.progress>=q.target?'':'disabled'}>Claim</button>`}</article>`).join('');
   modal('Village goals','REWARDS FOR PLAYING',`<p class="help-text">Finish a goal, then claim its reward. The next ones are always listed on the left of your village.</p><div class="goal-list">${rows}</div>`,tutorial()?.action==='goals'?'<button class="primary full" id="goals-done">Got it</button>':'','goals');}
@@ -494,6 +511,9 @@ setInterval(()=>{if(bootReady&&!gateDismissed&&authGateDue())showAuth('gate');},
 setInterval(()=>{if(authUser&&!syncOff&&bootReady&&!game.battle&&game.state.accountId===authUser.id)pushVillage(syncVersion);},45000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&authUser&&!syncOff&&bootReady&&!game.battle&&game.state.accountId===authUser.id)pushVillage(syncVersion);});
 refreshAccount();
+// Painted chain frames (assets/raid-lock.png, 4 x 2) replace the simple drawn chains once the file exists.
+const raidLockArt=new Image();raidLockArt.onload=()=>$('#raid-lock').classList.add('has-art');raidLockArt.src='assets/raid-lock.png';
+setInterval(renderRaidButton,250);
 pvpUI=createPvp({game,modal,closeModal,toast,icon,fmt,
   user:()=>authUser,linked:()=>!!authUser&&!syncOff&&game.state.accountId===authUser.id,modalType:()=>modalType,
   push:async()=>!!authUser&&!syncOff&&game.state.accountId===authUser.id&&await pushVillage(syncVersion),

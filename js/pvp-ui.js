@@ -1,5 +1,5 @@
 // Screens for raiding other players: finding an opponent, the 30 second warning on both sides, and the results.
-import {TROOPS} from './game.js';
+import {TROOPS,CAMPAIGN} from './game.js';
 import {PVP,startRaid,raidUnlocked,applyToDefender,returnSurvivors,lootPreview} from './pvp.js';
 
 const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -22,8 +22,10 @@ export function createPvp(deps){
 
   async function open(){
     if(game.battle)return;
+    const won=CAMPAIGN.filter((_,i)=>game.state.completed?.[i]).length;
+    if(won<CAMPAIGN.length)return plain('Complete the practice raids first',`Win all five practice raids to unlock raids on other players. You have won ${won} of ${CAMPAIGN.length}. Open Campaign to continue.`,'<button class="primary full" id="close-help">Got it</button>');
     if(!deps.user())return plain('Raid other players','Log in to an account to raid other players. Your village comes with you.','<button class="primary full" data-account-login>Log in</button>');
-    if(!raidUnlocked(game.state)){const won=Object.keys(game.state.completed||{}).length;return plain('Raid other players',`Win all five practice raids first (${Math.min(5,won)} / 5), and keep your starter buildings standing.`);}
+    if(!raidUnlocked(game.state))return plain('Raid other players','Rebuild your missing starter buildings to raid other players.');
     plain('Raid other players','Looking for a village with a Town Hall like yours...');
     const status=await api('status');if(status.ok)log=status.log||[];
     await find();
