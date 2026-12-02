@@ -47,3 +47,8 @@ button.soft-off:hover{background:inherit}
 .profile .avatar.has-art{background:none;border:0;box-shadow:none;border-radius:0;width:44px;height:46px;display:grid;place-items:center}
 .profile .avatar.has-art img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 @media (max-width:760px){.profile .avatar.has-art{width:34px;height:36px}}
+
+/* Game text and pictures cannot be highlighted or dragged out; typing fields still work normally. */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none}

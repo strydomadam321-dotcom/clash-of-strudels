@@ -7859,3 +7859,8 @@ renderBadge() in js/main.js puts the selected profile icon on the top-left villa
 
 - Settings, bottom right: Support row with Go to Neon AI (https://freestudyresources.org/, new tab) for support and bug tickets.
 - Terminal: `$sudo give|remove gold|elixir|gems <amount>`; remove stops at zero.
+
+
+## 2 December 2026 - no text highlighting
+
+polish.css: game text cannot be selected and images cannot be dragged out; inputs and textareas (terminal, village name, bank amount) still select normally.
