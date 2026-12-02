@@ -7825,3 +7825,8 @@ Public repo https://github.com/strydomadam321-dotcom/clash-of-strudels (branch m
 - Battle button always reads "To battle". Greyed Train buttons stay clickable and explain the shortage.
 - Camp no-place zone edge sits on the wall; corner pennants are inside it. Camp guards stay behind a standing wall and melee guards hit attackers pressed against it. This makes the final camp harder: test-game and test-combat-navigation start that fence half-broken.
 - Owner rule: commit and push every finished change without asking.
+
+
+## 2 December 2026 - new logo as the tab icon
+
+Owner supplied the game logo (strudel castle shield). Master: assets/logo.png (transparent). Tab icons: assets/favicon-64.png, logo-512.png, logo-180.png (home screen), linked in index.html. The loading and sign-in crests still use the old SVG crest.
