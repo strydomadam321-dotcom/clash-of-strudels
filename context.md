@@ -8007,3 +8007,11 @@ Exact successful and superseded prompts, source paths, export dimensions/budgets
 - User-facing spelling is "defence"; code identifiers keep "defense".
 - Not changed: a page reload during a practice raid still loses the soldiers already placed; attacking another player is not blocked while under raid.
 - New test: development-tests/test-practice-survivors.mjs.
+
+
+## 3 December 2026 - reload during a practice raid, no raiding while raided, Help and guide screen
+
+- Soldiers still standing in a practice raid are recorded in state.afield on save and march home on load, so a page reload no longer loses them; fallen soldiers stay gone.
+- A village with a raid coming or running cannot start a player raid (server error under_attack, plus a client message).
+- Help now covers the village wall and raiding other players. Changing guide has its own heading instead of the first-time welcome.
+- Not changed: reloading while the Town Hall choice is pending still drops that win (the camp stays standing).

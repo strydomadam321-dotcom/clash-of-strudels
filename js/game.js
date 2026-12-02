@@ -163,6 +163,8 @@ export class Game {
     this.migrateSettlement(s);this.migrateMilitary(s);this.migrateWalls(s);this.migrateTutorialUpgrade(s);this.migrateTutorialGoals(s);this.migrateCamps(s);this.cancelFixedHomeUpgrades(s);
     // Existing expansions are already settled; loading must never grant their arrival reward again.
     s.buildings.forEach(b=>{if(b.type==='townhall')b.populationLevel=Math.max(b.level||1,Number(b.populationLevel)||1);});
+    // A page reload during a practice raid ends it: soldiers who were still standing come home.
+    if(s.afield){for(const type of Object.keys(TROOPS))s.army[type]=(s.army[type]||0)+Math.max(0,Math.min(999,Math.floor(Number(s.afield[type])||0)));delete s.afield;}
     return s;
   }catch{return null;}}
 
@@ -283,7 +285,8 @@ export class Game {
   bankDeposit(n){if(!Number.isSafeInteger(n)||n<=0)return this.result(false,'Enter a positive whole number of gold.');if(!this.bankCapacity())return this.result(false,'Finish the Town Hall to open your Bank.');if(this.battle?.status==='active')return this.result(false,'Finish your expedition before moving bank savings.');if(n>this.state.gold)return this.result(false,'There is not enough gold in your wallet.');if(n+this.state.bankGold>this.bankCapacity())return this.result(false,'The Bank has insufficient space. Upgrade the Town Hall to expand it.');this.state.gold-=n;this.state.bankGold+=n;this.reconcileTutorial();this.save();this.notify();this.event('bank',{amount:n});return this.result(true,`${n.toLocaleString()} gold moved into protected savings.`);}
   bankWithdraw(n){if(!Number.isSafeInteger(n)||n<=0)return this.result(false,'Enter a positive whole number of gold.');if(!this.bankCapacity())return this.result(false,'Finish the Town Hall to open your Bank.');if(this.battle?.status==='active')return this.result(false,'Finish your expedition before moving bank savings.');if(n>this.state.bankGold)return this.result(false,'There is not enough gold in the Bank.');if(this.state.gold+n>this.capacity())return this.result(false,'Your wallet has insufficient space.');this.state.bankGold-=n;this.state.gold+=n;this.save();this.notify();this.event('bank',{amount:-n});return this.result(true,`${n.toLocaleString()} gold withdrawn to your wallet.`);}
 
-  save(){this.state.savedAt=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(this.state));}catch{}}
+  // A battle is not saved, so remember who is still out at a practice camp; load() marches them home after a reload.
+  save(){const b=this.battle;if(b&&!b.pvp&&!b.spectator){if(b.status==='active')this.state.afield=b.units.reduce((n,u)=>{if(!u.dead)n[u.type]=(n[u.type]||0)+1;return n;},{});else delete this.state.afield;}this.state.savedAt=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(this.state));}catch{}}
   onChange(fn){this.listeners.push(fn);return()=>this.listeners=this.listeners.filter(f=>f!==fn);}
   onEvent(fn){this.eventListeners.push(fn);return()=>this.eventListeners=this.eventListeners.filter(f=>f!==fn);}
   notify(){this.listeners.forEach(fn=>fn(this.state));}
@@ -677,6 +680,8 @@ export class Game {
       if(building){target.destroyedAt=b.elapsed;b.effects.push({x:at.x,y:at.y,kind:'explosion',life:1.1,maxLife:1.1,color:'#dcc08a'});this.event('destroy',{building:target});}
       else if(guard){b.effects.push({x:target.x,y:target.y,kind:'defenderDown',life:.65,maxLife:.65,color:'#a6c46e'});this.event('defenderKilled',{defender:target});}
       else if(civilian){target.moving=false;target.vx=target.vy=0;b.effects.push({x:target.x,y:target.y,kind:'defenderDown',life:.65,maxLife:.65,color:'#d7a36e'});this.event('civilianKilled',{civilian:target});}
+      // A fallen soldier is written down at once, so a reload cannot bring them back.
+      else if(target.faction==='friendly')this.save();
     }
   }
 

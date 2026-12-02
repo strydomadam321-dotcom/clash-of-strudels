@@ -5,7 +5,7 @@ import {troopIcon} from './icons.js';
 import {PVP,startRaid,raidUnlocked,applyToDefender,returnSurvivors,applyActions,watchRaid} from './pvp.js';
 
 const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const WHY={busy:'That village is already being raided.',shielded:'That village is protected by a shield right now.',cooldown:'You raided them recently. Try another village.',unavailable:'That village is not available right now.',locked:'Win all five practice raids first.',army:'Check the troops you chose.',signed_out:'Log in again to raid players.',offline:'The raid server could not be reached. Try again.'};
+const WHY={busy:'That village is already being raided.',under_attack:'Your village is being raided. You can raid again when it is over.',shielded:'That village is protected by a shield right now.',cooldown:'You raided them recently. Try another village.',unavailable:'That village is not available right now.',locked:'Win all five practice raids first.',army:'Check the troops you chose.',signed_out:'Log in again to raid players.',offline:'The raid server could not be reached. Try again.'};
 const REASON={busy:'Being raided right now',shielded:'Shielded',cooldown:'You raided them. Again in',level:'Town Hall too far from yours',learning:'Still in the tutorial'};
 const pad=n=>String(n).padStart(2,'0');
 export const clockText=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;};
@@ -61,6 +61,7 @@ export function createPvp(deps){
   }
   async function start(){
     if(!target||raid)return;
+    if(warned)return toast(WHY.under_attack,false);
     if(!await deps.push())return toast(WHY.offline,false);
     const r=await api('start',{defenderId:target.id,taking});
     if(!r.ok){toast(why(r),false);if(r.error!=='army')loadList();return;}

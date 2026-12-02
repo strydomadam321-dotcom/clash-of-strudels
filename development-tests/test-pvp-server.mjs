@@ -26,6 +26,7 @@ try{
   r=await a.call('/api/pvp/start',{defenderId:a.id,taking:{warrior:1}});assert.equal(r.status,409);
   const taking={warrior:12,archer:8,giant:3};r=await a.call('/api/pvp/start',{defenderId:b.id,taking});assert.equal(r.status,200);assert.equal(r.beginsIn,30);const raidId=r.raidId;
   let s=await b.call('/api/pvp/status');assert.equal(s.incoming.attacker,'Alice Keep');assert.equal(s.incoming.beginsIn,30,'The defender is warned');
+  r=await b.call('/api/pvp/start',{defenderId:a.id,taking:{warrior:1}});assert.equal(r.status,409);assert.equal(r.error,'under_attack','A village with a raid coming cannot send its own army out');
   assert.equal((await a.call('/api/pvp/begin',{raidId})).error,'early');
   assert.equal((await b.call('/api/pvp/finish',{raidId,actions:[]})).status,404,'Only the attacker may act on a raid');
   // The defender prepares during the warning; the copy is taken afterwards.

@@ -145,6 +145,8 @@ function createRaids({ store, now = () => Date.now() }) {
     }
 
     if (action === 'start') {
+      // Nobody marches out while their own village has a raid coming or running.
+      if ((await store.raidsOf(userId, now() - LOG_MS)).some(r => r.defenderId === userId && LIVE.has(r.status))) return reply(409, { error: 'under_attack' });
       const defenderId = String(body.defenderId || '');
       const theirs = (await store.listVillages()).find(v => v.userId === defenderId);
       if (!theirs || !pvp.canBeRaided(theirs.state) || !pvp.similarTownHall(mine.state, theirs.state)) return reply(409, { error: 'unavailable' });
