@@ -3,7 +3,8 @@ const crypto = require('node:crypto');
 const hashToken = t => crypto.createHash('sha256').update(t).digest('hex');
 
 function memoryStore() {
-  const states = new Map(), users = new Map(), byKey = new Map(), sessions = new Map(), villages = new Map();
+  const states = new Map(), users = new Map(), byKey = new Map(), sessions = new Map(), villages = new Map(), raids = new Map();
+  const copy = r => r ? JSON.parse(JSON.stringify(r)) : null, live = r => r.status === 'countdown' || r.status === 'active';
   return {
     kind: 'memory', async init() {},
     async saveOAuthState(s) { states.set(s.state, s); },
@@ -27,6 +28,13 @@ function memoryStore() {
       if (cur && (base === undefined || base === null)) return { conflict: true, updatedAt: cur.updatedAt };
       const updatedAt = Math.max(Date.now(), (cur?.updatedAt || 0) + 1); villages.set(userId, { state, updatedAt }); return { ok: true, updatedAt };
     },
+    async listVillages() { return [...villages].map(([userId, v]) => ({ userId, state: v.state, updatedAt: v.updatedAt })); },
+    // One live raid per defender and per attacker.
+    async createRaid(raid) { if ([...raids.values()].some(r => live(r) && (r.defenderId === raid.defenderId || r.attackerId === raid.attackerId))) return false; raids.set(raid.id, copy(raid)); return true; },
+    async getRaid(id) { return copy(raids.get(id)); },
+    async saveRaid(raid) { raids.set(raid.id, copy(raid)); },
+    async liveRaids() { return [...raids.values()].filter(live).map(copy); },
+    async raidsOf(userId, since) { return [...raids.values()].filter(r => (r.attackerId === userId || r.defenderId === userId) && (r.createdAt >= since || live(r))).map(copy); },
     async cleanup() { const n = Date.now(); for (const [k, v] of states) if (v.expiresAt <= n) states.delete(k); for (const [k, v] of sessions) if (v.expiresAt <= n) sessions.delete(k); }
   };
 }
@@ -35,6 +43,7 @@ function postgresStore(url) {
   const { Pool } = require('pg');
   const pool = new Pool({ connectionString: url, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false }, max: 8 });
   const q = (t, p) => pool.query(t, p);
+  const raidRow = r => ({ id: r.id, attackerId: r.attacker_id, defenderId: r.defender_id, status: r.status, createdAt: Number(r.created_ms), beginsAt: Number(r.begins_ms), endedAt: Number(r.ended_ms), data: r.data });
   return {
     kind: 'postgres',
     async init() {
@@ -42,6 +51,10 @@ function postgresStore(url) {
       await q(`create table if not exists cos_sessions(token_hash text primary key, user_id uuid not null references cos_users(id) on delete cascade, expires_at timestamptz not null)`);
       await q(`create table if not exists cos_oauth_states(state text primary key, provider text not null, nonce text not null, verifier text not null, expires_at timestamptz not null)`);
       await q(`create table if not exists cos_villages(user_id uuid primary key references cos_users(id) on delete cascade, state jsonb not null, updated_ms bigint not null)`);
+      await q(`create table if not exists cos_raids(id uuid primary key, attacker_id uuid not null references cos_users(id) on delete cascade, defender_id uuid not null references cos_users(id) on delete cascade, status text not null, created_ms bigint not null, begins_ms bigint not null, ended_ms bigint not null default 0, data jsonb not null)`);
+      await q(`create unique index if not exists cos_raids_live_defender on cos_raids(defender_id) where status in ('countdown','active')`);
+      await q(`create unique index if not exists cos_raids_live_attacker on cos_raids(attacker_id) where status in ('countdown','active')`);
+      await q(`create index if not exists cos_raids_defender on cos_raids(defender_id, created_ms)`);
       // One-time wipe requested by the owner (2 December 2026). Only the game's own cos_ tables are touched; the marker row makes it run once.
       await q(`create table if not exists cos_meta(key text primary key, done_at timestamptz not null default now())`);
       const c = await pool.connect();
@@ -79,7 +92,13 @@ function postgresStore(url) {
         await c.query('commit'); return { ok: true, updatedAt };
       } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); }
     },
-    async cleanup() { await q('delete from cos_oauth_states where expires_at<=now()'); await q('delete from cos_sessions where expires_at<=now()'); }
+    async listVillages() { const r = await q('select v.user_id, v.state, v.updated_ms from cos_villages v join cos_users u on u.id=v.user_id where u.disabled_at is null order by v.updated_ms desc limit 500'); return r.rows.map(x => ({ userId: x.user_id, state: x.state, updatedAt: Number(x.updated_ms) })); },
+    async createRaid(v) { const r = await q('insert into cos_raids(id,attacker_id,defender_id,status,created_ms,begins_ms,ended_ms,data) values($1,$2,$3,$4,$5,$6,$7,$8) on conflict do nothing', [v.id, v.attackerId, v.defenderId, v.status, v.createdAt, v.beginsAt, v.endedAt, JSON.stringify(v.data)]); return r.rowCount === 1; },
+    async getRaid(id) { if (!/^[0-9a-f-]{36}$/i.test(id)) return null; const r = await q('select * from cos_raids where id=$1', [id]); return r.rows[0] ? raidRow(r.rows[0]) : null; },
+    async saveRaid(v) { await q('update cos_raids set status=$2, ended_ms=$3, data=$4 where id=$1', [v.id, v.status, v.endedAt, JSON.stringify(v.data)]); },
+    async liveRaids() { const r = await q(`select * from cos_raids where status in ('countdown','active')`); return r.rows.map(raidRow); },
+    async raidsOf(userId, since) { const r = await q(`select * from cos_raids where (attacker_id=$1 or defender_id=$1) and (created_ms>=$2 or status in ('countdown','active'))`, [userId, since]); return r.rows.map(raidRow); },
+    async cleanup() { await q(`delete from cos_raids where created_ms<$1 and status in ('done','cancelled')`, [Date.now() - 8 * 24 * 3600000]); await q('delete from cos_oauth_states where expires_at<=now()'); await q('delete from cos_sessions where expires_at<=now()'); }
   };
 }
 module.exports = { memoryStore, postgresStore, hashToken };

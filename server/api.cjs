@@ -1,6 +1,7 @@
 // Accounts and village storage API. Mounted by server.cjs. Routes: /healthz, /api/*, /auth/*.
 const crypto = require('node:crypto');
 const { OidcError, rand } = require('./oidc.cjs');
+const { createRaids } = require('./raids.cjs');
 
 const SESSION_MS = 30 * 24 * 3600 * 1000, STATE_MS = 10 * 60 * 1000, MAX_BODY = 600 * 1024;
 const ERRORS = new Set(['cancelled', 'unavailable', 'failed', 'disabled', 'expired', 'busy']);
@@ -17,6 +18,7 @@ function validateVillage(state) {
 
 function createApi({ store, providers, publicUrl, trustProxy = false, now = () => Date.now() }) {
   const origin = new URL(publicUrl).origin, secure = origin.startsWith('https://');
+  const raids = createRaids({ store, now });
   const hits = new Map();
   const limited = ip => { const t = now(), list = (hits.get(ip) || []).filter(x => t - x < 600000); list.push(t); hits.set(ip, list); if (hits.size > 5000) hits.clear(); return list.length > 40; };
   const ipOf = req => trustProxy ? String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress : req.socket.remoteAddress;
@@ -79,6 +81,18 @@ function createApi({ store, providers, publicUrl, trustProxy = false, now = () =
         if (!sameOrigin(req)) { json(res, 403, { error: 'origin' }); return true; }
         const tok = cookieOf(req); if (tok) await store.deleteSession(tok); setCookie(res, '', 0); json(res, 200, { ok: true }); return true;
       }
+      const raid = /^\/api\/pvp\/(status|find|start|begin|actions|finish|cancel|seen)$/.exec(p);
+      if (raid) {
+        const u = await currentUser(req); if (!u) { json(res, 401, { error: 'signed_out' }); return true; }
+        let data = {};
+        if (raid[1] === 'status') { if (req.method !== 'GET') { json(res, 405, { error: 'method' }); return true; } }
+        else {
+          if (req.method !== 'POST') { json(res, 405, { error: 'method' }); return true; }
+          if (!sameOrigin(req)) { json(res, 403, { error: 'origin' }); return true; }
+          try { data = JSON.parse(await body(req) || '{}') || {}; } catch { json(res, 400, { error: 'bad_json' }); return true; }
+        }
+        const out = await raids.handle(raid[1], u.id, data); json(res, out.status, out.data); return true;
+      }
       if (p === '/api/village') {
         const u = await currentUser(req); if (!u) { json(res, 401, { error: 'signed_out' }); return true; }
         if (req.method === 'GET') { const v = await store.getVillage(u.id); if (!v) json(res, 404, { error: 'none' }); else json(res, 200, v); return true; }
@@ -87,6 +101,9 @@ function createApi({ store, providers, publicUrl, trustProxy = false, now = () =
           if (!/^application\/json/i.test(req.headers['content-type'] || '')) { json(res, 415, { error: 'type' }); return true; }
           let data; try { data = JSON.parse(await body(req)); } catch { json(res, 400, { error: 'bad_json' }); return true; }
           const state = validateVillage(data?.state); if (!state) { json(res, 422, { error: 'invalid_village' }); return true; }
+          if (await raids.attacking(u.id)) { json(res, 409, { error: 'raiding' }); return true; }
+          const stored = await store.getVillage(u.id);
+          if (stored && (state.raidSeq || 0) < (stored.state.raidSeq || 0)) { json(res, 409, { error: 'raided', updatedAt: stored.updatedAt }); return true; }
           const r = await store.putVillage(u.id, state, data.baseUpdatedAt);
           if (r.conflict) json(res, 409, { error: 'conflict', updatedAt: r.updatedAt }); else json(res, 200, { updatedAt: r.updatedAt });
           return true;
@@ -96,6 +113,6 @@ function createApi({ store, providers, publicUrl, trustProxy = false, now = () =
       json(res, 404, { error: 'not_found' }); return true;
     } catch (e) { console.error('api error', e.code || e.message); if (!res.headersSent) json(res, 500, { error: 'server' }); return true; }
   }
-  return { handle, currentUser };
+  return { handle, currentUser, sweepRaids: () => raids.sweep() };
 }
 module.exports = { createApi, validateVillage };

@@ -52,3 +52,27 @@ button.soft-off:hover{background:inherit}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text}
 img,svg{-webkit-user-drag:none}
+
+/* Village goals list */
+button.quest-count{border:0;cursor:pointer;font:inherit;color:inherit}
+.goal-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.goal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:#00000024}
+.goal-row h3{margin:0 0 2px;font-size:15px}
+.goal-row p{margin:0 0 3px;font-size:12px}
+.goal-row small{opacity:.8}
+
+/* Player raids */
+.pvp-open{margin:0 0 6px}
+.pvp-target{display:flex;align-items:center;gap:16px;justify-content:center;margin-bottom:10px}
+.pvp-target .profile-avatar{width:78px;height:78px}
+.pvp-target h3{margin:0 0 4px}
+.pvp-army{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:10px 0}
+.pvp-troop{display:grid;grid-template-columns:1fr 36px 62px 36px;align-items:center;gap:6px;text-align:center;background:#00000024;border-radius:10px;padding:8px 10px}
+.pvp-troop span{text-align:left}
+.pvp-troop button{padding:0;height:34px}
+.pvp-count{font:700 72px 'Lilita One',sans-serif;text-align:center;color:#fff1b1}
+.pvp-heading{margin:14px 0 6px;font-size:14px}
+.pvp-log{display:grid;gap:6px}
+.pvp-log-row{display:grid;gap:2px;background:#00000024;border-radius:8px;padding:7px 10px;font-size:12px}
+#raid-warning{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:60;max-width:min(560px,92vw);padding:12px 20px;border-radius:12px;background:#9c2f22;border:3px solid #ffb199;color:#fff;font-weight:800;text-align:center;box-shadow:0 8px 24px #0008;pointer-events:none}
+#raid-warning[hidden]{display:none}

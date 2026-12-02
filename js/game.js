@@ -55,6 +55,8 @@ export const COST_GROWTH={cottage:1.7,builderhut:3,goldmine:2,elixir:2,storage:2
 export const HOME_COSTS={barracks:[600,6000],archerlodge:[650,6500],gianthall:[800,9000]};
 // Owner request: troops may be placed anywhere on the battlefield outside the camp fence (plus a small safety margin), and nowhere inside it.
 export const DEPLOY_PAD=0;
+// Length of one step of a player raid, in seconds.
+export const PVP_STEP=.05;
 // Profile icons the player can wear; each new village is dealt one at random.
 export const AVATAR_COUNT=10;
 const randomAvatar=()=>1+Math.floor(Math.random()*AVATAR_COUNT);
@@ -109,6 +111,7 @@ export const TUTORIAL = [
   {title:'Raise your first army',text:'Train eight Warriors, four Archers and one Giant. Each staffed role home trains its own soldiers. Training takes a long time, so press Skip all: it spends the one gem your guide gives you here to finish the whole queue.',action:'train',required:STARTER_ARMY,target:'army'},
   {title:'A working settlement',text:'Your builders construct, your workers produce and your cottage welcomes settlers every two minutes while beds remain. Town Hall upgrades expand the border and protected bank capacity together.',action:'next',target:'village'},
   {title:'Reclaim the Goblin Outpost',text:'Open To battle, then choose exactly which soldiers march. Anyone you leave behind stays home to defend. Scout, deploy your Giant first, and win the raid.',action:'battle',target:'attack'},
+  {title:'Your village goals',text:'Village goals are small challenges that pay you for playing. Open them to see what each one asks for and what it pays.',action:'goals',target:'goals'},
   {title:'Tutorial complete',text:'Keep your workplaces staffed, protect spare gold in the Bank and upgrade the Town Hall when you can afford a larger settlement.',action:'next',target:'village'}
 ];
 const OLD_TUTORIAL_KEYS=['next:','supplies:village','build:townhall','build:goldmine','collect:gold','build:elixir','collect:elixir','build:storage','build:barracks','build:cannon','build:archertower','build:wall','supplies:army','train:','next:','battle:','next:'];
@@ -121,6 +124,7 @@ const QUESTS=[
   {id:'builder',name:'Room to grow',description:'Finish 3 new buildings.',target:3,reward:300,resource:'elixir',stat:'built'},
   {id:'army',name:'Strength in numbers',description:'Train 10 troops.',target:10,reward:350,resource:'gold',stat:'trained'},
   {id:'victory',name:'First light',description:'Win your first raid.',target:1,reward:5,resource:'gems',stat:'wins'},
+  {id:'townhall',name:'A grander hall',description:'Upgrade your Town Hall.',target:1,reward:10,resource:'gems',stat:'hall'},
   {id:'upgrade',name:'A stronger foundation',description:'Complete 3 building upgrades.',target:3,reward:500,resource:'gold',stat:'upgraded'},
   {id:'conqueror',name:'Keeper of the valley',description:'Win 5 raids.',target:5,reward:15,resource:'gems',stat:'wins'}
 ];
@@ -141,7 +145,7 @@ export class Game {
     const growthElapsed=this.state.buildings.filter(b=>b.type==='cottage').reduce((best,b)=>Math.max(best,b.constructingUntil?Math.max(0,(Date.now()-Math.max(Date.now()-elapsed*1000,b.constructingUntil))/1000):elapsed),0);
     this.completeTimers();this.produce(elapsed);this.growPopulation(growthElapsed);this.reconcileTutorial();this.save();
   }
-  fresh(){return {epoch:WORLD_EPOCH,avatar:randomAvatar(),version:3,tutorialVersion:7,settlementVersion:3,camps:{},jobQueue:[],citizens:Array.from({length:10},(_,i)=>({id:`founder-${i}`,name:CITIZEN_NAMES[i],job:null})),bankGold:0,arrivalProgress:0,guide:null,name:'Ashwood Village',villageNamed:false,gold:0,elixir:0,gems:0,trophies:0,level:1,xp:0,buildings:[],army:{warrior:0,archer:0,giant:0},queue:[],tutorial:0,supplies:{village:false,army:false},quests:[],completed:{},raidVisits:{},stats:{collected:0,collectedGold:0,collectedElixir:0,built:0,trained:0,wins:0,upgraded:0},settings:{sound:true},savedAt:Date.now()};}
+  fresh(){return {epoch:WORLD_EPOCH,avatar:randomAvatar(),version:3,tutorialVersion:8,settlementVersion:3,camps:{},jobQueue:[],citizens:Array.from({length:10},(_,i)=>({id:`founder-${i}`,name:CITIZEN_NAMES[i],job:null})),bankGold:0,arrivalProgress:0,guide:null,name:'Ashwood Village',villageNamed:false,gold:0,elixir:0,gems:0,trophies:0,level:1,xp:0,buildings:[],army:{warrior:0,archer:0,giant:0},queue:[],tutorial:0,supplies:{village:false,army:false},quests:[],completed:{},raidVisits:{},stats:{collected:0,collectedGold:0,collectedElixir:0,built:0,trained:0,wins:0,upgraded:0},settings:{sound:true},savedAt:Date.now()};}
   load(){try{
     // The empty-settlement campaign is a separate save. Older villages stay intact in their own keys.
     // Isolate the settlement schema from still-open pre-update tabs. Import the
@@ -154,7 +158,7 @@ export class Game {
     if(!Number.isInteger(s.avatar)||s.avatar<1||s.avatar>AVATAR_COUNT)s.avatar=randomAvatar();
     s.raidVisits=s.raidVisits||{};s.supplies=s.supplies||{village:false,army:false};s.stats.collectedGold=s.stats.collectedGold||0;s.stats.collectedElixir=s.stats.collectedElixir||0;
     s.buildings.forEach(b=>{b.constructingUntil=b.constructingUntil||0;b.constructingStartedAt=b.constructingStartedAt||0;b.upgradingStartedAt=b.upgradingStartedAt||0;});
-    this.migrateSettlement(s);this.migrateMilitary(s);this.migrateWalls(s);this.migrateTutorialUpgrade(s);this.migrateCamps(s);this.cancelFixedHomeUpgrades(s);
+    this.migrateSettlement(s);this.migrateMilitary(s);this.migrateWalls(s);this.migrateTutorialUpgrade(s);this.migrateTutorialGoals(s);this.migrateCamps(s);this.cancelFixedHomeUpgrades(s);
     // Existing expansions are already settled; loading must never grant their arrival reward again.
     s.buildings.forEach(b=>{if(b.type==='townhall')b.populationLevel=Math.max(b.level||1,Number(b.populationLevel)||1);});
     return s;
@@ -173,7 +177,7 @@ export class Game {
   // Phase 2 migration: separate role homes. Existing troops, queue and resources are untouched.
   migrateMilitary(s){
     if(s.settlementVersion>=2)return;
-    const oldLength=TUTORIAL.length-4,t=Math.max(0,Number(s.tutorial)||0);
+    const oldLength=28,t=Math.max(0,Number(s.tutorial)||0);
     s.tutorial=t>=oldLength?TUTORIAL.length:t>=17?17:t;
     // Three role homes need two more attendants than the first slice; two more settlers join so nobody is stuck.
     while(s.citizens.length<10){const n=s.citizens.length;s.citizens.push({id:`founder-${n}`,name:CITIZEN_NAMES[n%CITIZEN_NAMES.length],job:null});}
@@ -183,6 +187,8 @@ export class Game {
   // Phase 2B: decorative stone walls become timber-or-better individual segments; health fields are optional (missing = full).
   migrateCamps(s){s.buildings.forEach(b=>{if(b.perimeter)b.perimeter.gate={side:'north',ratio:.5};});if(TUTORIAL[s.tutorial]?.action==='train'&&!s.skipUsed&&(s.gems||0)<SKIP_ALL_COST)s.gems=SKIP_ALL_COST;s.camps=s.camps&&typeof s.camps==='object'?s.camps:{};s.jobQueue=Array.isArray(s.jobQueue)?s.jobQueue:[];}
   migrateTutorialUpgrade(s){if((s.tutorialVersion||0)>=7)return;const i=TUTORIAL.findIndex(t=>t.action==='upgrade');if(i>=0&&s.tutorial>=i&&s.tutorial<TUTORIAL.length)s.tutorial++;s.tutorialVersion=7;}
+  // The goals lesson sits just before the last card: older saves at or past that point move on by one.
+  migrateTutorialGoals(s){if((s.tutorialVersion||0)>=8)return;const i=TUTORIAL.findIndex(t=>t.action==='goals');if(i>=0&&s.tutorial>=i&&s.tutorial<TUTORIAL.length)s.tutorial++;s.tutorialVersion=8;}
   migrateWalls(s){if(s.settlementVersion>=3)return;s.buildings.forEach(b=>{if(b.type==='wall')b.level=Math.max(1,Math.min(WALL_TIERS.length,b.level||1));});s.settlementVersion=3;s.tutorialVersion=6;}
   // ---- Structure health, repair, ruins, gates (Phase 2B) ----
   maxLevel(b){return FIXED_HOME_TYPES.has(b.type)?1:b.type==='wall'?WALL_TIERS.length:5;}
@@ -438,8 +444,10 @@ export class Game {
   wallUpgradeable(b){return!!b&&b.type==='wall'&&!b.perimeter&&!b.ruined&&!b.constructingUntil&&!b.queued&&!b.upgradingUntil&&!b.upgradeQueued&&b.level<WALL_TIERS.length;}
   // Batch upgrade: each listed segment goes up one tier. Total gold is charged up front; segments start as builders allow and the rest queue.
   upgradeWalls(ids){this.completeTimers();const list=[...new Set(ids)].map(id=>this.state.buildings.find(b=>b.id===id)).filter(b=>this.wallUpgradeable(b));if(!list.length)return this.result(false,'None of those wall segments can be upgraded right now.');const cost=list.reduce((n,b)=>n+this.upgradeCost(b),0);if(this.state.gold<cost)return this.result(false,`You need ${cost} gold for ${list.length} segment${list.length>1?'s':''}.`,{cost});this.state.gold-=cost;const now=Date.now();let started=0,queued=0;for(const b of list){if(!this.builderBusy()){b.upgradingStartedAt=now;b.upgradingUntil=now+WALL_TIERS[b.level].time*1000;started++;this.event('upgradeStart',{building:b});}else{b.upgradeQueued=true;(this.state.jobQueue||(this.state.jobQueue=[])).push({id:b.id,kind:'upgrade'});queued++;}}this.save();this.notify();return this.result(true,`${list.length} wall segment${list.length>1?'s':''} upgrading for ${cost} gold${queued?` (${started} started, ${queued} waiting for builders)`:''}.`,{cost,started,queued,count:list.length});}
-  getQuests(){return QUESTS.map(q=>({...q,progress:Math.min(q.target,this.state.stats[q.stat]||0),claimed:this.state.quests.includes(q.id)}));}
-  claimQuest(id){const q=QUESTS.find(q=>q.id===id);if(!q||this.state.quests.includes(id)||(this.state.stats[q.stat]||0)<q.target)return this.result(false,'Complete this quest first.');this.state.quests.push(id);this.gain(q.resource,q.reward);this.addXP(75);this.save();this.notify();return this.result(true,`Quest complete! +${q.reward} ${q.resource}.`);}
+  questProgress(q){return q.stat==='hall'?this.townHallLevel()-1:this.state.stats[q.stat]||0;}
+  getQuests(){return QUESTS.map(q=>({...q,progress:Math.min(q.target,this.questProgress(q)),claimed:this.state.quests.includes(q.id)}));}
+  tutorialGoals(){if(TUTORIAL[this.state.tutorial]?.action==='goals'){this.progress('goals');this.save();this.notify();}return this.result(true,'');}
+  claimQuest(id){const q=QUESTS.find(q=>q.id===id);if(!q||this.state.quests.includes(id)||this.questProgress(q)<q.target)return this.result(false,'Complete this quest first.');this.state.quests.push(id);this.gain(q.resource,q.reward);this.addXP(75);this.save();this.notify();return this.result(true,`Quest complete! +${q.reward} ${q.resource}.`);}
   // Campaign camp memory: a won camp is broken (cannot be raided until rebuilt) and its stores are drained, then regrow linearly.
   campState(index){const c=this.state.camps?.[index]||{},refill=c.drainedAt?Math.max(0,Math.min(1,(Date.now()-c.drainedAt)/(LOOT_REFILL_SECONDS*1000))):1;return{broken:!!c.broken,loot:refill,refillIn:refill>=1?0:Math.ceil(LOOT_REFILL_SECONDS*(1-refill))};}
   resetCamp(index){index=Number(index);if(!CAMPAIGN[index])return this.result(false,'Unknown camp.');if(this.battle?.status==='active')return this.result(false,'Finish the current battle first.');const c=this.state.camps?.[index];if(!c?.broken)return this.result(false,'This camp is already standing.');c.broken=false;this.save();this.event('campReset',{index});this.notify();return this.result(true,`${CAMPAIGN[index].name} has been rebuilt by its defenders. Its stores are still recovering.`);}
@@ -456,11 +464,15 @@ export class Game {
     this.battle={enemy,buildings,wall,defenders,civilians,defendersRemaining:defenders.length,patrolTime:0,phase:'scout',units:[],projectiles:[],effects:[],available:clone(plan.taking),departed:clone(plan.taking),lootFraction:camp.loot,homeStaying:clone(plan.staying),timeLeft:120,elapsed:0,destruction:0,stars:0,status:'active',result:null,deployed:0,hadDeployment:false};for(const guard of defenders){const p=this.nearestCombatGround(guard.x,guard.y,this.fighterRadius(guard));guard.x=guard.homeX=p.x;guard.y=guard.homeY=p.y;}
     for(const civ of civilians){const p=this.nearestCombatGround(civ.x,civ.y,this.fighterRadius(civ));civ.x=civ.homeX=p.x;civ.y=civ.homeY=p.y;}this.save();this.event('battleStart',{battle:this.battle});this.notify();return this.result(true,'Scout the outpost, then begin deployment when you are ready.');}
   beginDeployment(){const b=this.battle;if(!b||b.status!=='active'||b.phase!=='scout')return this.result(false,'Scout an active outpost first.');b.phase='deploy';this.event('battlePhase',{phase:'deploy'});this.notify();return this.result(true,'Choose your troops and deploy in the outer grass.');}
-  deploy(type,x,y){const b=this.battle,d=TROOPS[type];if(!b||b.status!=='active'||!d)return this.result(false,'No active battle.');if(b.phase==='scout')return this.result(false,'Begin deployment after scouting the enemy village.');if(!b.available[type])return this.result(false,`No ${d.name}s left to deploy.`);if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>1||y<0||y>1)return this.result(false,'Choose a deployment point inside the battlefield.');if(!this.deploymentValid(type,x,y))return this.result(false,'Deploy troops on clear outer grass, beyond the enemy base.');b.available[type]--;this.state.army[type]--;if(b.phase!=='combat'){b.phase='combat';b.alarmAt=b.elapsed;this.event('battlePhase',{phase:'combat'});this.event('alarm',{civilians:b.civilians.length});}b.units.push({id:uid(),type,faction:'friendly',x,y,vx:0,vy:0,hp:d.hp,maxHp:d.hp,cooldown:Math.random()*.3,target:null,dead:false});b.deployed++;b.hadDeployment=true;this.save();this.event('deploy',{type,x,y});this.notify();return this.result(true,`${d.name} deployed.`);}
-  tick(dt=.016){dt=Math.min(2,Math.max(0,dt));this.produce(dt);this.growPopulation(dt);this.completeTimers();if(this.battle?.status==='active')this.tickBattle(dt);this.saveElapsed+=dt;if(this.saveElapsed>5){this.saveElapsed=0;this.save();this.notify();}}
+  deploy(type,x,y){const b=this.battle,d=TROOPS[type];if(!b||b.status!=='active'||!d)return this.result(false,'No active battle.');if(b.phase==='scout')return this.result(false,'Begin deployment after scouting the enemy village.');if(!b.available[type])return this.result(false,`No ${d.name}s left to deploy.`);if(b.pvp){x=Math.round(x*1e4)/1e4;y=Math.round(y*1e4)/1e4;}if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>this.fieldSize()||y<0||y>this.fieldSize())return this.result(false,'Choose a deployment point inside the battlefield.');if(!this.deploymentValid(type,x,y))return this.result(false,'Deploy troops on clear outer grass, beyond the enemy base.');b.available[type]--;this.state.army[type]--;if(b.phase!=='combat'){b.phase='combat';b.alarmAt=b.elapsed;this.event('battlePhase',{phase:'combat'});this.event('alarm',{civilians:b.civilians.length});}b.units.push({id:b.pvp?`unit-${b.deployed}`:uid(),type,faction:'friendly',x,y,vx:0,vy:0,hp:d.hp,maxHp:d.hp,cooldown:(b.rng?b.rng():Math.random())*.3,target:null,dead:false});if(b.pvp){b.log.push(['d',type,x,y,b.step]);}b.deployed++;b.hadDeployment=true;this.save();this.event('deploy',{type,x,y});if(b.pvp)this.event('pvpAction',{log:b.log});this.notify();return this.result(true,`${d.name} deployed.`);}
+  // Player raids run in fixed steps so the server can replay them exactly.
+  tickPvp(dt){const b=this.battle;b.acc=(b.acc||0)+dt;while(b.acc>=PVP_STEP-1e-9){if(b.status!=='active'||b.phase!=='combat'||b.paused){b.acc=0;break;}b.acc-=PVP_STEP;this.stepPvp();}}
+  stepPvp(){const b=this.battle;this.tickBattle(PVP_STEP);b.step++;}
+  tick(dt=.016){dt=Math.min(2,Math.max(0,dt));this.produce(dt);this.growPopulation(dt);this.completeTimers();if(this.battle?.status==='active'){if(this.battle.pvp)this.tickPvp(dt);else this.tickBattle(dt);}this.saveElapsed+=dt;if(this.saveElapsed>5){this.saveElapsed=0;this.save();this.notify();}}
   tickBattle(dt){
     const b=this.battle;
     if(b.phase!=='combat'){
+      if(b.pvp)return;
       // Guards visibly patrol their own village while scouting, but never acquire targets or attack.
       b.patrolTime=(b.patrolTime||0)+dt;
       b.defenders.forEach((u,i)=>{if(u.dead)return;
@@ -507,9 +519,9 @@ export class Game {
     });
     this.keepGuardsInside(guards);
     this.tickWallDefenses(dt);
-    b.buildings.filter(v=>!v.dead&&BUILDINGS[v.type].damage).forEach(t=>{
+    b.buildings.filter(v=>!v.dead&&BUILDINGS[v.type].damage&&v.armed!==false).forEach(t=>{
       t.cooldown-=dt;const d=BUILDINGS[t.type],target=this.nearestFighter(t,b.units.filter(u=>!u.dead&&Math.hypot(u.x-t.x,u.y-t.y)<d.range));
-      if(target&&t.cooldown<=0){t.cooldown=1.2;this.combatStrike(t,target,Math.round(d.damage*b.enemy.power),t.type==='cannon'?'cannon':'arrow','enemy');}
+      if(target&&t.cooldown<=0){t.cooldown=1.2;this.combatStrike(t,target,Math.round(d.damage*(t.damageScale??b.enemy.power)),t.type==='cannon'?'cannon':'arrow','enemy');}
     });
     const destroyed=b.buildings.filter(v=>v.dead||v.broken).length,guardsCleared=b.defenders.every(v=>v.dead);
     b.destruction=Math.round(destroyed/b.buildings.length*100);b.defendersRemaining=b.defenders.filter(v=>!v.dead).length;
@@ -530,9 +542,11 @@ export class Game {
     wallCornerPositions(w).forEach((corner,index)=>{w.turretCooldowns[index]=Math.max(0,w.turretCooldowns[index]-dt);if(w.turretCooldowns[index]>1e-9)return;const target=this.nearestFighter(corner,attackers.filter(u=>!u.dead&&Math.hypot(u.x-corner.x,u.y-corner.y)<=WALL_TURRETS.range));if(!target)return;w.turretCooldowns[index]=WALL_TURRETS.cooldown;(w.cornerShots||(w.cornerShots=[]))[index]={at:b.elapsed,heading:Math.atan2(target.y-corner.y,target.x-corner.x)};this.combatStrike({id:`${w.id}-turret-${index}`,type:'archertower',displayName:'Archer Fence turret',faction:w.faction,cornerIndex:index,projectileHeight:1.243,...corner},target,WALL_TURRETS.damage,'arrow','enemy');});
   }
   // Exact numbers shown in the paused choice. Pre-objective destruction never stacks with the cash-out.
-  objectiveSpoils(){const b=this.battle,lf=b.lootFraction??1,e={...b.enemy,gold:b.enemy.gold*lf,elixir:b.enemy.elixir*lf},n=b.buildings.length,structures=b.buildings.filter(v=>v.dead||v.broken).length;return{leave:{gold:Math.round(e.gold*LOOT_SHARE),elixir:Math.round(e.elixir*LOOT_SHARE)},forfeit:{gold:Math.round(e.gold*LOOT_SHARE),elixir:Math.round(e.elixir*LOOT_SHARE)},perStructure:{gold:Math.round(e.gold*STRUCTURE_REWARD),elixir:Math.round(e.elixir*STRUCTURE_REWARD)},structuresSoFar:structures,structures:n};}
-  chooseObjective(choice){const b=this.battle;if(!b||b.status!=='active'||!b.objective||!b.paused)return this.result(false,'There is no decision to make.');if(b.objective.choice)return this.result(false,'You have already chosen.');if(choice==='leave'){b.objective.choice='leave';b.cashedOut=true;b.paused=false;this.event('objectiveChoice',{choice});this.finishBattle();return this.result(true,'You take the loot and leave.');}if(choice==='continue'&&this.campCleared())return this.result(false,'Nothing is left to destroy. Take the loot.');
-    if(choice==='continue'){b.objective.choice='continue';b.forfeited=true;b.paused=false;this.event('objectiveChoice',{choice});this.notify();return this.result(true,'The assault continues. The main payout is forfeit.');}return this.result(false,'Choose to leave with the loot or continue the assault.');}
+  objectiveSpoils(){const b=this.battle,lf=b.lootFraction??1,e={...b.enemy,gold:b.enemy.gold*lf,elixir:b.enemy.elixir*lf},n=b.buildings.length,structures=b.buildings.filter(v=>v.dead||v.broken).length;const mined=this.minedLoot();return{mined,leave:{gold:Math.round(e.gold*LOOT_SHARE)+mined.gold,elixir:Math.round(e.elixir*LOOT_SHARE)+mined.elixir},forfeit:{gold:Math.round(e.gold*LOOT_SHARE),elixir:Math.round(e.elixir*LOOT_SHARE)},perStructure:{gold:Math.round(e.gold*STRUCTURE_REWARD),elixir:Math.round(e.elixir*STRUCTURE_REWARD)},structuresSoFar:structures,structures:n};}
+  // Owner rule for player raids: whatever sat in a Gold Mine or Elixir Well is stolen when that building is destroyed.
+  minedLoot(){const out={gold:0,elixir:0};for(const v of this.battle?.buildings||[])if(v.dead&&v.stored>0)out[v.type==='goldmine'?'gold':'elixir']+=Math.floor(v.stored);return out;}
+  chooseObjective(choice){const b=this.battle;if(!b||b.status!=='active'||!b.objective||!b.paused)return this.result(false,'There is no decision to make.');if(b.objective.choice)return this.result(false,'You have already chosen.');if(choice==='leave'){if(b.pvp)b.log.push(['c','leave',b.step]);b.objective.choice='leave';b.cashedOut=true;b.paused=false;this.event('objectiveChoice',{choice});this.finishBattle();return this.result(true,'You take the loot and leave.');}if(choice==='continue'&&this.campCleared())return this.result(false,'Nothing is left to destroy. Take the loot.');
+    if(choice==='continue'){if(b.pvp){b.log.push(['c','continue',b.step]);this.event('pvpAction',{log:b.log});}b.objective.choice='continue';b.forfeited=true;b.paused=false;this.event('objectiveChoice',{choice});this.notify();return this.result(true,'The assault continues. The main payout is forfeit.');}return this.result(false,'Choose to leave with the loot or continue the assault.');}
   // Exposed villagers run for the Town Hall after a staggered delay; those who reach it are safe for the rest of the raid.
   tickCivilians(dt){const b=this.battle,hall=b.buildings.find(v=>v.type==='townhall');if(!b.civilians||!hall)return;
     b.civilians.forEach((c,i)=>{if(c.dead||c.state==='sheltered')return;
@@ -545,7 +559,7 @@ export class Game {
   campCleared(){const b=this.battle;return!!b&&b.buildings.every(v=>v.dead||v.broken)&&b.defenders.every(v=>v.dead);}
   nearestFighter(source,candidates){return candidates.reduce((best,v)=>!best||Math.hypot(v.x-source.x,v.y-source.y)<Math.hypot(best.x-source.x,best.y-source.y)?v:best,null);}
   fighterRadius(u){return u.type==='giant'?.012:.008;}
-  deploymentValid(type,x,y){if(!TROOPS[type]||!Number.isFinite(x)||!Number.isFinite(y))return false;const r=this.fighterRadius({type});if(x<.025+r||x>.975-r||y<.025+r||y>.975-r)return false;const w=this.battle?.wall;if(w){const p=DEPLOY_PAD+r;if(x>w.rect.x0-p&&x<w.rect.x1+p&&y>w.rect.y0-p&&y<w.rect.y1+p)return false;return this.combatGroundFree(x,y,r);}return(x<=.2||x>=.8||y<=.18||y>=.8)&&this.combatGroundFree(x,y,r);}
+  deploymentValid(type,x,y){if(!TROOPS[type]||!Number.isFinite(x)||!Number.isFinite(y))return false;const r=this.fighterRadius({type});const F=this.fieldSize();if(x<.025+r||x>F-.025-r||y<.025+r||y>F-.025-r)return false;const w=this.battle?.wall||this.battle?.zone;if(w){const p=DEPLOY_PAD+r;if(x>w.rect.x0-p&&x<w.rect.x1+p&&y>w.rect.y0-p&&y<w.rect.y1+p)return false;return this.combatGroundFree(x,y,r);}return(x<=.2||x>=.8||y<=.18||y>=.8)&&this.combatGroundFree(x,y,r);}
   // Camp wall: a thin band along a rectangle. It blocks friendly (attacking) units only; guards and villagers retain their permitted own-camp movement. The gate stays closed to attackers.
   wallBlocks(x,y,r=0){const w=this.battle?.wall;if(!w||w.dead||!this.wallBlocking)return false;const{x0,y0,x1,y1}=w.rect,t=w.thick+r;return x>x0-t&&x<x1+t&&y>y0-t&&y<y1+t&&!(x>x0+t&&x<x1-t&&y>y0+t&&y<y1-t);}
   wallSolidRects(){const w=this.battle?.wall;if(!w||w.dead)return[];const{x0,y0,x1,y1}=w.rect,t=w.thick;return[{x0:x0-t,y0:y0-t,x1:x1+t,y1:y0+t},{x0:x0-t,y0:y1-t,x1:x1+t,y1:y1+t},{x0:x0-t,y0:y0+t,x1:x0+t,y1:y1-t},{x0:x1-t,y0:y0+t,x1:x1+t,y1:y1-t}];}
@@ -566,25 +580,26 @@ export class Game {
   combatRect(building,padding=0){const half=(BUILDINGS[building.type]?.size||2)/32+padding;return{x0:building.x-half,x1:building.x+half,y0:building.y-half,y1:building.y+half};}
   combatDistance(source,target){if(!this.battle.buildings.includes(target))return Math.hypot(target.x-source.x,target.y-source.y);const r=this.combatRect(target);return Math.hypot(Math.max(r.x0-source.x,0,source.x-r.x1),Math.max(r.y0-source.y,0,source.y-r.y1));}
   combatAttackClear(source,target,ignoreWall=false){if(target.wallRef)return true;let x=target.x,y=target.y;if(this.battle.buildings.includes(target)){const r=this.combatRect(target);x=Math.max(r.x0,Math.min(r.x1,source.x));y=Math.max(r.y0,Math.min(r.y1,source.y));}if(!ignoreWall&&this.wallSegmentBlocked(source,{x,y},0,true))return false;const length=Math.hypot(x-source.x,y-source.y),steps=Math.max(1,Math.ceil(length/.004));for(let i=1;i<steps;i++){const px=source.x+(x-source.x)*i/steps,py=source.y+(y-source.y)*i/steps;if(this.battle.buildings.some(t=>{if(t===target||t.dead)return false;const r=this.combatRect(t);return px>r.x0&&px<r.x1&&py>r.y0&&py<r.y1;}))return false;}return true;}
-  combatGroundFree(x,y,radius=.008){return x>=.025+radius&&y>=.025+radius&&x<=.975-radius&&y<=.975-radius&&!this.battle.buildings.some(t=>{if(t.dead)return false;const r=this.combatRect(t,radius);return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1;})&&!this.wallBlocks(x,y,radius);}
+  fieldSize(){return this.battle?.field||1;}
+  combatGroundFree(x,y,radius=.008){const F=this.fieldSize();return x>=.025+radius&&y>=.025+radius&&x<=F-.025-radius&&y<=F-.025-radius&&!this.battle.buildings.some(t=>{if(t.dead)return false;const r=this.combatRect(t,radius);return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1;})&&!this.wallBlocks(x,y,radius);}
   combatSegmentFree(a,z,radius){if(this.wallSegmentBlocked(a,z,radius))return false;const n=Math.max(1,Math.ceil(Math.hypot(z.x-a.x,z.y-a.y)/.004));for(let i=1;i<=n;i++)if(!this.combatGroundFree(a.x+(z.x-a.x)*i/n,a.y+(z.y-a.y)*i/n,radius))return false;return true;}
-  nearestCombatGround(x,y,radius=.008,outsideOnly=false){if(this.combatGroundFree(x,y,radius)&&(!outsideOnly||!this.insideWall({x,y})))return{x,y};let best=null,score=Infinity;for(let gy=2;gy<63;gy++)for(let gx=2;gx<63;gx++){const px=gx/64,py=gy/64,d=(px-x)**2+(py-y)**2;if(d<score&&this.combatGroundFree(px,py,radius)&&(!outsideOnly||!this.insideWall({x:px,y:py}))){best={x:px,y:py};score=d;}}return best||{x:.08,y:.08};}
+  nearestCombatGround(x,y,radius=.008,outsideOnly=false){if(this.combatGroundFree(x,y,radius)&&(!outsideOnly||!this.insideWall({x,y})))return{x,y};let best=null,score=Infinity;const edge=Math.ceil(64*this.fieldSize())-1;for(let gy=2;gy<edge;gy++)for(let gx=2;gx<edge;gx++){const px=gx/64,py=gy/64,d=(px-x)**2+(py-y)**2;if(d<score&&this.combatGroundFree(px,py,radius)&&(!outsideOnly||!this.insideWall({x:px,y:py}))){best={x:px,y:py};score=d;}}return best||{x:.08,y:.08};}
   fighterWaypoint(u,goal,reach,target){
     const radius=this.fighterRadius(u),b=this.battle,signature=b.buildings.filter(t=>!t.dead).map(t=>t.id).join('|')+(b.wall&&!b.wall.dead&&this.wallBlocking?'|W':''),route=u.route;
     const goalDistance=p=>target?this.combatDistance(p,target):Math.hypot(goal.x-p.x,goal.y-p.y);
     if(route&&route.signature===signature&&route.target===(target?.id||'patrol')&&Math.hypot(route.gx-goal.x,route.gy-goal.y)<.024){while(route.points.length&&Math.hypot(route.points[0].x-u.x,route.points[0].y-u.y)<.007)route.points.shift();if(route.points.length&&this.combatSegmentFree(u,route.points[0],radius))return route.points[0];}
     // A direct ray is safe only if its entire swept body clears the lots.
     if(this.combatGroundFree(goal.x,goal.y,radius)&&this.combatSegmentFree(u,goal,radius)){u.route=null;return goal;}
-    const n=64,startGround=this.nearestCombatGround(u.x,u.y,radius),sx=Math.round(startGround.x*n),sy=Math.round(startGround.y*n),start=sy*n+sx;
+    const n=64,wide=Math.ceil(n*this.fieldSize()),startGround=this.nearestCombatGround(u.x,u.y,radius),sx=Math.round(startGround.x*n),sy=Math.round(startGround.y*n),start=sy*wide+sx;
     b.navGrids??=new Map();const gridKey=signature+':'+radius;let grid=b.navGrids.get(gridKey);
-    if(!grid){grid=new Uint8Array(n*n);for(let y=2;y<=62;y++)for(let x=2;x<=62;x++)if(this.combatGroundFree(x/n,y/n,radius))grid[y*n+x]=1;b.navGrids.set(gridKey,grid);}
-    const open=[],cost=new Map([[start,0]]),came=new Map(),closed=new Set();let found=null,limit=4096;
+    if(!grid){grid=new Uint8Array(wide*wide);for(let y=2;y<=wide-2;y++)for(let x=2;x<=wide-2;x++)if(this.combatGroundFree(x/n,y/n,radius))grid[y*wide+x]=1;b.navGrids.set(gridKey,grid);}
+    const open=[],cost=new Map([[start,0]]),came=new Map(),closed=new Set();let found=null,limit=Math.round(4096*this.fieldSize()**2);
     const push=(key,priority)=>{let i=open.length;open.push({key,priority});while(i>0){const parent=(i-1)>>1;if(open[parent].priority<=priority)break;open[i]=open[parent];i=parent;}open[i]={key,priority};};
     const pop=()=>{const first=open[0],last=open.pop();if(open.length){let i=0;while(i*2+1<open.length){let child=i*2+1;if(child+1<open.length&&open[child+1].priority<open[child].priority)child++;if(open[child].priority>=last.priority)break;open[i]=open[child];i=child;}open[i]=last;}return first.key;};push(start,0);
-    const point=k=>({x:(k%n)/n,y:Math.floor(k/n)/n});
-    const valid=(x,y)=>x>=2&&y>=2&&x<=62&&y<=62&&grid[y*n+x]===1;
-    while(open.length&&limit--){const k=pop();if(closed.has(k))continue;closed.add(k);const p=point(k);if(goalDistance(p)<=Math.max(reach-.002,.008)&&(!target||u.type==='archer'||u.type==='slinger'||this.combatAttackClear(p,target))){found=k;break;}const x=k%n,y=Math.floor(k/n);
-      for(const [dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const xx=x+dx,yy=y+dy,next=yy*n+xx;if(!valid(xx,yy)||closed.has(next)||dx&&dy&&(!valid(x+dx,y)||!valid(x,y+dy)))continue;const value=cost.get(k)+(dx&&dy?Math.SQRT2:1);if(value<(cost.get(next)??Infinity)){cost.set(next,value);came.set(next,k);push(next,value+Math.max(0,goalDistance(point(next))-reach)*n);}}
+    const point=k=>({x:(k%wide)/n,y:Math.floor(k/wide)/n});
+    const valid=(x,y)=>x>=2&&y>=2&&x<=wide-2&&y<=wide-2&&grid[y*wide+x]===1;
+    while(open.length&&limit--){const k=pop();if(closed.has(k))continue;closed.add(k);const p=point(k);if(goalDistance(p)<=Math.max(reach-.002,.008)&&(!target||u.type==='archer'||u.type==='slinger'||this.combatAttackClear(p,target))){found=k;break;}const x=k%wide,y=Math.floor(k/wide);
+      for(const [dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const xx=x+dx,yy=y+dy,next=yy*wide+xx;if(!valid(xx,yy)||closed.has(next)||dx&&dy&&(!valid(x+dx,y)||!valid(x,y+dy)))continue;const value=cost.get(k)+(dx&&dy?Math.SQRT2:1);if(value<(cost.get(next)??Infinity)){cost.set(next,value);came.set(next,k);push(next,value+Math.max(0,goalDistance(point(next))-reach)*n);}}
     }
     if(found===null){u.route=null;return null;}const points=[];let current=found;while(current!==start){points.unshift(point(current));current=came.get(current);if(current===undefined)break;}
     // Skip grid vertices only when the straight shortcut clears the complete body.
@@ -632,12 +647,24 @@ export class Game {
   finishBattle(){const b=this.battle;if(!b||b.status!=='active')return;
     // Local default if the choice is abandoned: take the loot and leave (never silently continue). A server must define a finite timeout.
     if(b.objective&&!b.objective.choice){b.objective.choice='leave';b.cashedOut=true;b.paused=false;}
+    if(b.pvp)return this.finishPvp();
     const win=!!b.objective,spoils=win?this.objectiveSpoils():null,structures=b.buildings.filter(v=>v.dead||v.broken).length,lf=b.lootFraction??1,per=Math.round(b.enemy.gold*lf*STRUCTURE_REWARD),perE=Math.round(b.enemy.elixir*lf*STRUCTURE_REWARD);
     const gold=b.cashedOut?spoils.leave.gold:structures*per,elixir=b.cashedOut?spoils.leave.elixir:structures*perE,trophies=win?Math.round(b.enemy.trophies*b.stars/3):0;
     if(!win&&TUTORIAL[this.state.tutorial]?.action==='battle')this.state.tutorialLost=true;else if(win)this.state.tutorialLost=false;
     this.gain('gold',gold);this.gain('elixir',elixir);this.state.trophies+=trophies;if(win){(this.state.camps||(this.state.camps={}))[b.enemy.id]={broken:true,drainedAt:Date.now()};this.state.stats.wins++;this.state.completed[b.enemy.id]=Math.max(this.state.completed[b.enemy.id]||0,b.stars);this.addXP(100+b.stars*30);}
     b.status='finished';b.phase='result';b.paused=false;b.result={win,gold,elixir,trophies,stars:b.stars,destruction:b.destruction,objective:win,choice:b.objective?.choice||null,cashedOut:!!b.cashedOut,forfeited:!!b.forfeited,structures,survivors:b.units.filter(u=>!u.dead).length,civilians:this.civilianStats(),lootFraction:b.lootFraction??1,wallBroken:!!b.wall?.dead};if(win)this.progress('battle');this.save();this.event('battleEnd',{result:b.result});this.notify();}
-  endBattle(){if(this.battle?.paused)return this.result(false,'Choose your loot first.');this.finishBattle();return this.result(true,'Battle ended.');}
+  finishPvp(){const b=this.battle,win=!!b.objective,mined=this.minedLoot(),structures=b.buildings.filter(v=>v.dead||v.broken).length;
+    const share=resource=>b.cashedOut?Math.round(b.enemy[resource]*LOOT_SHARE):structures*Math.round(b.enemy[resource]*STRUCTURE_REWARD),wallet={gold:Math.min(b.enemy.gold,share('gold')),elixir:Math.min(b.enemy.elixir,share('elixir'))};
+    const count=(list,key)=>list.reduce((n,u)=>{n[u[key]]=(n[u[key]]||0)+1;return n;},{warrior:0,archer:0,giant:0});
+    b.status='finished';b.phase='result';b.paused=false;
+    b.result={pvp:true,win,gold:wallet.gold+mined.gold,elixir:wallet.elixir+mined.elixir,wallet,mined,trophies:win?Math.round(b.enemy.trophies*b.stars/3):0,stars:b.stars,destruction:b.destruction,choice:b.objective?.choice||null,cashedOut:!!b.cashedOut,forfeited:!!b.forfeited,deployed:b.deployed,
+      survivors:count(b.units.filter(u=>!u.dead),'type'),lost:count(b.units.filter(u=>u.dead),'type'),used:count(b.units,'type'),
+      destroyed:b.buildings.filter(v=>v.dead).map(v=>v.refId),hall:b.buildings.filter(v=>v.type==='townhall'&&v.broken).map(v=>v.refId),
+      damaged:b.buildings.filter(v=>!v.dead&&v.hp<v.startHp).map(v=>({id:v.refId,lost:v.startHp-v.hp})),
+      wall:b.wall?{id:b.wall.refId,fraction:b.wall.dead?1:Math.max(0,(b.wall.startHp-b.wall.hp)/b.wall.maxHp)}:null,
+      defenders:count(b.defenders.filter(u=>u.dead),'troop'),citizens:(b.civilians||[]).filter(c=>c.dead).map(c=>c.refId),civilians:this.civilianStats(),objective:win};
+    this.event('battleEnd',{result:b.result});this.notify();}
+  endBattle(){if(this.battle?.paused)return this.result(false,'Choose your loot first.');if(this.battle?.pvp&&this.battle.status==='active')this.battle.log.push(['e',this.battle.step]);this.finishBattle();return this.result(true,'Battle ended.');}
   closeBattle(){if(this.battle?.status==='active')this.finishBattle();this.battle=null;this.notify();}
   toggleSound(){this.state.settings.sound=!this.state.settings.sound;this.save();this.notify();return this.state.settings.sound;}
   reset(){this.battle=null;this.state=this.fresh();this.save();this.notify();}

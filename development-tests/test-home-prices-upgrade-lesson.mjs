@@ -18,7 +18,7 @@ const second=(()=>{g.state.gold=1e5;g.completeTimers();return null;})();
 const up=TUTORIAL.findIndex(t=>t.action==='upgrade'),sup=TUTORIAL.findIndex(t=>t.action==='supplies'&&t.supplies==='army'),tr=TUTORIAL.findIndex(t=>t.action==='train');
 assert(up>0&&TUTORIAL[up].type==='goldmine'&&sup===up+1&&tr===sup+1);
 // Old saves: those already at or past the supplies lesson shift by one so they never repeat or skip a lesson.
-saves.clear();const old=new Game().fresh();Object.assign(old,{guide:'rowan',villageNamed:true,tutorialVersion:6,settlementVersion:3,tutorial:up});saves.set(SAVE_KEY,JSON.stringify(old));g=new Game();assert.equal(g.state.tutorial,up+1);assert.equal(g.state.tutorialVersion,7);
+saves.clear();const old=new Game().fresh();Object.assign(old,{guide:'rowan',villageNamed:true,tutorialVersion:6,settlementVersion:3,tutorial:up});saves.set(SAVE_KEY,JSON.stringify(old));g=new Game();assert.equal(g.state.tutorial,up+1);assert.equal(g.state.tutorialVersion,8);
 // Town Hall upgrades must not advance the gold mine lesson.
 g=mk();g.state.tutorial=up;g.state.buildings.push({id:'t-th',type:'townhall',x:7,y:6,level:1,stored:0,constructingUntil:0,upgradingUntil:Date.now()-1});g.completeTimers();assert.equal(g.state.tutorial,up,'Town Hall upgrade advanced the Gold Mine lesson');
 // The lesson completes only when the mine itself reaches level 2.

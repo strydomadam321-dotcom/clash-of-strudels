@@ -24,6 +24,7 @@ try{
   for(let safety=0;game.state.tutorial<battleLesson&&safety<80;safety++){
     const lesson=game.state.tutorial,step=TUTORIAL[lesson];
     if(step.action==='next')game.tutorialNext();
+    else if(step.action==='goals')game.tutorialGoals();
     else if(step.action==='supplies'){
       assert(game.claimSupplies(step.supplies).ok);assert.equal(game.claimSupplies(step.supplies).ok,false,'Caravan can only be claimed once');
     }else if(step.action==='build'&&step.type==='wall'){
@@ -117,7 +118,7 @@ try{
   assert.equal(game.state.gold,Math.min(game.capacity(),walletBefore.gold+spoils.leave.gold),'Cash-out must pay exactly 75 percent of the loot');assert.equal(game.state.bankGold,raidBank,'Bank savings must never change in a raid');
   assert(game.battle.result.stars>=1);assert.equal(game.battle.phase,'result');assert.equal(game.state.tutorial,battleLesson+1);
   const results=[{mission:CAMPAIGN[0].name,stars:game.battle.result.stars,survivors:game.battle.units.filter(u=>!u.dead).length}];
-  game.closeBattle();game.tutorialNext();assert.equal(game.state.tutorial,TUTORIAL.length);
+  game.closeBattle();game.tutorialGoals();game.tutorialNext();assert.equal(game.state.tutorial,TUTORIAL.length);
 
   // A loss cannot finish the expedition lesson; a retry can use unspent reserves.
   game.state.tutorial=battleLesson;game.state.army.warrior=1;game.resetCamp(0);assert(game.startBattle(0).ok);game.endBattle();

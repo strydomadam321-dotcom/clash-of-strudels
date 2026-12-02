@@ -68,14 +68,14 @@ export class World {
 
   center(){this.pan={x:0,y:0};this.targetZoom=this.zoom=1;}
 
-  enterBattle(){this.destruction?.reset();this.halfDamage?.reset();this.wallArt?.reset();this.personPaint?.clear();this.combatSprites.motion.clear();this.pan={x:0,y:0};this.zoom=.75;this.targetZoom=1;this.sceneTransition='enter';this.sceneProgress=0;this.sceneStartedAt=this.time;this.hover=null;this.previousHP.clear();this.unitMotion.clear();this.targetFlashes=[];}
+  enterBattle(){this.destruction?.reset();this.halfDamage?.reset();this.wallArt?.reset();this.personPaint?.clear();this.combatSprites.motion.clear();this.pan={x:0,y:0};this.zoom=.75;this.targetZoom=this.game.battle?.field>1?Math.max(.6,1/this.game.battle.field):1;this.sceneTransition='enter';this.sceneProgress=0;this.sceneStartedAt=this.time;this.hover=null;this.previousHP.clear();this.unitMotion.clear();this.targetFlashes=[];}
 
   returnVillage(){this.personPaint?.clear();this.destruction?.reset();this.halfDamage?.reset();this.wallArt?.reset();this.pan={x:0,y:0};this.zoom=.85;this.targetZoom=1;this.sceneTransition='return';this.sceneProgress=0;this.sceneStartedAt=this.time;this.hover=null;this.targetFlashes=[];}
 
   zoomBy(delta){this.targetZoom=clamp(this.targetZoom+delta,.60,1.8);}
 
   villageSize(){return this.game.villageSize?.()||16;}
-  sceneSize(){return this.game.battle?.status==='active'?16:this.villageSize();}
+  sceneSize(){const b=this.game.battle;return b?.status==='active'?16*(b.field||1):this.villageSize();}
 
   point(x,y){const tw=this.base*this.zoom;return{x:this.w*.5+(x-y)*tw+this.pan.x,y:this.h*.43+(x+y-this.sceneSize())*tw*.5+this.pan.y};}
 
@@ -538,7 +538,7 @@ export class World {
   enemyPennant(x,y,h,seed){const c=this.ctx,s=this.zoom;this.line(x,y,x,y-h,'#6c5440',2*s);const wave=Math.sin(this.time*3+String(seed).length)*2*s;this.poly([{x,y:y-h},{x:x+16*s,y:y-h+3*s+wave},{x:x+12*s,y:y-h+10*s+wave},{x:x+16*s,y:y-h+17*s},{x,y:y-h+14*s}],'#a65243','#d9a276',.7*s);this.line(x+5*s,y-h+5*s,x+10*s,y-h+10*s,'#edc69c',1.2*s);this.line(x+10*s,y-h+5*s,x+5*s,y-h+10*s,'#edc69c',1.2*s);}
 
   // Clear placement map while troops are still in reserve: blue everywhere outside the fence (place here), red inside it (not allowed), with a bright dashed edge between them.
-  drawDeployZones(b){const w=b.wall;if(!w||b.phase==='result'||!Object.values(b.available||{}).some(n=>n>0))return;const c=this.ctx,s=this.zoom,pad=0,X0=w.rect.x0*16-pad,X1=w.rect.x1*16+pad,Y0=w.rect.y0*16-pad,Y1=w.rect.y1*16+pad,lo=.025*16,hi=.975*16;
+  drawDeployZones(b){const w=b.wall||b.zone;if(!w||b.phase==='result'||!Object.values(b.available||{}).some(n=>n>0))return;const c=this.ctx,s=this.zoom,pad=0,X0=w.rect.x0*16-pad,X1=w.rect.x1*16+pad,Y0=w.rect.y0*16-pad,Y1=w.rect.y1*16+pad,lo=.025*16,hi=((b.field||1)-1)*16+.975*16;
     const path=(x0,y0,x1,y1)=>{const P=[this.point(x0,y0),this.point(x1,y0),this.point(x1,y1),this.point(x0,y1)];c.moveTo(P[0].x,P[0].y);for(let i=1;i<4;i++)c.lineTo(P[i].x,P[i].y);c.closePath();};
     c.save();const pulse=.5+.5*Math.sin(this.time*2.4);
     c.beginPath();path(lo,lo,hi,hi);path(X0,Y0,X1,Y1);c.fillStyle=`rgba(40,140,255,${.34+.08*pulse})`;c.fill('evenodd');
@@ -550,9 +550,9 @@ export class World {
 
     // The goblin fort is a visibly separate, worn enemy camp surrounded by blue muster lanes.
 
-    rectangle(2.7,2.4,10.6,10.9,'rgba(119,96,66,.33)');rectangle(3.2,2.88,9.6,9.92,'rgba(138,104,69,.24)');
+    if(b.zone){const z=b.zone.rect;rectangle(z.x0*16,z.y0*16,(z.x1-z.x0)*16,(z.y1-z.y0)*16,'rgba(119,96,66,.30)');}else{rectangle(2.7,2.4,10.6,10.9,'rgba(119,96,66,.33)');rectangle(3.2,2.88,9.6,9.92,'rgba(138,104,69,.24)');}
 
-    for(let i=0;i<65;i++){const x=3.1+hash(i,212)*9.8,y=2.8+hash(i,213)*10,p=this.point(x,y);this.ellipse(p.x,p.y,(4+hash(i,214)*17)*s,(2+hash(i,215)*7)*s,i%3?'rgba(103,81,54,.09)':'rgba(207,174,117,.12)');}
+    for(let i=0;i<(b.zone?0:65);i++){const x=3.1+hash(i,212)*9.8,y=2.8+hash(i,213)*10,p=this.point(x,y);this.ellipse(p.x,p.y,(4+hash(i,214)*17)*s,(2+hash(i,215)*7)*s,i%3?'rgba(103,81,54,.09)':'rgba(207,174,117,.12)');}
 
     
 
@@ -560,7 +560,7 @@ export class World {
 
     
 
-    const wr=b.wall?.rect,pen=.5,corners=wr?[[wr.x0*16+pen,wr.y0*16+pen],[wr.x1*16-pen,wr.y0*16+pen],[wr.x0*16+pen,wr.y1*16-pen],[wr.x1*16-pen,wr.y1*16-pen]]:[[3.1,3],[12.9,3],[3.1,12.7],[12.9,12.7]];for(const [x,y] of corners){const p=this.point(x,y);this.enemyPennant(p.x,p.y,42*s,`${x}${y}`);}
+    const wr=(b.wall||b.zone)?.rect,pen=.5,corners=wr?[[wr.x0*16+pen,wr.y0*16+pen],[wr.x1*16-pen,wr.y0*16+pen],[wr.x0*16+pen,wr.y1*16-pen],[wr.x1*16-pen,wr.y1*16-pen]]:[[3.1,3],[12.9,3],[3.1,12.7],[12.9,12.7]];for(const [x,y] of corners){const p=this.point(x,y);this.enemyPennant(p.x,p.y,42*s,`${x}${y}`);}
 
   }
 

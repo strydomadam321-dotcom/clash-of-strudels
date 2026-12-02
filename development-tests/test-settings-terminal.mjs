@@ -10,7 +10,7 @@ function gemFill(value){game.state.gems=value;vm.runInContext('renderResources()
 assert.equal(gemFill(0),0);assert(gemFill(1)>0);assert(gemFill(25)>gemFill(1));assert.equal(gemFill(10000),100);assert.equal(gemFill(-1),0);
 vm.runInContext(section('function modal(title,subtitle,body,footer=', '\nfunction closeModal('),ctx);
 // Load actual close and settings/terminal renderers, then their real dispatchers.
-vm.runInContext(section('function closeModal(){','\nfunction '),ctx);vm.runInContext("function closeRoot(){html('#modal-root','');}",ctx);
+vm.runInContext(section('function closeModal(','\nfunction '),ctx);vm.runInContext("function closeRoot(){html('#modal-root','');}",ctx);
 vm.runInContext(section('function settings(){','\nfunction help(){'),ctx);
 vm.runInContext(section("document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;", "\n$('#modal-root').addEventListener"),ctx);
 const click=id=>listeners.get('click')({target:{closest:()=>({id,dataset:{}})}});

@@ -672,3 +672,16 @@ polish.css: game text cannot be selected and images cannot be dragged out; input
 ## 2 December 2026 - pop-up sign-in
 
 Google and Neon AI sign-in open a 500x680 pop-up (/auth/<provider>/start?popup=1, cos_popup cookie, ends on auth-done.html which tells the game over BroadcastChannel 'cos-signin'); the game page stays put. If the browser blocks pop-ups it falls back to a full-page redirect. auth-done.html is on the production allowlist. Google stays disabled until GOOGLE_CLIENT_ID/SECRET are set on Render.
+
+
+## 2 December 2026 - player raids (multiplayer) and village goals
+
+Owner decisions: sudo commands stay public; mine/well contents are stolen when that building is destroyed; match similar Town Hall level; 30 second warning with a pop-up for an online defender, offline villages are defended by staffed cannons, archer towers and the army at home; tutorial shows the village goals; Upgrade Town Hall goal pays 10 gems.
+
+Where: js/pvp.js (shared engine, PVP numbers, replay, settlement), js/pvp-ui.js (screens), server/raids.cjs (/api/pvp/status|find|start|begin|actions|finish|cancel|seen), cos_raids table, development-tests/test-pvp.mjs and test-pvp-server.mjs.
+
+How it works: unlock = account + five campaign wins + starter buildings. The defender is copied after the 30 s warning. Raids run in fixed 50 ms steps with a seeded generator; the server replays the recorded inputs and only its result changes villages (state.raidSeq rejects older saves; saves are refused while the saver's own attack runs). 6 h shield, 24 h same-attacker wait, one live raid per defender and per attacker; abandoned raids resolve after 8 minutes (absent attacker takes the loot, never continues).
+
+Claude's own choices, change freely: Town Hall within 1 level; defenders must have reached the end of the tutorial; battle clock 180 s; player walls fight with 25 percent of their health; a broken Town Hall starts a raid with at least 400 HP; surviving attackers return home; a cancelled warning blocks that pair for 10 minutes; attacker gains up to 20 trophies, defender loses none.
+
+Known: not tested on the live Postgres database with two real accounts; browser and server could differ slightly on non-Chromium browsers (the server's result wins).

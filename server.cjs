@@ -36,6 +36,7 @@ const server = http.createServer(async (req,res)=>{
 const boot = async () => {
   await app.store.init();
   setInterval(() => app.store.cleanup().catch(() => {}), 600000).unref();
+  setInterval(() => app.api.sweepRaids().catch(e => console.error('raid sweep', e.message)), 30000).unref();
   server.listen(port, process.env.HOST || (production ? '0.0.0.0' : '127.0.0.1'), function () { console.log('Clash of Strudels is running at http://localhost:' + this.address().port + ' (' + app.store.kind + ' storage; sign-in: ' + (Object.keys(app.providers).join(', ') || 'none configured') + ')'); });
 };
 boot().catch(e => { console.error('Startup failed:', e.message); process.exit(1); });
