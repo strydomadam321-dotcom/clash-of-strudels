@@ -61,7 +61,7 @@ export function buildRaid(defender,seed){
     return{id:`defender-${i}`,type:troop==='archer'?'slinger':'goblin',troop,appearance:troop,displayName:`${d.name} defender`,roleName:d.name,variant:i%3,faction:'enemy',x,y,homeX:x,homeY:y,hp:d.hp,maxHp:d.hp,damage:d.damage,speed:d.speed,range:d.range,vx:0,vy:0,heading:0,moving:false,walkCycle:i,cooldown:.6+(i%7)*.12,target:null,dead:false};});
   const civilians=(defender.citizens||[]).slice(0,8).map((c,i)=>{const angle=i*1.7+.4,x=centre.x+Math.cos(angle)*.2,y=centre.y+Math.sin(angle)*.2;
     return{id:`civilian-${i}`,refId:c.id,type:'civilian',faction:'enemy',x,y,homeX:x,homeY:y,hp:CIVILIAN_HP,maxHp:CIVILIAN_HP,vx:0,vy:0,heading:0,moving:false,travel:0,spriteVariant:i%6,face:1,facing:'front',state:'working',delay:.8+(i*37%10)/10*6.4,dead:false};});
-  const loot=lootPreview(defender),name=defender.name||'Rival village';
+  const loot=lootPreview(defender),name=String(defender.name||'').replace(/[^\p{L}\p{M}\p{N} '\u2019-]/gu,'').slice(0,24)||'Rival village';
   return{pvp:true,field:(size+2*M)/unit,zone,wall,buildings,defenders,civilians,defendersRemaining:defenders.length,
     enemy:{id:'pvp',name,faction:name,factionTitle:name,region:'Rival village',gold:loot.gold,elixir:loot.elixir,trophies:PVP.trophies,power:1},
     rng:seededRandom(seed),step:0,acc:0,log:[],patrolTime:0,phase:'scout',units:[],projectiles:[],effects:[],lootFraction:1,timeLeft:PVP.seconds,elapsed:0,destruction:0,stars:0,status:'active',result:null,deployed:0,hadDeployment:false};

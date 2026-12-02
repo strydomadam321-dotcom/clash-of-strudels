@@ -8,6 +8,8 @@ const WHY={busy:'That village is already being raided.',shielded:'That village i
 const REASON={busy:'Being raided right now',shielded:'Shielded',cooldown:'You raided them. Again in',level:'Town Hall too far from yours',learning:'Still in the tutorial'};
 const pad=n=>String(n).padStart(2,'0');
 export const clockText=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;};
+// During a player raid this badge takes the place of the big battle card.
+export const raidBadge=name=>`<div class="village-badge raid-badge"><span class="live-dot"></span> <span class="raid-name">${escape(name)}</span> <span class="badge">Raid active</span></div>`;
 
 export function createPvp(deps){
   const {game,modal,closeModal,toast,icon,fmt}=deps;
@@ -147,9 +149,8 @@ export function createPvp(deps){
     poll();
   }
   function watchMarkup(b){
-    const name=escape(watch?.attacker||b.enemy.name),alive=b.defenders.filter(d=>!d.dead).length,waitingTroops=Object.values(b.available).reduce((a,n)=>a+n,0);
-    const status=b.status!=='active'?'RAID OVER':b.phase!=='combat'?'THEY ARE PICKING WHERE TO LAND':b.paused?'THEY ARE CHOOSING WHAT TO DO':'BATTLE LIVE';
-    return `<div class="battle-hud"><button class="secondary" data-pvp="leave-watch">${icon('castle')} Back to village</button><div class="battle-title enemy-title"><span class="eyebrow">YOUR VILLAGE IS UNDER ATTACK</span><h2>${name}</h2><div class="defender-count">${icon('shield')} ${alive} of your soldiers standing</div><div class="combat-status ${status==='BATTLE LIVE'?'live':''}"><i></i>${status}</div></div><div class="battle-stats"><span>${icon('clock')} ${b.phase==='combat'?`${Math.ceil(b.timeLeft)}s`:'Clock paused'}</span><strong>${b.destruction}%</strong><span class="stars">${deps.stars(b.stars)}</span></div></div><div class="pvp-watch-note">Watching live · ${name} has ${waitingTroops} troops still to place</div>`;
+    const name=escape(watch?.attacker||b.enemy.name),waitingTroops=Object.values(b.available).reduce((a,n)=>a+n,0);
+    return `<div class="battle-hud"><button class="secondary" data-pvp="leave-watch">${icon('castle')} Back to village</button>${raidBadge('Your village')}<div class="battle-stats"><span>${icon('clock')} ${b.phase==='combat'?`${Math.ceil(b.timeLeft)}s`:'Clock paused'}</span><strong>${b.destruction}%</strong><span class="stars">${deps.stars(b.stars)}</span></div></div><div class="pvp-watch-note">Watching live · ${name} has ${waitingTroops} troops still to place</div>`;
   }
 
   // ---- warning banner, timers and polling

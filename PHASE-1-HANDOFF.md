@@ -731,3 +731,9 @@ All55 automated suites passed. Live muted disposable5180 verified locked art and
 - The village list no longer shows the raid log inline. A green Raid logs button sits above Refresh list (same size) and opens the past raids, with Back to villages.
 - Reported: extra cottages not adding beds. Not reproduced (10/14 to 10/18 on screen, a settler arrived after two minutes; 22 beds with three cottages in the engine, kept after reload). No code change.
 - The tutorial assigns exactly 10 citizens (2 builders and 8 workplaces), the same as the founders.
+
+
+## 2 December 2026 - raid badge instead of the battle card
+
+- Player raids (attacker and watching defender) no longer show the middle battle card (guards, villagers, status). The village badge takes its place with a red dot and Raid active; the attacker sees the rival name, the defender Your village. Practice raids keep the card.
+- Rival village names are cut to the naming screen characters in buildRaid, because a saved name could otherwise reach the battle screens as markup.

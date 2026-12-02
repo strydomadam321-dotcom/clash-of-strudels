@@ -107,3 +107,8 @@ button.quest-count{border:0;cursor:pointer;font:inherit;color:inherit}
 #raid-warning button[hidden]{display:none}
 .pvp-watch-note{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:11px 18px;border-radius:10px;background:#26343fee;border:3px solid #17222b;color:#e8f1f6;font-weight:800;font-size:12px;text-align:center;max-width:92vw}
 .pvp-actions{display:grid;gap:8px;width:100%}
+.village-badge.raid-badge{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;border-radius:10px}
+.raid-badge .raid-name{text-transform:uppercase}
+.village-badge.raid-badge .live-dot{background:#ff5a45;box-shadow:0 0 0 3px #ff5a4540}
+.village-badge.raid-badge .badge{background:#a8352b;border-color:#4f1a15;color:#ffdcd6}
+@media (max-width:620px){.village-badge.raid-badge{left:auto;right:0;transform:none}}
